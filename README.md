@@ -325,7 +325,7 @@ pnpm build
 
 ```bash
 # Database
-docker compose exec -T db mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers taporscan > backup-$(date +%F).sql
+docker compose exec -T db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers "$MYSQL_DATABASE"' > backup-$(date +%F).sql
 
 # Uploads
 docker run --rm -v taporscan_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads-$(date +%F).tar.gz -C /data .
@@ -346,7 +346,7 @@ The `migrate` service applies new migrations before the app starts. Uploads and 
 
 ```bash
 docker compose stop app
-docker compose exec -T db mysql -u root -p"$MYSQL_ROOT_PASSWORD" taporscan < backup.sql
+docker compose exec -T db sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < backup.sql
 docker compose start app
 ```
 
