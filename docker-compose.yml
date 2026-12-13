@@ -1,0 +1,95 @@
+name: taporscan
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-taporscan}
+      MYSQL_USER: ${MYSQL_USER:-taporscan}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-taporscan}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Runs Drizzle migrations once the database is healthy. Set SEED_ON_START=true
+  # on the first run to load the demo directory, then set it back to false.
+  migrate:
+    build:
+      context: .
+      target: builder
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-taporscan}:${MYSQL_PASSWORD:-taporscan}@db:3306/${MYSQL_DATABASE:-taporscan}
+      SEED_ON_START: ${SEED_ON_START:-false}
+    command:
+      - sh
+      - -c
+      - pnpm db:migrate && if [ "$$SEED_ON_START" = "true" ]; then pnpm db:seed; fi
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-taporscan}:${MYSQL_PASSWORD:-taporscan}@db:3306/${MYSQL_DATABASE:-taporscan}
+      UPLOAD_DIR: /data/uploads
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Optional HTTPS reverse proxy:
+  #   docker compose --profile proxy up -d --build
+  # Set SITE_ADDRESS=your-domain.com in .env for automatic Let's Encrypt TLS.
+  caddy:
+    image: caddy:2.9-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  uploads:
+  caddy_data:
+  caddy_config:

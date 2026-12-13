@@ -1,0 +1,554 @@
+import {
+  boolean,
+  date,
+  decimal,
+  index,
+  int,
+  json,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  timestamp,
+  tinyint,
+  uniqueIndex,
+  varchar,
+} from "drizzle-orm/mysql-core";
+import { newId } from "../ids";
+
+export type HoursEntry = {
+  day: string;
+  open: string;
+  close: string;
+  closed: boolean;
+};
+
+export type ServiceEntry = {
+  name: string;
+  description: string;
+  price?: string;
+};
+
+export type LinkEntry = {
+  label: string;
+  url: string;
+  handle?: string;
+};
+
+export type DirectoryEntry = {
+  platform: string;
+  url: string;
+  rating?: number;
+  reviewCount?: number;
+};
+
+export type ScoreBreakdown = {
+  profile: number;
+  verification: number;
+  reviews: number;
+  responsiveness: number;
+  reach: number;
+};
+
+export type ShippingAddress = {
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+};
+
+const id = () =>
+  varchar("id", { length: 32 })
+    .primaryKey()
+    .$defaultFn(() => newId());
+
+export const users = mysqlTable(
+  "users",
+  {
+    id: id(),
+    name: varchar("name", { length: 120 }).notNull(),
+    email: varchar("email", { length: 190 }).notNull(),
+    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    role: mysqlEnum("role", ["USER", "ADMIN"]).default("USER").notNull(),
+    avatarUrl: varchar("avatar_url", { length: 500 }),
+    status: mysqlEnum("status", ["ACTIVE", "SUSPENDED"]).default("ACTIVE").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [uniqueIndex("users_email_unique").on(table.email)],
+);
+
+export const categories = mysqlTable(
+  "categories",
+  {
+    id: id(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    description: text("description"),
+    icon: varchar("icon", { length: 60 }).default("Building2").notNull(),
+    imageUrl: varchar("image_url", { length: 500 }),
+    featured: boolean("featured").default(false).notNull(),
+    sortOrder: int("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("categories_slug_unique").on(table.slug)],
+);
+
+export const cities = mysqlTable(
+  "cities",
+  {
+    id: id(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    state: varchar("state", { length: 80 }).notNull(),
+    stateCode: varchar("state_code", { length: 4 }).notNull(),
+    description: text("description"),
+    imageUrl: varchar("image_url", { length: 500 }),
+    lat: decimal("lat", { precision: 9, scale: 6 }),
+    lng: decimal("lng", { precision: 9, scale: 6 }),
+    featured: boolean("featured").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("cities_slug_unique").on(table.slug)],
+);
+
+export const businesses = mysqlTable(
+  "businesses",
+  {
+    id: id(),
+    slug: varchar("slug", { length: 190 }).notNull(),
+    name: varchar("name", { length: 160 }).notNull(),
+    tagline: varchar("tagline", { length: 220 }),
+    description: text("description"),
+    categoryId: varchar("category_id", { length: 32 }).notNull(),
+    cityId: varchar("city_id", { length: 32 }).notNull(),
+    address: varchar("address", { length: 255 }).notNull(),
+    postalCode: varchar("postal_code", { length: 20 }),
+    phone: varchar("phone", { length: 40 }),
+    email: varchar("email", { length: 190 }),
+    website: varchar("website", { length: 255 }),
+    bookingUrl: varchar("booking_url", { length: 255 }),
+    logoUrl: varchar("logo_url", { length: 500 }),
+    coverUrl: varchar("cover_url", { length: 500 }),
+    gallery: json("gallery").$type<string[]>(),
+    hours: json("hours").$type<HoursEntry[]>(),
+    services: json("services").$type<ServiceEntry[]>(),
+    socialLinks: json("social_links").$type<LinkEntry[]>(),
+    directoryLinks: json("directory_links").$type<DirectoryEntry[]>(),
+    licenseNumber: varchar("license_number", { length: 80 }),
+    licenseType: varchar("license_type", { length: 80 }),
+    licenseState: varchar("license_state", { length: 40 }),
+    insuranceCarrier: varchar("insurance_carrier", { length: 120 }),
+    insuranceExpiry: date("insurance_expiry", { mode: "string" }),
+    yearsInBusiness: int("years_in_business"),
+    employees: varchar("employees", { length: 40 }),
+    serviceArea: varchar("service_area", { length: 255 }),
+    verified: boolean("verified").default(false).notNull(),
+    verificationLevel: mysqlEnum("verification_level", [
+      "NONE",
+      "BASIC",
+      "LICENSED",
+      "INSURED",
+      "FULL",
+    ])
+      .default("NONE")
+      .notNull(),
+    status: mysqlEnum("status", ["DRAFT", "PENDING", "ACTIVE", "SUSPENDED"])
+      .default("ACTIVE")
+      .notNull(),
+    plan: mysqlEnum("plan", ["FREE", "PRO", "BUSINESS"]).default("FREE").notNull(),
+    stripeCustomerId: varchar("stripe_customer_id", { length: 120 }),
+    stripeSubscriptionId: varchar("stripe_subscription_id", { length: 120 }),
+    subscriptionStatus: varchar("subscription_status", { length: 40 }),
+    featured: boolean("featured").default(false).notNull(),
+    ratingAvg: decimal("rating_avg", { precision: 2, scale: 1 }).default("0.0").notNull(),
+    reviewCount: int("review_count").default(0).notNull(),
+    tapScore: int("tap_score").default(0).notNull(),
+    responseRate: int("response_rate").default(0).notNull(),
+    avgResponseHours: int("avg_response_hours"),
+    views: int("views").default(0).notNull(),
+    claimedAt: timestamp("claimed_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("businesses_slug_unique").on(table.slug),
+    index("businesses_category_idx").on(table.categoryId),
+    index("businesses_city_idx").on(table.cityId),
+    index("businesses_status_idx").on(table.status),
+    index("businesses_rating_idx").on(table.ratingAvg),
+  ],
+);
+
+export const businessMembers = mysqlTable(
+  "business_members",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    userId: varchar("user_id", { length: 32 }).notNull(),
+    role: mysqlEnum("role", ["OWNER", "STAFF"]).default("OWNER").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("business_members_unique").on(table.businessId, table.userId),
+    index("business_members_user_idx").on(table.userId),
+  ],
+);
+
+export const reviews = mysqlTable(
+  "reviews",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    userId: varchar("user_id", { length: 32 }),
+    authorName: varchar("author_name", { length: 120 }).notNull(),
+    authorEmail: varchar("author_email", { length: 190 }),
+    rating: tinyint("rating").notNull(),
+    title: varchar("title", { length: 180 }),
+    body: text("body").notNull(),
+    photos: json("photos").$type<string[]>(),
+    jobType: varchar("job_type", { length: 80 }),
+    source: mysqlEnum("source", ["TAPORSCAN", "GOOGLE", "YELP", "FACEBOOK", "BING"])
+      .default("TAPORSCAN")
+      .notNull(),
+    sourceUrl: varchar("source_url", { length: 500 }),
+    verifiedVisit: boolean("verified_visit").default(false).notNull(),
+    visitedAt: date("visited_at", { mode: "string" }),
+    status: mysqlEnum("status", ["PUBLISHED", "PENDING", "HIDDEN", "REMOVED"])
+      .default("PUBLISHED")
+      .notNull(),
+    helpfulCount: int("helpful_count").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("reviews_business_user_unique").on(table.businessId, table.userId),
+    index("reviews_business_status_idx").on(table.businessId, table.status),
+    index("reviews_created_idx").on(table.createdAt),
+  ],
+);
+
+export const reviewResponses = mysqlTable(
+  "review_responses",
+  {
+    id: id(),
+    reviewId: varchar("review_id", { length: 32 }).notNull(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    userId: varchar("user_id", { length: 32 }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("review_responses_review_unique").on(table.reviewId),
+    index("review_responses_business_idx").on(table.businessId),
+  ],
+);
+
+export const reviewHelpful = mysqlTable(
+  "review_helpful",
+  {
+    id: id(),
+    reviewId: varchar("review_id", { length: 32 }).notNull(),
+    userId: varchar("user_id", { length: 32 }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("review_helpful_unique").on(table.reviewId, table.userId)],
+);
+
+export const reviewReports = mysqlTable(
+  "review_reports",
+  {
+    id: id(),
+    reviewId: varchar("review_id", { length: 32 }).notNull(),
+    userId: varchar("user_id", { length: 32 }),
+    reason: varchar("reason", { length: 80 }).notNull(),
+    details: text("details"),
+    status: mysqlEnum("status", ["OPEN", "RESOLVED", "DISMISSED"]).default("OPEN").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("review_reports_status_idx").on(table.status)],
+);
+
+export const verificationRecords = mysqlTable(
+  "verification_records",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    type: mysqlEnum("type", ["IDENTITY", "LICENSE", "INSURANCE", "ADDRESS", "EMAIL", "PHONE"])
+      .notNull(),
+    status: mysqlEnum("status", ["PENDING", "VERIFIED", "REJECTED", "EXPIRED"])
+      .default("PENDING")
+      .notNull(),
+    evidenceUrl: varchar("evidence_url", { length: 500 }),
+    referenceNumber: varchar("reference_number", { length: 120 }),
+    issuer: varchar("issuer", { length: 160 }),
+    issuedAt: date("issued_at", { mode: "string" }),
+    expiresAt: date("expires_at", { mode: "string" }),
+    verifiedAt: timestamp("verified_at"),
+    verifiedBy: varchar("verified_by", { length: 32 }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("verification_business_idx").on(table.businessId),
+    index("verification_status_idx").on(table.status),
+  ],
+);
+
+export const tapScoreSnapshots = mysqlTable(
+  "tap_score_snapshots",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    score: int("score").notNull(),
+    breakdown: json("breakdown").$type<ScoreBreakdown>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("tap_score_business_idx").on(table.businessId, table.createdAt)],
+);
+
+export const businessViews = mysqlTable(
+  "business_views",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    sessionId: varchar("session_id", { length: 64 }),
+    source: varchar("source", { length: 40 }).default("direct").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("business_views_business_idx").on(table.businessId, table.createdAt)],
+);
+
+export const scanTags = mysqlTable(
+  "scan_tags",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    type: mysqlEnum("type", ["QR", "NFC"]).default("QR").notNull(),
+    code: varchar("code", { length: 24 }).notNull(),
+    destination: mysqlEnum("destination", ["PROFILE", "REVIEW", "CARD"])
+      .default("PROFILE")
+      .notNull(),
+    scans: int("scans").default(0).notNull(),
+    active: boolean("active").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("scan_tags_code_unique").on(table.code),
+    index("scan_tags_business_idx").on(table.businessId),
+  ],
+);
+
+export const scanEvents = mysqlTable(
+  "scan_events",
+  {
+    id: id(),
+    tagId: varchar("tag_id", { length: 32 }).notNull(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    sessionId: varchar("session_id", { length: 64 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("scan_events_business_idx").on(table.businessId, table.createdAt)],
+);
+
+export const digitalCards = mysqlTable(
+  "digital_cards",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    slug: varchar("slug", { length: 190 }).notNull(),
+    headline: varchar("headline", { length: 180 }),
+    bio: text("bio"),
+    phone: varchar("phone", { length: 40 }),
+    email: varchar("email", { length: 190 }),
+    website: varchar("website", { length: 255 }),
+    socialLinks: json("social_links").$type<LinkEntry[]>(),
+    theme: varchar("theme", { length: 30 }).default("blue").notNull(),
+    views: int("views").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("digital_cards_business_unique").on(table.businessId),
+    uniqueIndex("digital_cards_slug_unique").on(table.slug),
+  ],
+);
+
+export const adCampaigns = mysqlTable(
+  "ad_campaigns",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    name: varchar("name", { length: 160 }).notNull(),
+    headline: varchar("headline", { length: 180 }).notNull(),
+    body: varchar("body", { length: 400 }).notNull(),
+    imageUrl: varchar("image_url", { length: 500 }),
+    ctaUrl: varchar("cta_url", { length: 500 }).notNull(),
+    budgetCents: int("budget_cents").default(0).notNull(),
+    spentCents: int("spent_cents").default(0).notNull(),
+    startsAt: timestamp("starts_at"),
+    endsAt: timestamp("ends_at"),
+    status: mysqlEnum("status", ["DRAFT", "ACTIVE", "PAUSED", "ENDED"]).default("DRAFT").notNull(),
+    impressions: int("impressions").default(0).notNull(),
+    clicks: int("clicks").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("ad_campaigns_business_idx").on(table.businessId)],
+);
+
+export const adEvents = mysqlTable(
+  "ad_events",
+  {
+    id: id(),
+    campaignId: varchar("campaign_id", { length: 32 }).notNull(),
+    type: mysqlEnum("type", ["IMPRESSION", "CLICK"]).notNull(),
+    sessionId: varchar("session_id", { length: 64 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("ad_events_campaign_idx").on(table.campaignId, table.type)],
+);
+
+export const products = mysqlTable(
+  "products",
+  {
+    id: id(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+    name: varchar("name", { length: 160 }).notNull(),
+    description: text("description"),
+    priceCents: int("price_cents").notNull(),
+    imageUrl: varchar("image_url", { length: 500 }),
+    category: mysqlEnum("category", ["APPAREL", "ACCESSORIES", "SIGNAGE", "CARDS"])
+      .default("APPAREL")
+      .notNull(),
+    variants: json("variants").$type<string[]>(),
+    inventory: int("inventory").default(100).notNull(),
+    active: boolean("active").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("products_slug_unique").on(table.slug)],
+);
+
+export const orders = mysqlTable(
+  "orders",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 32 }),
+    email: varchar("email", { length: 190 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    status: mysqlEnum("status", ["PENDING", "PAID", "SHIPPED", "CANCELLED"])
+      .default("PENDING")
+      .notNull(),
+    totalCents: int("total_cents").notNull(),
+    stripeSessionId: varchar("stripe_session_id", { length: 120 }),
+    shippingAddress: json("shipping_address").$type<ShippingAddress>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [index("orders_user_idx").on(table.userId)],
+);
+
+export const orderItems = mysqlTable(
+  "order_items",
+  {
+    id: id(),
+    orderId: varchar("order_id", { length: 32 }).notNull(),
+    productId: varchar("product_id", { length: 32 }),
+    productName: varchar("product_name", { length: 160 }).notNull(),
+    quantity: int("quantity").notNull(),
+    unitPriceCents: int("unit_price_cents").notNull(),
+    variant: varchar("variant", { length: 80 }),
+  },
+  (table) => [index("order_items_order_idx").on(table.orderId)],
+);
+
+export const payments = mysqlTable(
+  "payments",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 32 }),
+    businessId: varchar("business_id", { length: 32 }),
+    kind: mysqlEnum("kind", ["SUBSCRIPTION", "AD", "MERCH"]).notNull(),
+    stripeSessionId: varchar("stripe_session_id", { length: 120 }),
+    stripePaymentIntentId: varchar("stripe_payment_intent_id", { length: 120 }),
+    stripeSubscriptionId: varchar("stripe_subscription_id", { length: 120 }),
+    amountCents: int("amount_cents").default(0).notNull(),
+    currency: varchar("currency", { length: 8 }).default("usd").notNull(),
+    status: varchar("status", { length: 40 }).default("pending").notNull(),
+    metadata: json("metadata").$type<Record<string, string>>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("payments_business_idx").on(table.businessId)],
+);
+
+export const stripeEvents = mysqlTable("stripe_events", {
+  id: varchar("id", { length: 120 }).primaryKey(),
+  type: varchar("type", { length: 120 }).notNull(),
+  processedAt: timestamp("processed_at").defaultNow().notNull(),
+});
+
+export const aiSearches = mysqlTable(
+  "ai_searches",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 32 }),
+    query: text("query").notNull(),
+    answer: text("answer"),
+    filters: json("filters").$type<Record<string, string>>(),
+    businessIds: json("business_ids").$type<string[]>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("ai_searches_created_idx").on(table.createdAt)],
+);
+
+export const media = mysqlTable(
+  "media",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }),
+    userId: varchar("user_id", { length: 32 }),
+    key: varchar("key", { length: 255 }).notNull(),
+    url: varchar("url", { length: 500 }).notNull(),
+    mime: varchar("mime", { length: 80 }).notNull(),
+    size: int("size").notNull(),
+    width: int("width"),
+    height: int("height"),
+    alt: varchar("alt", { length: 200 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("media_business_idx").on(table.businessId)],
+);
+
+export const auditLogs = mysqlTable(
+  "audit_logs",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 32 }),
+    action: varchar("action", { length: 80 }).notNull(),
+    entity: varchar("entity", { length: 60 }).notNull(),
+    entityId: varchar("entity_id", { length: 32 }),
+    details: json("details").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("audit_logs_created_idx").on(table.createdAt)],
+);
+
+export const settings = mysqlTable("settings", {
+  key: varchar("key", { length: 80 }).primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type User = typeof users.$inferSelect;
+export type Business = typeof businesses.$inferSelect;
+export type Review = typeof reviews.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type City = typeof cities.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type AdCampaign = typeof adCampaigns.$inferSelect;
+export type VerificationRecord = typeof verificationRecords.$inferSelect;
+export type DigitalCard = typeof digitalCards.$inferSelect;
+export type ScanTag = typeof scanTags.$inferSelect;
+export type Order = typeof orders.$inferSelect;

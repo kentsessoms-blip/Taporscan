@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 246 248 252;
+  --foreground: 11 18 32;
+  --card: 255 255 255;
+  --surface: 240 244 250;
+  --muted: 88 101 122;
+  --border: 227 232 240;
+  --brand: 11 92 255;
+  --brand-50: 236 243 255;
+  --brand-100: 216 230 255;
+  --brand-600: 8 71 199;
+  --brand-700: 7 55 155;
+  --success: 14 159 110;
+  --warning: 245 165 36;
+  --danger: 229 72 77;
+  --ring: 11 92 255;
+}
+
+.dark {
+  --background: 8 13 23;
+  --foreground: 237 242 250;
+  --card: 15 23 38;
+  --surface: 20 30 48;
+  --muted: 154 166 186;
+  --border: 35 48 71;
+  --brand: 74 140 255;
+  --brand-50: 14 29 52;
+  --brand-100: 20 44 82;
+  --brand-600: 55 118 240;
+  --brand-700: 42 94 205;
+  --success: 52 211 153;
+  --warning: 251 191 36;
+  --danger: 248 113 113;
+  --ring: 74 140 255;
+}
+
+* {
+  border-color: rgb(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(var(--brand) / 0.18);
+  color: rgb(var(--foreground));
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--brand));
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+img {
+  max-width: 100%;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glass {
+    background: rgb(var(--card) / 0.82);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .radial-brand {
+    background:
+      radial-gradient(ellipse 60% 55% at 75% 15%, rgb(var(--brand) / 0.14), transparent 70%),
+      radial-gradient(ellipse 45% 45% at 15% 80%, rgb(var(--success) / 0.08), transparent 70%);
+  }
+
+  .shadow-card {
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 12px 32px -18px rgb(15 23 42 / 0.2);
+  }
+}
+
+.prose-tap {
+  color: rgb(var(--muted));
+  line-height: 1.75;
+}
+
+.prose-tap h2 {
+  color: rgb(var(--foreground));
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-tap h3 {
+  color: rgb(var(--foreground));
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-tap p {
+  margin-bottom: 1rem;
+}
+
+.prose-tap ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.prose-tap li {
+  margin-bottom: 0.4rem;
+}
+
+.prose-tap a {
+  color: rgb(var(--brand));
+  font-weight: 600;
+}
+
+/* Leaflet is not used; this keeps embedded maps visually consistent. */
+.map-frame {
+  background:
+    linear-gradient(135deg, rgb(var(--brand-50)), rgb(var(--surface)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

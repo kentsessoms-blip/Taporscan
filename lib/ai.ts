@@ -1,0 +1,198 @@
+import type { Business } from "@/lib/db/schema";
+
+export type AiCandidate = {
+  id: string;
+  name: string;
+  category: string;
+  city: string;
+  rating: number;
+  reviewCount: number;
+  verified: boolean;
+  tagline: string | null;
+  services: string[];
+};
+
+export type AiSearchResult = {
+  answer: string;
+  recommended: { id: string; reason: string }[];
+  followUp: string;
+  source: "ai" | "fallback";
+};
+
+export function aiConfigured() {
+  return Boolean(process.env.OPENAI_API_KEY);
+}
+
+function baseUrl() {
+  return (
+    process.env.OPENAI_BASE_URL ??
+    process.env.OPENAI_API_BASE ??
+    "https://api.openai.com/v1"
+  ).replace(/\/$/, "");
+}
+
+async function chat(
+  messages: { role: "system" | "user" | "assistant"; content: string }[],
+  options: { json?: boolean; maxTokens?: number } = {},
+) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("AI is not configured");
+  const response = await fetch(`${baseUrl()}/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
+      messages,
+      temperature: 0.35,
+      max_tokens: options.maxTokens ?? 900,
+      ...(options.json ? { response_format: { type: "json_object" } } : {}),
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    throw new Error(`AI request failed (${response.status}): ${text.slice(0, 200)}`);
+  }
+  const data = (await response.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) throw new Error("AI returned no content");
+  return content;
+}
+
+function parseObject<T>(value: string): T {
+  const cleaned = value.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start === -1 || end === -1) throw new Error("AI returned invalid JSON");
+  return JSON.parse(cleaned.slice(start, end + 1)) as T;
+}
+
+export function fallbackSearch(query: string, candidates: AiCandidate[]): AiSearchResult {
+  const top = candidates.slice(0, 3);
+  if (!top.length) {
+    return {
+      answer:
+        "I could not find a match in this metro yet. Try a broader category, a nearby city, or a shorter description of the job.",
+      recommended: [],
+      followUp: "Try searching for a category such as solar, dental, coffee, HVAC, or auto repair.",
+      source: "fallback",
+    };
+  }
+  return {
+    answer: `Here are ${top.length} local options that match “${query}”. I ranked them by verified status, rating, review volume, and how closely their services fit your request. Compare their profiles before you request a quote.`,
+    recommended: top.map((candidate) => ({
+      id: candidate.id,
+      reason: `${candidate.category} in ${candidate.city} · ${candidate.rating.toFixed(1)} stars from ${candidate.reviewCount} reviews${candidate.verified ? " · verified" : ""}.`,
+    })),
+    followUp: "Tell me your budget, timing, or the specific job and I can narrow the shortlist.",
+    source: "fallback",
+  };
+}
+
+export async function aiSearch(
+  query: string,
+  candidates: AiCandidate[],
+  context: { city?: string; category?: string } = {},
+): Promise<AiSearchResult> {
+  if (!aiConfigured()) return fallbackSearch(query, candidates);
+  const system = `You are the Tap or Scan local business search assistant. You help people choose a trusted local business.
+Rules:
+- Recommend only businesses from the candidate list. Never invent a business or an ID.
+- Prefer verified businesses, higher ratings, and relevant services, but explain the trade-off.
+- Be concise and practical. Mention license or verification only when it is in the data.
+- Return JSON with exactly these keys: answer (string, 2-4 sentences), recommended (array of up to 3 objects with id and reason), followUp (one short question).
+- If no candidate fits, return an empty recommended array and explain what to change.`;
+  const user = `Buyer question: ${query}
+Location filter: ${context.city ?? "any"}
+Category filter: ${context.category ?? "any"}
+Candidates:
+${JSON.stringify(candidates)}`;
+  try {
+    const raw = await chat(
+      [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      { json: true, maxTokens: 700 },
+    );
+    const parsed = parseObject<{
+      answer?: string;
+      recommended?: { id?: string; reason?: string }[];
+      followUp?: string;
+    }>(raw);
+    const allowed = new Set(candidates.map((candidate) => candidate.id));
+    const recommended = (parsed.recommended ?? [])
+      .filter((item) => item.id && allowed.has(item.id))
+      .slice(0, 3)
+      .map((item) => ({ id: String(item.id), reason: String(item.reason ?? "") }));
+    return {
+      answer: String(parsed.answer ?? fallbackSearch(query, candidates).answer),
+      recommended: recommended.length ? recommended : fallbackSearch(query, candidates).recommended,
+      followUp: String(parsed.followUp ?? "What matters most: price, timing, or proof of license?"),
+      source: "ai",
+    };
+  } catch (error) {
+    console.error("AI search fallback:", error instanceof Error ? error.message : error);
+    return fallbackSearch(query, candidates);
+  }
+}
+
+export async function aiPromote({
+  business,
+  kind,
+  tone,
+  platform,
+  context,
+}: {
+  business: Pick<Business, "name" | "tagline" | "description" | "serviceArea">;
+  kind: "post" | "reply" | "seo" | "caption";
+  tone: "friendly" | "professional" | "bold";
+  platform: string;
+  context?: string;
+}) {
+  const prompts: Record<typeof kind, string> = {
+    post: `Write a short promotional post for ${platform} announcing what ${business.name} does. Include a clear call to action and 3 relevant hashtags.`,
+    reply: `Write a warm, specific reply to a customer review for ${business.name}. Thank them, mention the job, and invite them back. Do not invent details that are not in the context.`,
+    seo: `Write a 150-character meta description and a 55-character page title for ${business.name}, a local business in ${business.serviceArea ?? "the local area"}.`,
+    caption: `Write a punchy ${platform} caption for a photo of ${business.name}'s work. Include a call to action and 3 hashtags.`,
+  };
+  const system = `You write for local business owners. Tone: ${tone}. Keep it specific, human, and free of generic filler. Never invent a license, award, price, or guarantee. Return plain text only.`;
+  const user = `${prompts[kind]}
+Business: ${business.name}
+Tagline: ${business.tagline ?? ""}
+About: ${business.description ?? ""}
+Service area: ${business.serviceArea ?? ""}
+Extra context: ${context ?? "none"}`;
+
+  if (!aiConfigured()) {
+    const fallback: Record<typeof kind, string> = {
+      post: `${business.name} is ready to help neighbors in ${business.serviceArea ?? "the local area"}. ${business.tagline ?? "Local work, done right."} Request a quote and see why customers trust the team. #LocalBusiness #${platform.replace(/\s/g, "")} #ShopLocal`,
+      reply: `Thank you for taking the time to share this. We are glad the experience with ${business.name} felt clear and professional, and we appreciate the trust. If anything else comes up, our team is here to help.`,
+      seo: `${business.name} in ${business.serviceArea ?? "your area"}: trusted local service, verified reviews, and a team that shows up. Compare profiles on Tap or Scan.`,
+      caption: `Proud of this one. ${business.name} brings care and craft to every job in ${business.serviceArea ?? "the neighborhood"}. Tap or Scan to see reviews and request a quote. #LocalWork #${platform.replace(/\s/g, "")} #TapOrScan`,
+    };
+    return { text: fallback[kind], source: "fallback" as const };
+  }
+
+  try {
+    const text = await chat(
+      [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      { maxTokens: 500 },
+    );
+    return { text: text.trim(), source: "ai" as const };
+  } catch (error) {
+    console.error("AI promote fallback:", error instanceof Error ? error.message : error);
+    return {
+      text: `${business.name} is ready to help. ${business.tagline ?? "Local service, done right."} Request a quote today.`,
+      source: "fallback" as const,
+    };
+  }
+}
