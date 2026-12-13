@@ -37,6 +37,7 @@ export type LinkEntry = {
 export type DirectoryEntry = {
   platform: string;
   url: string;
+  reviewUrl?: string;
   rating?: number;
   reviewCount?: number;
 };
@@ -269,6 +270,40 @@ export const reviewReports = mysqlTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("review_reports_status_idx").on(table.status)],
+);
+
+export const reviewClicks = mysqlTable(
+  "review_clicks",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    platform: varchar("platform", { length: 60 }).notNull(),
+    source: varchar("source", { length: 40 }).default("PROFILE").notNull(),
+    userId: varchar("user_id", { length: 32 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("review_clicks_business_idx").on(table.businessId, table.createdAt),
+    index("review_clicks_platform_idx").on(table.platform),
+  ],
+);
+
+export const visibilityScans = mysqlTable(
+  "visibility_scans",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 32 }),
+    businessId: varchar("business_id", { length: 32 }),
+    businessName: varchar("business_name", { length: 160 }).notNull(),
+    website: varchar("website", { length: 255 }),
+    city: varchar("city", { length: 120 }),
+    state: varchar("state", { length: 40 }),
+    score: int("score").default(0).notNull(),
+    grade: varchar("grade", { length: 40 }).notNull(),
+    report: json("report").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("visibility_scans_created_idx").on(table.createdAt)],
 );
 
 export const verificationRecords = mysqlTable(

@@ -1,7 +1,26 @@
-import { MapPin, Search, Sparkles } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { MapPin, Mic, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 import type { Category, City } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
+
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+};
+
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
 
 export function SearchBar({
   categories,
@@ -17,6 +36,34 @@ export function SearchBar({
   className?: string;
 }) {
   const hero = variant === "hero";
+  const [aiMode, setAiMode] = useState(hero);
+  const [query, setQuery] = useState(defaults?.q ?? "");
+  const [listening, setListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+
+  useEffect(() => {
+    const speechWindow = window as SpeechWindow;
+    setVoiceSupported(Boolean(speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition));
+  }, []);
+
+  function startVoiceSearch() {
+    const speechWindow = window as SpeechWindow;
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) return;
+    const recognition = new Recognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript;
+      if (transcript) setQuery(transcript);
+    };
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    setListening(true);
+    recognition.start();
+  }
+
   return (
     <form
       action="/search"
@@ -28,16 +75,63 @@ export function SearchBar({
         className,
       )}
     >
+      {hero ? (
+        <div className="flex items-center gap-1 px-1 pb-1.5 pt-1">
+          <button
+            type="button"
+            aria-pressed={aiMode}
+            onClick={() => setAiMode(true)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition",
+              aiMode ? "bg-brand text-white shadow-sm" : "text-muted hover:bg-surface hover:text-foreground",
+            )}
+          >
+            <Sparkles className="h-3.5 w-3.5" /> AI search
+          </button>
+          <button
+            type="button"
+            aria-pressed={!aiMode}
+            onClick={() => setAiMode(false)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition",
+              !aiMode ? "bg-foreground text-background shadow-sm" : "text-muted hover:bg-surface hover:text-foreground",
+            )}
+          >
+            <Search className="h-3.5 w-3.5" /> Keywords
+          </button>
+          <span className="ml-auto hidden text-[10px] text-muted sm:inline">
+            {aiMode ? "Describe the job in your own words" : "Search by business or service"}
+          </span>
+        </div>
+      ) : null}
+
+      {aiMode ? <input type="hidden" name="ai" value="1" /> : null}
+
       <div className={cn("grid gap-2", hero ? "lg:grid-cols-[1.5fr_0.9fr_0.9fr_auto]" : "sm:grid-cols-[1.5fr_1fr_1fr_auto]")}>
         <label className="relative flex items-center">
           <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-muted" />
           <input
             name="q"
-            defaultValue={defaults?.q}
-            placeholder="What do you need?"
-            className="h-12 w-full rounded-xl border-0 bg-transparent pl-11 pr-3 text-sm text-foreground outline-none placeholder:text-muted/70"
-            aria-label="Search for a business or service"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={aiMode ? "Describe what you need…" : "What do you need?"}
+            className="h-12 w-full rounded-xl border-0 bg-transparent pl-11 pr-11 text-sm text-foreground outline-none placeholder:text-muted/70"
+            aria-label={aiMode ? "Describe the job you need help with" : "Search for a business or service"}
           />
+          {voiceSupported ? (
+            <button
+              type="button"
+              onClick={startVoiceSearch}
+              className={cn(
+                "absolute right-2 flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface hover:text-brand",
+                listening && "animate-pulse bg-brand-50 text-brand",
+              )}
+              aria-label={listening ? "Listening…" : "Search by voice"}
+              title="Search by voice"
+            >
+              <Mic className="h-4 w-4" />
+            </button>
+          ) : null}
         </label>
         <label className="relative flex items-center border-line sm:border-l">
           <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
@@ -72,13 +166,16 @@ export function SearchBar({
           </select>
         </label>
         <Button type="submit" size="lg" className={hero ? "h-12 px-4" : "h-12"}>
-          <Search className="h-4 w-4" /> Search
+          {aiMode ? <Sparkles className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+          {aiMode ? "Ask AI" : "Search"}
         </Button>
       </div>
       {hero ? (
         <p className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[11px] text-muted">
-          <Sparkles className="h-3 w-3 text-brand" /> Tip: describe the job in your own words. Tap or Scan AI
-          will translate it into the right category.
+          <Sparkles className="h-3 w-3 shrink-0 text-brand" />
+          {aiMode
+            ? "Tap or Scan AI reads the job, filters by city and category, and explains every recommendation."
+            : "Tip: describe the job in your own words. Tap or Scan AI will translate it into the right category."}
         </p>
       ) : null}
     </form>

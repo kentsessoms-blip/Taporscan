@@ -31,11 +31,17 @@ function socials(query: string): s.LinkEntry[] {
 }
 
 function directories(name: string, rating: number, reviews: number): s.DirectoryEntry[] {
+  const google = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+  const yelp = `https://www.yelp.com/search?find_desc=${encodeURIComponent(name)}`;
+  const facebook = `https://www.facebook.com/search/top?q=${encodeURIComponent(name)}`;
+  const bing = `https://www.bing.com/search?q=${encodeURIComponent(name)}`;
   return [
-    { platform: "Google", url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`, rating, reviewCount: reviews },
-    { platform: "Yelp", url: `https://www.yelp.com/search?find_desc=${encodeURIComponent(name)}`, rating: Math.max(4.2, rating - 0.1), reviewCount: Math.round(reviews * 0.7) },
-    { platform: "Facebook", url: `https://www.facebook.com/search/top?q=${encodeURIComponent(name)}`, rating: 5, reviewCount: Math.round(reviews * 0.35) },
-    { platform: "Bing", url: `https://www.bing.com/search?q=${encodeURIComponent(name)}`, rating, reviewCount: Math.round(reviews * 0.25) },
+    { platform: "Google", url: google, reviewUrl: google, rating, reviewCount: reviews },
+    { platform: "Yelp", url: yelp, reviewUrl: yelp, rating: Math.max(4.2, rating - 0.1), reviewCount: Math.round(reviews * 0.7) },
+    { platform: "Facebook", url: facebook, reviewUrl: facebook, rating: 5, reviewCount: Math.round(reviews * 0.35) },
+    { platform: "Bing", url: bing, reviewUrl: bing, rating, reviewCount: Math.round(reviews * 0.25) },
+    { platform: "Yahoo", url: `https://search.yahoo.com/search?p=${encodeURIComponent(name)}`, reviewUrl: `https://search.yahoo.com/search?p=${encodeURIComponent(name)}`, rating: Math.max(4.1, rating - 0.2), reviewCount: Math.round(reviews * 0.15) },
+    { platform: "Tripadvisor", url: `https://www.tripadvisor.com/Search?q=${encodeURIComponent(name)}`, reviewUrl: `https://www.tripadvisor.com/Search?q=${encodeURIComponent(name)}`, rating: Math.max(4.0, rating - 0.2), reviewCount: Math.round(reviews * 0.12) },
   ];
 }
 
@@ -1099,8 +1105,8 @@ async function main() {
     },
     {
       id: newId(), slug: "tap-or-scan-nfc-card", name: "NFC digital business card",
-      description: "A matte, credit-card-sized NFC tag pre-linked to your Tap or Scan digital card. Tap to share your profile, review link, or booking page.",
-      priceCents: 2400, imageUrl: "/images/products/product-nfc-card.webp", category: "CARDS",
+      description: "A matte, credit-card-sized NFC tag pre-linked to your Tap or Scan profile. One tap opens every business link, your review headquarters, or your booking page.",
+      priceCents: 1999, imageUrl: "/images/products/product-nfc-card.webp", category: "CARDS",
       variants: ["Blue", "Black", "White"], inventory: 500, active: true, createdAt: ago(90),
     },
     {

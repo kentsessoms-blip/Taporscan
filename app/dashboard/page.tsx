@@ -162,6 +162,8 @@ export default async function DashboardOverviewPage({ searchParams }: { searchPa
               <Link href={`/dashboard/card?business=${business.id}`} className="rounded-xl border border-line p-3 transition hover:border-brand/30 hover:bg-surface"><ContactRound className="h-4 w-4 text-brand" /><p className="mt-1.5 text-[11px] font-bold text-foreground">Edit card</p></Link>
               <Link href={`/dashboard/tags?business=${business.id}`} className="rounded-xl border border-line p-3 transition hover:border-brand/30 hover:bg-surface"><QrCode className="h-4 w-4 text-brand" /><p className="mt-1.5 text-[11px] font-bold text-foreground">Create QR</p></Link>
               <Link href={`/dashboard/verification?business=${business.id}`} className="rounded-xl border border-line p-3 transition hover:border-brand/30 hover:bg-surface"><BadgeCheck className="h-4 w-4 text-brand" /><p className="mt-1.5 text-[11px] font-bold text-foreground">Get verified</p></Link>
+              <Link href={`/dashboard/visibility?business=${business.id}`} className="rounded-xl border border-line p-3 transition hover:border-brand/30 hover:bg-surface"><ScanLine className="h-4 w-4 text-brand" /><p className="mt-1.5 text-[11px] font-bold text-foreground">Visibility history</p></Link>
+              <Link href={`/dashboard/reviews?business=${business.id}`} className="rounded-xl border border-line p-3 transition hover:border-brand/30 hover:bg-surface"><Star className="h-4 w-4 text-brand" /><p className="mt-1.5 text-[11px] font-bold text-foreground">Review HQ</p></Link>
             </div>
           </Card>
         </div>

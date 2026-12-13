@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Camera, Loader2, Star } from "lucide-react";
+import { ReviewHub, type ReviewHubPlatform } from "@/components/review-hub";
 import { Button, Input, Label, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { MAX_REVIEW_PHOTOS, REVIEW_JOB_TYPES } from "@/lib/constants";
@@ -11,12 +12,16 @@ import { cn } from "@/lib/utils";
 export function ReviewForm({
   businessId,
   businessName,
+  businessSlug,
+  platforms = [],
   defaultName = "",
   defaultEmail = "",
   isLoggedIn = false,
 }: {
   businessId: string;
   businessName: string;
+  businessSlug: string;
+  platforms?: ReviewHubPlatform[];
   defaultName?: string;
   defaultEmail?: string;
   isLoggedIn?: boolean;
@@ -32,6 +37,7 @@ export function ReviewForm({
   const [email, setEmail] = useState(defaultEmail);
   const [files, setFiles] = useState<FileList | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [published, setPublished] = useState<{ rating: number; body: string; title: string } | null>(null);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -76,6 +82,7 @@ export function ReviewForm({
       const data = (await response.json()) as { message?: string; error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not submit review");
       toast({ title: "Review submitted", description: data.message, tone: "success" });
+      setPublished({ rating, body: body.trim(), title: title.trim() });
       setRating(0);
       setTitle("");
       setBody("");
@@ -91,6 +98,39 @@ export function ReviewForm({
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (published) {
+    return (
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-success/25 bg-success/5 p-5">
+          <div className="flex items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success/10 text-success">
+              <Star className="h-4 w-4 fill-current" />
+            </span>
+            <div>
+              <h3 className="font-display text-lg font-bold text-foreground">Your review is live on Tap or Scan</h3>
+              <p className="mt-1 text-xs leading-5 text-muted">
+                {published.title ? `“${published.title}” · ` : ""}{published.rating} stars. Now take the same words to the platforms your neighbors use.
+              </p>
+              <button type="button" onClick={() => setPublished(null)} className="mt-2 text-[11px] font-bold text-brand hover:underline">
+                Write another review
+              </button>
+            </div>
+          </div>
+        </div>
+        <ReviewHub
+          businessId={businessId}
+          businessName={businessName}
+          businessSlug={businessSlug}
+          platforms={platforms}
+          rating={published.rating}
+          reviewCount={1}
+          initialText={published.body}
+          source="REVIEW_HQ"
+        />
+      </div>
+    );
   }
 
   return (

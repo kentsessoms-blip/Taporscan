@@ -29,6 +29,7 @@ export type SearchParams = {
   q?: string;
   city?: string;
   category?: string;
+  postalCode?: string;
   minRating?: number;
   verified?: boolean;
   sort?: "relevance" | "rating" | "reviews" | "newest";
@@ -113,6 +114,36 @@ export async function getBusinessReviews(businessId: string, limit = 60): Promis
     .orderBy(desc(s.reviews.createdAt))
     .limit(limit);
   return rows.map((row) => ({ ...row.review, response: row.response ?? null }));
+}
+
+export async function getReviewClickStats(businessId: string, days = 30) {
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  return db
+    .select({
+      platform: s.reviewClicks.platform,
+      count: sql<number>`count(*)`,
+    })
+    .from(s.reviewClicks)
+    .where(and(eq(s.reviewClicks.businessId, businessId), gte(s.reviewClicks.createdAt, cutoff)))
+    .groupBy(s.reviewClicks.platform)
+    .orderBy(desc(sql`count(*)`));
+}
+
+export async function getLatestReviews(limit = 24) {
+  return db
+    .select({
+      review: s.reviews,
+      business: s.businesses,
+      category: s.categories,
+      city: s.cities,
+    })
+    .from(s.reviews)
+    .innerJoin(s.businesses, eq(s.reviews.businessId, s.businesses.id))
+    .innerJoin(s.categories, eq(s.businesses.categoryId, s.categories.id))
+    .innerJoin(s.cities, eq(s.businesses.cityId, s.cities.id))
+    .where(and(eq(s.reviews.status, "PUBLISHED"), eq(s.businesses.status, "ACTIVE")))
+    .orderBy(desc(s.reviews.createdAt))
+    .limit(Math.min(60, Math.max(1, limit)));
 }
 
 export type ReviewSummary = {
@@ -206,6 +237,7 @@ export async function searchBusinesses(params: SearchParams) {
   }
   if (params.city) conditions.push(eq(s.cities.slug, params.city));
   if (params.category) conditions.push(eq(s.categories.slug, params.category));
+  if (params.postalCode) conditions.push(like(s.businesses.postalCode, `${params.postalCode}%`));
   if (params.minRating) conditions.push(gte(s.businesses.ratingAvg, String(params.minRating)));
   if (params.verified) conditions.push(eq(s.businesses.verified, true));
 

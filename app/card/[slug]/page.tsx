@@ -14,9 +14,12 @@ import {
   Phone,
   QrCode,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { CardViewTracker } from "@/components/card-view-tracker";
+import { BusinessLinks } from "@/components/business-links";
+import { ReviewHub } from "@/components/review-hub";
 import { buttonClasses, Card } from "@/components/ui/primitives";
 import { getDigitalCardBySlug } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
@@ -104,6 +107,9 @@ export default async function DigitalCardPage({ params }: PageProps) {
                 <a href={`mailto:${card.email ?? business.email}`} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">
                   <Mail className="h-4 w-4" /> Email
                 </a>
+                <Link href={`/business/${business.slug}#write-review`} className="inline-flex items-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-xs font-bold text-[#07152f] transition hover:bg-warning/90">
+                  <Star className="h-4 w-4 fill-current" /> Leave a review
+                </Link>
                 <Link href={`/business/${business.slug}`} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">
                   <Building2 className="h-4 w-4" /> Profile
                 </Link>
@@ -130,18 +136,17 @@ export default async function DigitalCardPage({ params }: PageProps) {
               </Card>
             </div>
 
-            {card.socialLinks?.length ? (
-              <Card className="mt-3 p-4">
-                <p className="text-xs font-bold text-foreground">Find {business.name} online</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {card.socialLinks.map((link) => (
-                    <a key={link.label} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[11px] font-semibold text-muted transition hover:border-brand/25 hover:text-brand">
-                      {link.label} <ArrowRight className="h-3 w-3" />
-                    </a>
-                  ))}
-                </div>
-              </Card>
-            ) : null}
+            <BusinessLinks business={business} card={card} city={city} className="mt-4" />
+            <ReviewHub
+              businessId={business.id}
+              businessName={business.name}
+              businessSlug={business.slug}
+              platforms={business.directoryLinks ?? []}
+              rating={Number(business.ratingAvg)}
+              reviewCount={business.reviewCount}
+              compact
+              source="CARD"
+            />
           </div>
 
           <aside className="space-y-4">

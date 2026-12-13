@@ -1,25 +1,28 @@
 export const SITE_NAME = "Tap or Scan";
-export const SITE_TAGLINE = "Find. List. Promote. Be Trusted.";
+export const SITE_TAGLINE = "One tap. One scan. Your entire business.";
 export const SITE_DESCRIPTION =
-  "Find trusted local businesses, compare verified profiles, read real reviews, and grow your business with Tap or Scan.";
+  "All your business links, reviews, and contact details on one powerful profile. Tap or Scan — get discovered, get reviewed, get trusted.";
 
 export const NAV_LINKS = [
-  { href: "/search", label: "Find businesses" },
+  { href: "/search", label: "Business directory" },
+  { href: "/reviews", label: "Reviews" },
+  { href: "/scan", label: "Free scan" },
   { href: "/categories", label: "Categories" },
-  { href: "/cities", label: "Cities" },
-  { href: "/pricing", label: "For business" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/store", label: "Store" },
 ];
 
 export const FOOTER_LINKS = {
   discover: [
     { href: "/search", label: "Search businesses" },
+    { href: "/reviews", label: "Latest reviews" },
     { href: "/categories", label: "Browse categories" },
     { href: "/cities", label: "Browse cities" },
     { href: "/store", label: "Merchandise" },
   ],
   business: [
     { href: "/register", label: "Add your business" },
+    { href: "/scan", label: "Free visibility scan" },
     { href: "/pricing", label: "Plans and pricing" },
     { href: "/dashboard", label: "Owner dashboard" },
     { href: "/dashboard/verification", label: "Get verified" },
@@ -46,24 +49,26 @@ export const PLANS: Record<
   }
 > = {
   FREE: {
-    name: "Free",
+    name: "Basic profile",
     price: 0,
-    description: "A complete profile and a fair start for every local business.",
+    description: "One page for every link, review, and contact detail. Free forever.",
     features: [
       "Personalized business page",
-      "Up to 3 review replies per month",
+      "All your business links",
+      "Review headquarters + platform links",
+      "Unlimited manual review replies",
       "Basic TapScore",
       "One QR code",
-      "Directory and social links",
     ],
-    cta: "Start free",
+    cta: "Create your free profile",
   },
   PRO: {
-    name: "Pro",
-    price: 79,
+    name: "Business Pro",
+    price: 9.99,
     priceEnv: "STRIPE_PRICE_PRO",
-    description: "For owner-operators who want every review answered and found.",
+    description: "For owner-operators who want every link and every review working together.",
     features: [
+      "Everything in Basic",
       "Unlimited review replies",
       "AI reply and promotion tools",
       "Full TapScore breakdown",
@@ -71,22 +76,24 @@ export const PLANS: Record<
       "Five QR and NFC tags",
       "Verification application",
     ],
-    cta: "Upgrade to Pro",
+    cta: "Upgrade to Business Pro",
   },
   BUSINESS: {
-    name: "Business",
-    price: 199,
+    name: "AI Visibility & Reputation",
+    price: 39.99,
     priceEnv: "STRIPE_PRICE_BUSINESS",
-    description: "For teams that compete on trust, visibility, and local reach.",
+    description: "The full business management dashboard for reputation, visibility, and reach.",
     features: [
       "Everything in Pro",
+      "Cross-platform reputation dashboard",
+      "Review-hub click analytics",
       "Unlimited team members",
       "Advertising campaign tools",
       "Advanced AI visibility report",
       "Priority verification review",
       "Custom QR and NFC kit",
     ],
-    cta: "Upgrade to Business",
+    cta: "Upgrade to the AI suite",
   },
 };
 

@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  Sparkles,
   X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -61,9 +62,17 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                 href={link.href}
                 className={cn(
                   "rounded-lg px-3 py-2 text-sm font-medium transition",
-                  active ? "bg-surface text-foreground" : "text-muted hover:bg-surface hover:text-foreground",
+                  link.href === "/scan"
+                    ? cn(
+                        "inline-flex items-center gap-1 font-semibold text-brand hover:bg-brand-50 hover:text-brand-700 dark:hover:text-brand",
+                        active && "bg-brand-50 text-brand-700 dark:text-brand",
+                      )
+                    : active
+                      ? "bg-surface text-foreground"
+                      : "text-muted hover:bg-surface hover:text-foreground",
                 )}
               >
+                {link.href === "/scan" ? <Sparkles className="h-3.5 w-3.5" /> : null}
                 {link.label}
               </Link>
             );
@@ -156,8 +165,12 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-xl px-3 py-3 text-sm font-semibold text-foreground transition hover:bg-surface"
+                className={cn(
+                  "rounded-xl px-3 py-3 text-sm font-semibold transition hover:bg-surface",
+                  link.href === "/scan" ? "flex items-center gap-2 text-brand" : "text-foreground",
+                )}
               >
+                {link.href === "/scan" ? <Sparkles className="h-4 w-4" /> : null}
                 {link.label}
               </Link>
             ))}

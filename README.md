@@ -12,12 +12,14 @@ This repository contains the complete frontend, backend, database schema, API ro
 
 | Area | Capabilities |
 | --- | --- |
-| Public directory | Homepage, keyword search, AI search, category/city indexes, business profiles, trust and legal pages, sitemap, robots, branded 404 |
-| Business profiles | Photos and gallery, description, hours, services, contact details, social/external directory links, verification badge, review distribution, TapScore breakdown |
-| Reviews | Star ratings, written reviews, optional photos, helpful votes, abuse reports, owner responses, moderation trail |
-| AI search | Natural-language query understanding, city/category filters, ranked recommendations with reasons, deterministic fallback when no AI key is configured |
+| Public directory | Homepage, keyword search, AI search, free visibility scan, category/city indexes, business profiles, trust and legal pages, sitemap, robots, branded 404 |
+| Business profiles | Photos and gallery, description, hours, services, contact details, all business links, review headquarters, verification badge, review distribution, TapScore breakdown |
+| Reviews | Star ratings, written reviews, optional photos, helpful votes, abuse reports, owner responses, review request kit, cross-platform reputation dashboard, moderation trail |
+| Review headquarters | One review editor, copy-once buttons for Google/Facebook/Yelp/Bing/Yahoo/Tripadvisor/Trustpilot, Web Share, platform click tracking, and a public `/reviews` hub. External reviews are never invented or auto-posted without platform authorization. |
+| Visibility scanner | Free `/scan` audit of website health, Google/Yelp signals when APIs are connected, linked-profile signals, prioritized recommendations, and shareable saved reports |
+| AI search | Natural-language intent and service-category inference, city/category filters, relevant ranked recommendations with reasons, deterministic fallback when no AI key is configured |
 | TapScore | Transparent 0–100 visibility score built from rating strength, review recency, completeness, verification, responsiveness, and engagement; weekly snapshots |
-| Owner dashboard | Business switcher, onboarding, profile editor, review inbox and replies, verification submission, TapScore detail, AI promotion drafts, digital card editor, QR/NFC tags, ad campaigns, merchandise orders, billing |
+| Owner dashboard | Business switcher, onboarding, profile editor, review inbox with AI reply drafts, review-request kit, cross-platform reputation summary, verification submission, TapScore detail, AI promotion drafts, digital card editor, QR/NFC tags, ad campaigns, merchandise orders, billing |
 | Admin console | Overview, business management, verification queue, review/report moderation, users, categories and cities, ads, orders/payments, site settings, audit log |
 | Digital presence | Public digital card per business, vCard download, QR codes, scan redirect and scan analytics, NFC-ready tag URLs |
 | Commerce | Product catalog, cart, Stripe Checkout (or built-in mock checkout), order history, inventory updates, subscription plans |
@@ -292,6 +294,48 @@ Without a key, AI search returns a deterministic, keyword-backed answer and reco
 
 AI answers are generated from published profile data only. They are not a guarantee of availability, price, or quality; the UI tells users to confirm details with the business.
 
+### Optional live web search citations
+
+AI search can also display cited live web sources alongside the directory shortlist. Configure one of these providers in `.env`:
+
+```bash
+WEB_SEARCH_PROVIDER=brave   # brave | serper | tavily
+BRAVE_SEARCH_API_KEY=
+# or
+SERPER_API_KEY=
+# or
+TAVILY_API_KEY=
+```
+
+The AI answer still recommends only published Tap or Scan profiles; live web results are rendered in a separate "Live web context" block with title, domain, snippet, and outbound link. Without a provider key, the UI says "Live web search is not connected" and does not invent citations. Provider usage may incur charges.
+
+---
+
+## Visibility scanner and listing integrations
+
+The public `/scan` page runs a free business visibility scan and saves a shareable report at `/scan/<id>`. It combines three sources:
+
+1. **Live website crawl** — reachability, HTTPS, title, meta description, H1 count, click-to-call phone, street address, LocalBusiness JSON-LD, mobile viewport, canonical URL, and social/listing links found in the homepage HTML.
+2. **Tap or Scan profile data** — whether a matching published profile exists, its verified status, TapScore, review summary, and owner-supplied directory links.
+3. **Optional listing APIs** — Google Places API (New) and Yelp Fusion are checked live only when their keys are configured. A zero-result API response is shown as **Not located**. Without a key, the platform is shown as **API not connected**, never as verified.
+
+Other platforms (Facebook, Instagram, LinkedIn, Tripadvisor, Trustpilot, Bing, Apple Maps, BBB) are shown as **Linked** only when a link is found on the website or the Tap or Scan profile. Everything else is **Check required**. The report is directional, not a guarantee of ranking or review placement.
+
+Configure live Google/Yelp checks in `.env`:
+
+```bash
+GOOGLE_PLACES_API_KEY=your-google-places-api-key
+YELP_API_KEY=your-yelp-fusion-api-key
+```
+
+The Google key needs the Places API (New) enabled and billing configured. The Yelp key needs access to the Fusion Business Search endpoint. API usage may incur provider charges; the app does not call either provider unless the key is present. Public scans are limited to 6 per hour per IP and saved in the `visibility_scans` table. Run `pnpm db:migrate` after deploying this version.
+
+Scans run while a business owner is signed in are linked to their matching business by website hostname or business name. Owners can review their latest score, score change, best score, 30-day activity, a 12-scan trend chart, and the full report list at `/dashboard/visibility`. The page supports prefilled rescan links, and public scans run while signed out are deliberately not attached to any account. Dashboard visibility is private and excluded from the sitemap.
+
+### Review headquarters boundaries
+
+Tap or Scan can publish first-party reviews and can copy a customer's review text so they can paste it into another platform. It does **not** auto-submit reviews to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, Trustpilot, or ChatGPT. Those platforms require the reviewer to post through their own authorized account/API, and each has its own policies. The UI states this explicitly. External platform ratings and review counts in the owner dashboard are owner-supplied directory-link metadata unless a supported platform connection is added later; they are not imported review records.
+
 ---
 
 ## QR codes, NFC tags, and digital cards
@@ -371,7 +415,7 @@ docker compose start app
 ```text
 app/
   (public)/                 public pages: home, search, business, city, category,
-                            pricing, store, cart, trust pages, legal pages
+                            scan, reviews, pricing, store, cart, trust/legal pages
   card/[slug]/              digital business card + vCard endpoint
   s/[code]/                 QR/NFC scan redirect and scan logging
   dashboard/                owner dashboard (profile, reviews, verification,
@@ -381,7 +425,7 @@ app/
                             tags, ads, checkout, webhooks, admin, health)
 components/                 shared UI, dashboard and admin components
 lib/
-  db/schema.ts              26-table Drizzle schema
+  db/schema.ts              28-table Drizzle schema
   db/index.ts               lazy MySQL pool and Drizzle client
   auth.ts                   bcrypt/JWT sessions, roles, ownership
   queries.ts                public/dashboard/admin data access
@@ -412,8 +456,10 @@ Caddyfile                   HTTPS reverse proxy
 | `POST` | `/api/reviews/[id]/helpful` | Mark helpful |
 | `POST` | `/api/reviews/[id]/report` | Report review |
 | `POST` | `/api/reviews/[id]/response` | Owner reply |
+| `POST` | `/api/reviews/track` | Record a review-platform click |
 | `POST` | `/api/ai/search` | AI business search |
 | `POST` | `/api/ai/promote` | Generate promotion copy |
+| `POST` | `/api/visibility/scan` | Run and save a free visibility scan |
 | `POST` | `/api/upload` | Upload/resize image |
 | `GET` | `/api/media/[...key]` | Serve uploaded media |
 | `POST` | `/api/cards` | Save digital card |

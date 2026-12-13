@@ -11,14 +11,16 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "Plans and pricing for local businesses",
   description:
-    "Start with a free Tap or Scan business profile. Upgrade for AI review replies, digital cards, QR and NFC tags, verification, and advertising tools.",
+    "Start with a free Tap or Scan business profile for all your links and reviews. Upgrade for AI review replies, digital cards, QR and NFC tags, cross-platform reputation analytics, and advertising tools.",
   path: "/pricing",
 });
 
 const comparison = [
   { feature: "Personalized business page", free: true, pro: true, business: true },
-  { feature: "Directory + social links", free: true, pro: true, business: true },
+  { feature: "All business links hub", free: true, pro: true, business: true },
+  { feature: "Review headquarters + platform links", free: true, pro: true, business: true },
   { feature: "Customer reviews + owner replies", free: "3 / month", pro: "Unlimited", business: "Unlimited" },
+  { feature: "Cross-platform reputation dashboard", free: "Summary", pro: "Standard", business: "Full + analytics" },
   { feature: "TapScore + ranking signals", free: "Basic", pro: "Full breakdown", business: "Full + history" },
   { feature: "Verification application", free: true, pro: true, business: "Priority review" },
   { feature: "AI reply + promotion tools", free: false, pro: true, business: true },
@@ -33,7 +35,7 @@ const faqs = [
   {
     question: "Is the free profile really free?",
     answer:
-      "Yes. A complete business profile, review collection, owner replies, directory links, and a basic TapScore cost nothing. Paid plans add tools and reach; they do not buy a better rating or a guaranteed ranking.",
+      "Yes. A complete business profile, all your links, the review headquarters, review collection, owner replies, and a basic TapScore cost nothing. Paid plans add tools and reach; they do not buy a better rating or a guaranteed ranking.",
   },
   {
     question: "Does paying improve my TapScore?",
@@ -66,10 +68,10 @@ export default function PricingPage() {
         <div className="container relative py-14 text-center lg:py-20">
           <Badge tone="brand" className="normal-case tracking-normal"><Sparkles className="h-3.5 w-3.5" /> Free to start. Paid when it pays off.</Badge>
           <h1 className="mx-auto mt-5 max-w-3xl text-balance font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            A better local reputation shouldn&apos;t require a marketing agency.
+            One business. All your links. All your reviews.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-muted">
-            Claim your profile, invite reviews, and see your TapScore for free. Upgrade for the AI tools, digital card, scan tags, and visibility that help good work get found.
+            Create your profile, connect every link and review platform, and see your TapScore for free. Upgrade for the AI tools, digital card, scan tags, and reputation analytics that help good work get found.
           </p>
           <p className="mt-3 text-xs font-semibold text-muted">No setup fee · Cancel anytime · Stripe-secured checkout when configured</p>
         </div>
@@ -139,8 +141,8 @@ export default function PricingPage() {
                 <tr className="border-b border-line bg-surface">
                   <th className="px-5 py-3 font-semibold text-foreground">Feature</th>
                   <th className="px-5 py-3 text-center font-semibold text-foreground">Free</th>
-                  <th className="px-5 py-3 text-center font-semibold text-brand">Pro</th>
-                  <th className="px-5 py-3 text-center font-semibold text-foreground">Business</th>
+                  <th className="px-5 py-3 text-center font-semibold text-brand">Business Pro</th>
+                  <th className="px-5 py-3 text-center font-semibold text-foreground">AI suite</th>
                 </tr>
               </thead>
               <tbody>

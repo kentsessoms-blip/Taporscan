@@ -2,8 +2,9 @@ import Image from "next/image";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { getActiveAd } from "@/lib/queries";
 import { Badge } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils";
 
-export async function AdSlot({ className = "" }: { className?: string }) {
+export async function AdSlot({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const ad = await getActiveAd();
   if (!ad) return null;
   const { campaign, business, category } = ad;
@@ -13,10 +14,10 @@ export async function AdSlot({ className = "" }: { className?: string }) {
         <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Sponsored</span>
         <Badge tone="brand">{category.name}</Badge>
       </div>
-      <div className="grid gap-0 sm:grid-cols-[180px_1fr]">
-        <div className="relative aspect-[16/9] bg-surface sm:aspect-auto">
+      <div className={cn("grid gap-0", compact ? "grid-cols-1" : "sm:grid-cols-[180px_1fr]")}>
+        <div className={cn("relative aspect-[16/9] bg-surface", !compact && "sm:aspect-auto")}>
           {campaign.imageUrl ? (
-            <Image src={campaign.imageUrl} alt={campaign.headline} fill sizes="180px" className="object-cover" />
+            <Image src={campaign.imageUrl} alt={campaign.headline} fill sizes={compact ? "(min-width: 1024px) 260px, 100vw" : "180px"} className="object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center bg-gradient-to-br from-brand-50 to-surface">
               <BadgeCheck className="h-10 w-10 text-brand/50" />

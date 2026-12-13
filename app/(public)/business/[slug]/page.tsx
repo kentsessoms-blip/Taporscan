@@ -23,10 +23,12 @@ import {
   Users,
 } from "lucide-react";
 import { BusinessCard } from "@/components/business-card";
+import { BusinessLinks } from "@/components/business-links";
 import { CategoryIcon } from "@/components/logo";
 import { RatingBar, StarRating, TapScoreRing } from "@/components/ratings";
 import { ReviewCard, type ReviewCardData } from "@/components/review-card";
 import { ReviewForm } from "@/components/review-form";
+import { ReviewHub } from "@/components/review-hub";
 import { CopyButton, ShareButton, ViewTracker } from "@/components/trackers";
 import { Badge, buttonClasses, Card } from "@/components/ui/primitives";
 import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
@@ -219,6 +221,9 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                   <Globe className="h-4 w-4" /> Website <ExternalLink className="h-3 w-3" />
                 </a>
               ) : null}
+              <Link href="#write-review" className={buttonClasses({ variant: "outline" })}>
+                <Star className="h-4 w-4" /> Review
+              </Link>
               <ShareButton title={business.name} />
             </div>
           </div>
@@ -248,6 +253,18 @@ export default async function BusinessProfilePage({ params }: PageProps) {
               </div>
             </div>
           </Card>
+
+          <ReviewHub
+            businessId={business.id}
+            businessName={business.name}
+            businessSlug={business.slug}
+            platforms={business.directoryLinks ?? []}
+            rating={rating}
+            reviewCount={summary.total}
+            source="PROFILE"
+          />
+
+          <BusinessLinks business={business} card={card?.card} city={city} />
 
           <Card className="p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
@@ -346,6 +363,8 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                 <ReviewForm
                   businessId={business.id}
                   businessName={business.name}
+                  businessSlug={business.slug}
+                  platforms={business.directoryLinks ?? []}
                   defaultName={user?.name ?? ""}
                   defaultEmail={user?.email ?? ""}
                   isLoggedIn={Boolean(user)}
@@ -518,27 +537,6 @@ export default async function BusinessProfilePage({ params }: PageProps) {
               </Link>
             </Card>
           ) : null}
-
-          <Card className="p-5">
-            <h2 className="text-sm font-bold text-foreground">Directory and social</h2>
-            <div className="mt-3 space-y-2">
-              {(business.directoryLinks ?? []).map((link) => (
-                <a key={link.platform} href={link.url} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[11px] text-muted transition hover:border-brand/25 hover:text-foreground">
-                  <span className="font-semibold">{link.platform}</span>
-                  <span className="flex items-center gap-1.5">
-                    {link.rating ? <><Star className="h-3 w-3 fill-warning text-warning" /> {link.rating.toFixed(1)}</> : "View"}
-                    <ExternalLink className="h-3 w-3" />
-                  </span>
-                </a>
-              ))}
-              {(business.socialLinks ?? []).map((link) => (
-                <a key={link.label} href={link.url} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[11px] text-muted transition hover:bg-surface hover:text-foreground">
-                  <span>{link.label}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              ))}
-            </div>
-          </Card>
 
           <div className="flex items-center justify-center gap-2 text-[10px] text-muted">
             <FileCheck2 className="h-3.5 w-3.5" /> Profile last updated {formatDate(business.updatedAt)}

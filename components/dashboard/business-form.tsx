@@ -126,7 +126,13 @@ export function BusinessForm({
       socialLinks: form.socialLinks.filter((link) => link.label.trim() && link.url.trim()),
       directoryLinks: form.directoryLinks
         .filter((link) => link.platform.trim() && link.url.trim())
-        .map((link) => ({ ...link, rating: link.rating === undefined || Number.isNaN(Number(link.rating)) ? undefined : Number(link.rating), reviewCount: link.reviewCount === undefined ? undefined : Number(link.reviewCount) })),
+        .map((link) => ({
+          platform: link.platform.trim(),
+          url: link.url.trim(),
+          reviewUrl: link.reviewUrl?.trim() || undefined,
+          rating: link.rating === undefined || Number.isNaN(Number(link.rating)) ? undefined : Number(link.rating),
+          reviewCount: link.reviewCount === undefined ? undefined : Number(link.reviewCount),
+        })),
     };
     try {
       const response = await fetch(business ? `/api/businesses/${business.id}` : "/api/businesses", {
@@ -215,9 +221,21 @@ export function BusinessForm({
         <Button type="button" variant="outline" size="sm" onClick={() => set("services", [...form.services, { name: "", description: "" }])}><Plus className="h-3.5 w-3.5" /> Add service</Button>
       </Section>
 
-      <Section title="Social profiles and directories" description="Show customers where else they can find you and how your other listings rate.">
+      <Section title="All your business links" description="One page for your website, social profiles, online store, menus, booking, and review platforms. Customers see every link in your profile and digital card.">
         <div className="space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Social profiles</p>
+          <div className="flex flex-wrap gap-1.5">
+            {["Instagram", "TikTok", "Facebook", "LinkedIn", "YouTube", "WhatsApp", "Online Store", "Menu", "Book Appointment"].map((label) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => set("socialLinks", [...form.socialLinks, { label, url: "" }])}
+                className="rounded-full border border-line bg-card px-2.5 py-1 text-[10px] font-semibold text-muted transition hover:border-brand/30 hover:text-brand"
+              >
+                + {label}
+              </button>
+            ))}
+          </div>
           {form.socialLinks.map((link, index) => (
             <div key={index} className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
               <Input value={link.label} onChange={(e) => set("socialLinks", form.socialLinks.map((item, i) => i === index ? { ...item, label: e.target.value } : item))} placeholder="Instagram" />
@@ -227,18 +245,36 @@ export function BusinessForm({
           ))}
           <Button type="button" variant="outline" size="sm" onClick={() => set("socialLinks", [...form.socialLinks, { label: "", url: "" }])}><Plus className="h-3.5 w-3.5" /> Add social profile</Button>
         </div>
-        <div className="space-y-2 border-t border-line pt-4">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">External directories</p>
+        <div id="review-platforms" className="scroll-mt-24 space-y-2 border-t border-line pt-4">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Review platforms</p>
+          <p className="text-[11px] leading-5 text-muted">
+            These links power your Review HQ. Paste the page customers should land on, and the direct
+            “write a review” URL when the platform provides one. Tap or Scan copies the customer&apos;s
+            review and opens these pages; each platform still requires the customer to post it.
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {["Google", "Facebook", "Yelp", "Bing", "Yahoo", "Tripadvisor", "Trustpilot"].map((platform) => (
+              <button
+                key={platform}
+                type="button"
+                onClick={() => set("directoryLinks", [...form.directoryLinks, { platform, url: "", reviewUrl: "" }])}
+                className="rounded-full border border-line bg-card px-2.5 py-1 text-[10px] font-semibold text-muted transition hover:border-brand/30 hover:text-brand"
+              >
+                + {platform}
+              </button>
+            ))}
+          </div>
           {form.directoryLinks.map((link, index) => (
-            <div key={index} className="grid gap-2 sm:grid-cols-[1fr_2fr_90px_90px_auto]">
+            <div key={index} className="grid gap-2 rounded-xl border border-line bg-surface/40 p-3 sm:grid-cols-[1fr_1.6fr_1.6fr_70px_70px_auto]">
               <Input value={link.platform} onChange={(e) => set("directoryLinks", form.directoryLinks.map((item, i) => i === index ? { ...item, platform: e.target.value } : item))} placeholder="Google" />
-              <Input value={link.url} onChange={(e) => set("directoryLinks", form.directoryLinks.map((item, i) => i === index ? { ...item, url: e.target.value } : item))} placeholder="https://g.page/..." />
+              <Input value={link.url} onChange={(e) => set("directoryLinks", form.directoryLinks.map((item, i) => i === index ? { ...item, url: e.target.value } : item))} placeholder="Listing URL" />
+              <Input value={link.reviewUrl ?? ""} onChange={(e) => set("directoryLinks", form.directoryLinks.map((item, i) => i === index ? { ...item, reviewUrl: e.target.value } : item))} placeholder="Direct review URL" />
               <Input value={link.rating ?? ""} onChange={(e) => set("directoryLinks", form.directoryLinks.map((item, i) => i === index ? { ...item, rating: e.target.value ? Number(e.target.value) : undefined } : item))} placeholder="Rating" />
               <Input value={link.reviewCount ?? ""} onChange={(e) => set("directoryLinks", form.directoryLinks.map((item, i) => i === index ? { ...item, reviewCount: e.target.value ? Number(e.target.value) : undefined } : item))} placeholder="Reviews" />
               <button type="button" onClick={() => set("directoryLinks", form.directoryLinks.filter((_, i) => i !== index))} className="rounded-lg p-2 text-muted hover:bg-danger/10 hover:text-danger" aria-label="Remove directory link"><Trash2 className="h-4 w-4" /></button>
             </div>
           ))}
-          <Button type="button" variant="outline" size="sm" onClick={() => set("directoryLinks", [...form.directoryLinks, { platform: "", url: "" }])}><Plus className="h-3.5 w-3.5" /> Add directory</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => set("directoryLinks", [...form.directoryLinks, { platform: "", url: "", reviewUrl: "" }])}><Plus className="h-3.5 w-3.5" /> Add platform</Button>
         </div>
       </Section>
 

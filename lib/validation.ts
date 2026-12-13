@@ -59,6 +59,7 @@ const directorySchema = z
     z.object({
       platform: z.string().trim().min(1).max(40),
       url: z.string().trim().url(),
+      reviewUrl: z.string().trim().url().optional(),
       rating: z.coerce.number().min(0).max(5).optional(),
       reviewCount: z.coerce.number().int().min(0).optional(),
     }),
@@ -200,4 +201,17 @@ export const aiPromoteSchema = z.object({
   tone: z.enum(["friendly", "professional", "bold"]).default("friendly"),
   platform: z.string().trim().max(40).default("Instagram"),
   context: z.string().trim().max(2000).optional(),
+});
+
+export const visibilityScanSchema = z.object({
+  businessName: z.string().trim().min(2, "Enter your business name").max(160),
+  website: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .refine((value) => !value || /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value), "Enter a valid website such as example.com"),
+  city: z.string().trim().max(120).optional(),
+  state: z.string().trim().max(40).optional(),
 });

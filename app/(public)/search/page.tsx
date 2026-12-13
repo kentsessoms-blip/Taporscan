@@ -16,6 +16,7 @@ import {
 import { AdSlot } from "@/components/ad-slot";
 import { AiSearchPanel } from "@/components/ai-search-panel";
 import { BusinessListCard } from "@/components/business-card";
+import { ComparePicker } from "@/components/compare-picker";
 import { SearchBar } from "@/components/search-bar";
 import { buttonClasses, EmptyState, Badge } from "@/components/ui/primitives";
 import { getCategories, getCities, searchBusinesses } from "@/lib/queries";
@@ -28,6 +29,7 @@ type SearchParams = Promise<{
   q?: string;
   city?: string;
   category?: string;
+  zip?: string;
   minRating?: string;
   verified?: string;
   sort?: string;
@@ -57,6 +59,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const q = normalize(params.q);
   const city = normalize(params.city);
   const category = normalize(params.category);
+  const zip = normalize(params.zip)?.slice(0, 5);
+  const ai = params.ai === "1";
   const minRating = params.minRating ? Number(params.minRating) : undefined;
   const verified = params.verified === "1";
   const sort = (params.sort as "relevance" | "rating" | "reviews" | "newest" | undefined) ?? "relevance";
@@ -65,13 +69,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const [categories, cities, results] = await Promise.all([
     getCategories(),
     getCities(),
-    searchBusinesses({ q, city, category, minRating, verified, sort, page, perPage: 12 }),
+    searchBusinesses({ q, city, category, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
   ]);
 
   const activeFilters = [
     q ? { label: `“${q}”`, key: "q" } : null,
     city ? { label: cities.find((item) => item.slug === city)?.name ?? city, key: "city" } : null,
     category ? { label: categories.find((item) => item.slug === category)?.name ?? category, key: "category" } : null,
+    zip ? { label: `ZIP ${zip}`, key: "zip" } : null,
     minRating ? { label: `${minRating}+ stars`, key: "minRating" } : null,
     verified ? { label: "Verified only", key: "verified" } : null,
   ].filter((item): item is { label: string; key: string } => Boolean(item));
@@ -82,6 +87,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       q,
       city,
       category,
+      zip,
       minRating: minRating ? String(minRating) : undefined,
       verified: verified ? "1" : undefined,
       sort: sort === "relevance" ? undefined : sort,
@@ -104,6 +110,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <option value="">All categories</option>
           {categories.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
         </select>
+      </div>
+      <div>
+        <label htmlFor="filter-zip" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">ZIP code</label>
+        <input id="filter-zip" name="zip" inputMode="numeric" maxLength={5} defaultValue={zip ?? ""} placeholder="e.g. 94901" className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50" />
       </div>
       <div>
         <label htmlFor="filter-city" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">City</label>
@@ -137,12 +147,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   return (
     <div className="container py-8 lg:py-12">
       <div className="max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Directory search</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
+          {ai ? "AI business search" : "Directory search"}
+        </p>
         <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
           {q ? `Results for “${q}”` : "Find a local business you can trust."}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Filter by category, city, rating, and verification. Every result links to a full profile with reviews and a TapScore.
+          {ai
+            ? "Tap or Scan AI reads the job, recommends a shortlist with reasons, and still shows every matching profile below."
+            : "Filter by category, city, rating, and verification. Every result links to a full profile with reviews and a TapScore."}
         </p>
       </div>
 
@@ -156,11 +170,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
       <div className="mt-5">
         <AiSearchPanel
+          key={`${q ?? ""}-${city ?? ""}-${category ?? ""}-${ai ? "ai" : "keyword"}`}
           cities={cities}
           categories={categories}
           initialQuery={q ?? ""}
           initialCity={city ?? ""}
           initialCategory={category ?? ""}
+          autoRun={ai}
         />
       </div>
 
@@ -173,6 +189,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             </div>
             {filterForm}
           </div>
+          <ComparePicker rows={results.rows} />
           <details className="rounded-2xl border border-line bg-card p-4 shadow-card lg:hidden">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-foreground">
               <SlidersHorizontal className="h-4 w-4 text-brand" /> Filters
@@ -180,7 +197,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             </summary>
             <div className="mt-4">{filterForm}</div>
           </details>
-          <AdSlot />
+          <AdSlot compact />
         </aside>
 
         <div>

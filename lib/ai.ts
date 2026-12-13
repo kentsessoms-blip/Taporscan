@@ -84,7 +84,7 @@ export function fallbackSearch(query: string, candidates: AiCandidate[]): AiSear
     };
   }
   return {
-    answer: `Here are ${top.length} local options that match “${query}”. I ranked them by verified status, rating, review volume, and how closely their services fit your request. Compare their profiles before you request a quote.`,
+    answer: `I found ${top.length} local ${top.length === 1 ? "option" : "options"} that ${top.length === 1 ? "matches" : "match"} “${query}”. ${top.length === 1 ? "It is" : "They are"} ranked by verified status, rating, review volume, and how closely the services fit your request. Compare the ${top.length === 1 ? "profile" : "profiles"} before you request a quote.`,
     recommended: top.map((candidate) => ({
       id: candidate.id,
       reason: `${candidate.category} in ${candidate.city} · ${candidate.rating.toFixed(1)} stars from ${candidate.reviewCount} reviews${candidate.verified ? " · verified" : ""}.`,

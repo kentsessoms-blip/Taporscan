@@ -16,6 +16,7 @@ import {
   Menu,
   Plus,
   QrCode,
+  ScanLine,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -51,6 +52,7 @@ const NAV = [
     label: "Growth",
     items: [
       { href: "/dashboard/ai-tools", label: "AI tools", icon: Sparkles },
+      { href: "/dashboard/visibility", label: "Visibility history", icon: ScanLine },
       { href: "/dashboard/card", label: "Digital card", icon: ContactRound },
       { href: "/dashboard/tags", label: "QR & NFC", icon: QrCode },
       { href: "/dashboard/ads", label: "Advertising", icon: Megaphone },
@@ -205,16 +207,16 @@ export function DashboardShell({
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-background/90 px-4 backdrop-blur-xl sm:px-6">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <button type="button" onClick={() => setOpen(true)} className="rounded-lg p-2 text-muted hover:bg-surface lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-            <Link href="/dashboard" className="text-xs font-bold text-muted hover:text-foreground">Dashboard</Link>
-            <span className="text-muted/40">/</span>
-            <span className="text-xs font-bold text-foreground">{NAV.flatMap((group) => group.items).find((item) => item.href !== "/dashboard" && pathname.startsWith(item.href))?.label ?? "Overview"}</span>
+            <Link href="/dashboard" className="hidden text-xs font-bold text-muted hover:text-foreground sm:inline">Dashboard</Link>
+            <span className="hidden text-muted/40 sm:inline">/</span>
+            <span className="truncate text-xs font-bold text-foreground">{NAV.flatMap((group) => group.items).find((item) => item.href !== "/dashboard" && pathname.startsWith(item.href))?.label ?? "Overview"}</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Link href="/" className="hidden items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-muted hover:bg-surface hover:text-foreground sm:inline-flex"><ExternalLink className="h-3 w-3" /> Back to site</Link>
             <ThemeToggle />
-            <Link href="/dashboard/new" className={buttonClasses({ size: "sm", className: "h-8 px-2.5 text-[11px]" })}><Plus className="h-3 w-3" /> Add business</Link>
+            <Link href="/dashboard/new" className={buttonClasses({ size: "sm", className: "h-8 px-2.5 text-[11px]" })}><Plus className="h-3 w-3" /> <span className="hidden sm:inline">Add business</span></Link>
           </div>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>

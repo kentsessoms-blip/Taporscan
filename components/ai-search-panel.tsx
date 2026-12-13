@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Loader2, MapPin, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ExternalLink, Globe2, Loader2, MapPin, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { Badge, Button, inputClasses } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import type { Business, Category, City } from "@/lib/db/schema";
@@ -20,6 +20,12 @@ type Result = {
   followUp: string;
   source: "ai" | "fallback";
   recommended: Recommendation[];
+  web?: {
+    configured: boolean;
+    provider: string | null;
+    results: { title: string; url: string; snippet: string; domain: string }[];
+    error?: string;
+  };
 };
 
 export function AiSearchPanel({
@@ -28,6 +34,7 @@ export function AiSearchPanel({
   initialQuery = "",
   initialCity = "",
   initialCategory = "",
+  autoRun = false,
   className,
 }: {
   cities: Pick<City, "slug" | "name" | "stateCode">[];
@@ -35,6 +42,7 @@ export function AiSearchPanel({
   initialQuery?: string;
   initialCity?: string;
   initialCategory?: string;
+  autoRun?: boolean;
   className?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
@@ -42,10 +50,10 @@ export function AiSearchPanel({
   const [category, setCategory] = useState(initialCategory);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const autoRan = useRef<string | null>(null);
   const { toast } = useToast();
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  async function runSearch() {
     if (query.trim().length < 2) {
       toast({ title: "Tell us what you need", description: "A few words is enough.", tone: "error" });
       return;
@@ -70,6 +78,19 @@ export function AiSearchPanel({
       setLoading(false);
     }
   }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    void runSearch();
+  }
+
+  useEffect(() => {
+    if (!autoRun || initialQuery.trim().length < 2 || autoRan.current === initialQuery) return;
+    autoRan.current = initialQuery;
+    void runSearch();
+    // The query, city, and category are initialized from the same URL parameters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRun, initialQuery]);
 
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-brand/20 bg-card shadow-card", className)}>
@@ -171,9 +192,30 @@ export function AiSearchPanel({
               </Link>
             ))}
           </div>
+          {result.web?.configured ? (
+            <div className="mt-4 rounded-xl border border-line bg-surface/60 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-muted"><Globe2 className="h-3.5 w-3.5 text-brand" /> Live web context</p>
+                <span className="rounded-full bg-card px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted">{result.web.provider}</span>
+              </div>
+              {result.web.results.length ? (
+                <div className="mt-2 grid gap-2">
+                  {result.web.results.map((source) => (
+                    <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="group rounded-lg border border-line bg-card p-2.5 transition hover:border-brand/30">
+                      <p className="flex items-start justify-between gap-2 text-[11px] font-bold text-foreground">{source.title}<ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-muted group-hover:text-brand" /></p>
+                      <p className="mt-0.5 text-[10px] font-medium text-brand">{source.domain}</p>
+                      {source.snippet ? <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-muted">{source.snippet}</p> : null}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-[10px] leading-4 text-muted">{result.web.error ? `Live web search is configured but unavailable: ${result.web.error}` : "No live web sources were returned for this query."}</p>
+              )}
+            </div>
+          ) : null}
           <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-muted">
             <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-brand" />
-            {result.followUp} AI answers are generated from profile data and may be incomplete. Confirm details with the business.
+            {result.followUp} {result.web?.configured ? "Directory recommendations and live web sources are shown separately." : "Live web search is not connected, so this answer uses published Tap or Scan profiles only."} Confirm details with the business.
           </p>
         </div>
       ) : (
