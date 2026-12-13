@@ -14,7 +14,7 @@
 - Database seeded: 12 businesses, 385 reviews, 309 responses, 3 demo users, 12 categories, 8 cities, products, ads, cards, tags, orders, payments, settings.
 - Schema: 28 tables after adding `review_clicks` and `visibility_scans`.
 - Latest migrations: `drizzle/0001_young_rafael_vega.sql` (review clicks), `drizzle/0002_windy_red_ghost.sql` (visibility scans).
-- Production build passes and standalone runtime verified locally on port 3001.
+- Production build passes (41 routes); isolated standalone runtime verified locally on port 3001 with `/`, `/scan`, a saved report, `/compare`, `/reviews`, `/search`, `/api/health` returning 200 and `/dashboard/visibility` redirecting 307 when signed out.
 - Docker files added but not executed in this sandbox (Docker is unavailable here).
 
 ## Complete
@@ -32,9 +32,9 @@
 ## Validation
 
 - `pnpm typecheck` passes.
-- `pnpm build` passes (38 static pages generated, all app routes compiled).
+- `pnpm build` passes (41 routes, all app routes compiled).
 - `next start` production runtime: public routes 200, `/api/health` 200, `/sitemap.xml` 200, dashboards/admin redirect 307 when unauthenticated.
-- Standalone `node server.js` runtime on port 3001: `/`, `/store`, `/api/health`, product images, and hashed CSS all 200.
+- Standalone `node server.js` runtime on port 3001 from an isolated clean build: `/`, `/scan`, saved report, `/compare`, `/reviews`, `/search`, and `/api/health` all 200; `/dashboard/visibility` 307 when signed out.
 - Screenshots reviewed at 1440×900 and 375×812: homepage, search, business profile, store, pricing, digital card, trust page.
 - Dark mode verified on homepage, search, and business profile.
 - E2E API pass: registration, review submission, helpful vote, report, owner reply, digital card, NFC tag + QR, admin report resolution, AI search fallback, mock merchandise checkout; all test rows cleaned up and Bloom Florist aggregates restored.
