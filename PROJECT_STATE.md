@@ -21,7 +21,7 @@
 - APIs: auth; reviews/helpful/report/response; AI search/promote; upload/media; track view/card; business create/update; verification; cards; tags + QR; ads + impression/click; checkout subscription/merch/ad; Stripe webhook; billing cancel; admin mutations; health.
 - Owner dashboard: layout/shell/business switcher; overview; onboarding; full profile editor; reviews + replies; verification; TapScore; AI tools; digital card editor; QR/NFC tags; ads; orders; billing.
 - Admin console: overview; businesses; verification queue; reviews/reports; users; taxonomy; ads; orders/payments; settings with audit log.
-- Deployment: `Dockerfile` (deps/builder/runner, standalone, non-root), `docker-compose.yml` (MySQL 8.4, one-shot migrate/seed, app healthcheck, uploads volume, optional Caddy), `Caddyfile` (automatic HTTPS + security headers), `.dockerignore`, `.env.example`, comprehensive `README.md`.
+- Deployment: `Dockerfile` (deps/builder/runner, standalone, non-root), `docker-compose.yml` (MySQL 8.4, one-shot migrate/seed, app healthcheck, uploads volume, optional Caddy), `Caddyfile` (automatic HTTPS + security headers), `.dockerignore`, `.env.example`, comprehensive `README.md`. `pnpm admin:create` bootstraps a production administrator without demo data; `SEED_ON_START` defaults to false.
 - Responsive fixes: hero search fields, AI panel controls, mobile digital card header.
 - Product images: five AI product photos (hoodie, cap, tote, mug, NFC card) downloaded from Managed Storage, resized to 1200×1200 WebP, and stored locally under `public/images/products/`. No runtime dependency on Managed Storage.
 
@@ -48,6 +48,7 @@
 - `pnpm dev`
 - `pnpm db:migrate`
 - `pnpm db:seed`
+- `pnpm admin:create --email ... --password ...`
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm build`

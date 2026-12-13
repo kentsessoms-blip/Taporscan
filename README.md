@@ -62,7 +62,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 COOKIE_SECURE=true
 MYSQL_PASSWORD=<a URL-safe password: letters, digits, - and _>
 MYSQL_ROOT_PASSWORD=<a long random password>
-SEED_ON_START=true
+SEED_ON_START=true   # demo data; use false for a clean production install
 ```
 
 `DATABASE_URL` in `.env.example` is for local development. Docker Compose overrides it with the `db` service hostname. If you change `MYSQL_USER`, `MYSQL_PASSWORD`, or `MYSQL_DATABASE`, keep the password URL-safe so it remains valid inside the connection URL.
@@ -125,6 +125,19 @@ When `SEED_ON_START=true` and the database has no businesses, the seed creates a
 
 **Change or remove these accounts before exposing a real production site.** After the first successful start, set `SEED_ON_START=false` in `.env` so restarts never attempt to seed again.
 
+### Creating an administrator without demo data
+
+For a clean production install, keep `SEED_ON_START=false` and create your administrator explicitly:
+
+```bash
+docker compose run --rm migrate pnpm admin:create \
+  --email you@example.com \
+  --password 'a-long-password' \
+  --name 'Your Name'
+```
+
+The command uses the builder image (which includes the migration tooling) and the same database connection as the app. It creates the account if it does not exist, or promotes an existing user to `ADMIN`. Use `--reset-password` to replace an existing account's password. The password must be at least 12 characters.
+
 ### 6. Stop, restart, and logs
 
 ```bash
@@ -158,7 +171,7 @@ All values live in `.env` (gitignored). `.env.example` is the safe template.
 | `STRIPE_PRICE_PRO` | With Stripe | Stripe Price ID for the $79/month Pro plan. |
 | `STRIPE_PRICE_BUSINESS` | With Stripe | Stripe Price ID for the $199/month Business plan. |
 | `STRIPE_MOCK` | Yes | `true` uses the built-in mock checkout and plan upgrades; `false` uses Stripe. |
-| `SEED_ON_START` | Docker | Seeds demo data only when the database is empty. Set `false` after first run. |
+| `SEED_ON_START` | Docker | Seeds demo data only when the database is empty. Use `true` for a demo install; keep `false` for production. |
 | `MYSQL_*` | Docker | Database name, user, user password, and root password for the MySQL container. |
 | `SITE_ADDRESS` | Caddy | Caddy site address. Use `your-domain.com` for automatic HTTPS or `http://localhost` for plain HTTP. |
 | `ACME_EMAIL` | Caddy | Let's Encrypt account email. |
@@ -205,6 +218,7 @@ pnpm start            # start the built app (next start)
 pnpm db:generate      # generate a migration from schema changes
 pnpm db:migrate       # apply pending migrations
 pnpm db:seed          # seed only when the database has no businesses
+pnpm admin:create     # create/promote an administrator without demo data
 pnpm db:seed -- --force   # reseed demo data (destructive to existing demo content)
 pnpm db:studio        # Drizzle Studio
 ```
