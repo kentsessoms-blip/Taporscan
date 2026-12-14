@@ -5,7 +5,7 @@ import { getDashboardContext } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard/shell";
 
 export const metadata: Metadata = {
-  title: { default: "Dashboard", template: "%s · Tap or Scan" },
+  title: { default: "Dashboard", template: "%s · TapOrScan" },
   robots: { index: false, follow: false },
 };
 

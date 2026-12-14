@@ -52,6 +52,9 @@ export function BusinessCard({
                 <ShieldCheck className="h-3 w-3" /> Verified
               </span>
             ) : null}
+            {business.isDemo ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-warning/95 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm backdrop-blur">Demo listing</span>
+            ) : null}
             {business.featured ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-warning/95 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-950 shadow-sm">
                 <Sparkles className="h-3 w-3" /> Featured
@@ -129,6 +132,7 @@ export function BusinessListCard({ data }: { data: BusinessCardData }) {
             </Badge>
           ) : null}
           {business.plan !== "FREE" ? <Badge tone="brand">{business.plan}</Badge> : null}
+          {business.isDemo ? <Badge tone="warning">Demo listing</Badge> : null}
         </div>
         <h3 className="mt-1 font-display text-lg font-bold text-foreground">{business.name}</h3>
         <p className="mt-0.5 line-clamp-1 text-sm text-muted">{business.tagline}</p>

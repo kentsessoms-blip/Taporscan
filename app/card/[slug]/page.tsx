@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!data) return { title: "Card not found", robots: { index: false, follow: false } };
   return buildMetadata({
     title: `${data.business.name} digital business card`,
-    description: data.card.bio ?? `Connect with ${data.business.name} on Tap or Scan.`,
+    description: data.card.bio ?? `Connect with ${data.business.name} on TapOrScan.`,
     path: `/card/${slug}`,
     image: data.business.coverUrl,
   });
@@ -159,7 +159,7 @@ export default async function DigitalCardPage({ params }: PageProps) {
               <p className="mt-3 break-all text-[10px] text-muted">{cardUrl.replace(/^https?:\/\//, "")}</p>
             </Card>
             <Card className="p-5">
-              <p className="text-xs font-bold text-foreground">Powered by Tap or Scan</p>
+              <p className="text-xs font-bold text-foreground">Powered by TapOrScan</p>
               <p className="mt-1 text-[11px] leading-5 text-muted">Verified profiles, real reviews, and a digital card that stays current.</p>
               <Link href="/" className={buttonClasses({ variant: "outline", size: "sm", className: "mt-3 w-full" })}>Explore the directory <ArrowRight className="h-3.5 w-3.5" /></Link>
             </Card>

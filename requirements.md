@@ -1,71 +1,108 @@
-# Tap or Scan requirements
+# TapOrScan requirements
+
+## Brand and product direction
+
+TapOrScan is a premium, self-hostable AI business directory, review headquarters, reputation-management platform, link hub, and marketing product. The public brand is **TapOrScan** with no domain extension. The main slogan is **All Your Business Reviews. One Powerful Platform.** and the secondary line is **Get Found. Get Reviewed. Get Customers.**
+
+The visual system is white by default with royal-blue accents, a premium responsive layout, a large AI business search on the homepage, and an optional dark mode. Free registration is prominent.
+
+The physical illuminated acrylic NFC + QR review stand is a first-class product, not a decorative graphic. It sells for **$79**, appears in the store and on the homepage, and connects a tap or scan to the business's Review HQ.
+
+## Pricing
+
+| Plan | Price | Notes |
+| --- | --- | --- |
+| Free business listing | $0 | Public |
+| Business Pro | $39.99/month | No setup fee; cancel anytime |
+| Enterprise (legacy) | $99.99/month | Retained for existing customers; not promoted |
+
+Optional advertising and physical NFC/QR products are one-time purchases. Production billing requires live Stripe keys and price IDs. Mock checkout is allowed only with explicit `STRIPE_MOCK=true`.
 
 ## Public directory
 
-- White mode by default with an optional dark mode toggle that persists across visits.
-- Responsive layouts for desktop, tablet, and mobile, including a mobile menu and profile action bar.
-- Brand is "Tap or Scan" with no domain extension. The signal-arc mark and wordmark are used in the header, footer, favicon, and OG image.
-- Homepage: AI search, category grid, featured businesses, city grid, trust explanation, latest reviews, business-owner CTA, and merchandise promotion.
-- Search results: keyword search, city, category, ZIP-code, minimum rating, and verified-only filters; sort by relevance/rating/reviews; browser voice search; and empty states.
-- Business profile: cover, logo, name, category, city, rating, review count, verified badge, open status, phone, website, directions, share, save, services, hours, photos, reviews, business responses, TapScore, verification evidence, and "claim this business" for unclaimed profiles.
-- Reviews: star rating, title, body, job type, photos, visit date, verified-visit marker, helpful votes, report action, and owner response. One review per logged-in user per business.
-- City pages, category pages, and their index pages are server-rendered with unique copy, stats, and internal links.
-- Digital card page: public vCard with photo, title, contact details, social links, save-contact download, review link, and QR code.
-- Scan tag route `/s/[code]` resolves to a profile, review form, or digital card and records a scan.
-- Review headquarters on every profile/card: write a first-party review, copy it once, open Google/Facebook/Yelp/Bing/Yahoo/Tripadvisor/Trustpilot, use Web Share/Facebook/X share links, and track outbound review-platform clicks.
-- Public `/reviews` hub with latest reviews, rating distribution, platform strip, and a review CTA.
-- Free `/scan` visibility scanner: website crawl (HTTPS, SEO, mobile, phone, address, LocalBusiness schema, canonical), internal profile discovery, optional live Google Places/Yelp checks, linked-platform signals, prioritized recommendations, and shareable saved reports.
+- White mode by default with an optional persistent dark-mode toggle.
+- Responsive desktop, tablet, and mobile layouts, including mobile navigation and a compact search/header experience.
+- Premium homepage with AI search, category grid, featured businesses, city grid, trust explanation, latest reviews, business-owner CTA, merchandise promotion, and the $79 review-stand feature section.
+- Search supports keyword, city, category, ZIP code, minimum rating, and verified-only filters; sorting by relevance/rating/reviews; browser voice search; empty states.
+- Business profile includes cover, logo, name, category, city, rating, review count, verified badge, open status, phone, website, directions, share, save, services, hours, photos, reviews, owner responses, TapScore, verification evidence, claim-business CTA, active coupons, lead form, location siblings, and demo-listing label when applicable.
+- Reviews include star rating, title, body, job type, photos, visit date, verified-visit marker, helpful votes, report action, and owner response. One review per logged-in user per business.
+- City, category, and index pages are server-rendered with unique copy, stats, and internal links.
+- City records include country and country code so administrators can publish nationwide and international pages.
+- Digital card page includes public vCard with photo, title, contact details, social links, save-contact download, review link, and QR code.
+- `/s/[code]` resolves to a profile, review form, or digital card and records a scan.
+- Review HQ appears on every profile/card: write a first-party review, copy it once, open Google/Facebook/Yelp/Bing/Yahoo/Tripadvisor/Trustpilot/BBB/YellowPages/Angi/Foursquare, use Web Share/Facebook/X share links, and track outbound review-platform clicks.
+- Public `/reviews` hub shows latest reviews, rating distribution, platform strip, and a review CTA.
+- Free `/scan` visibility scanner crawls the website for HTTPS, SEO, mobile, phone, address, LocalBusiness schema, and canonical signals; discovers the TapOrScan profile; optionally checks Google Places/Yelp; labels other platforms honestly; and saves shareable reports.
 
 ## Business owner
 
-- Free registration creates a user account; onboarding creates a draft business that the owner can complete and publish.
-- Dashboard overview: profile views, rating, review count, TapScore, verification status, response rate, recent reviews, and quick actions.
-- Profile editor: identity, category, city, address, contact, description, hours, services, social links, directory links, logo, cover, gallery.
-- Reviews inbox: read, reply, edit reply, use AI reply drafting, see response-time metrics, filter reviews, paginate the list, and open a review-request kit with copyable invitation text and QR-studio link.
-- Cross-platform reputation summary: owner-supplied platform ratings/counts, combined rating, review-hub click counts, and links to update review links.
-- Visibility history: signed-in scans are matched to the selected business by website hostname or name; the private dashboard shows latest score, change, best score, 30-day scan count, a 12-scan trend chart, saved reports, and prefilled rescan links. Public scans run while signed out are not attached to an account.
-- Verification: submit identity, license, insurance, and address evidence; see status and expiry.
-- TapScore: score ring, component breakdown, and specific improvement actions.
-- AI tools: generate a promotional post, review reply draft, SEO description, and social caption.
-- Digital card: edit card fields, preview, download QR, and copy the scan URL.
-- Tags: create QR/NFC tags, choose destination, download QR, see scan counts.
-- Ads: create a campaign with headline, body, budget, dates, and see impressions, clicks, CTR, and spend.
-- Billing: current plan, upgrade to Pro or Business through Stripe Checkout, manage subscription.
-- Orders: merchandise order history.
+- Free registration creates a user account; onboarding creates a draft business the owner completes and publishes.
+- Dashboard overview shows profile views, rating, review count, TapScore, verification status, response rate, recent reviews, and quick actions.
+- Profile editor covers identity, category, city, address, contact, description, hours, services, social links, directory links, logo, cover, and gallery.
+- Reviews inbox supports reading, replying, editing replies, AI reply drafting, response-time metrics, filtering, pagination, and a review-request kit.
+- Cross-platform reputation summary combines owner-supplied platform ratings/counts with TapOrScan reviews and review-hub click counts. External metadata is labeled and never presented as imported review records.
+- Visibility history matches signed-in scans to the selected business and shows latest score, change, best score, 30-day activity, a 12-scan trend, saved reports, and prefilled rescan links.
+- Verification supports identity, license, insurance, and address evidence with status and expiry.
+- TapScore shows score ring, component breakdown, and specific improvement actions.
+- AI tools generate promotional posts, review-reply drafts, SEO descriptions, and social captions with deterministic fallback.
+- Digital card editor supports fields, preview, QR download, and copyable scan URL.
+- Tags support QR/NFC creation, destination choice, QR download, and scan counts.
+- Review invitations support customer name, email, phone, channel, unique link, delivery status, completion tracking, and copyable links. Email uses Resend; SMS uses Twilio. Without providers, delivery is recorded as failed and the link remains usable.
+- Lead inbox supports public inquiries, consent, owner alerts, statuses, notes, search, and pipeline metrics.
+- Competitor monitoring supports add, visibility check, snapshot history, and delete.
+- Multiple locations are available to paid plans; child profiles inherit brand details, have their own reviews/SEO/QR destinations, and display as included with the primary subscription.
+- Promotions support coupon creation, percent/fixed discounts, terms, active windows, redemption caps, activation, deletion, and public display.
+- Monthly reports generate live metrics, persist history, send owner email through Resend, and are queued through a protected cron endpoint.
+- Integrations support manual platform listing links, provider readiness, encrypted API-token storage, and notification logs.
+- Team access supports adding existing accounts, owner/staff roles, role updates, removal, and last-owner protection.
+- Ads support campaign creation with headline, body, budget, dates, impressions, clicks, CTR, and spend.
+- Billing shows the current plan, upgrade to Business Pro through Stripe Checkout, payment history, and guarded cancellation. Included locations cannot cancel the primary subscription.
+- Orders show merchandise order history.
 
 ## Administrator
 
-- Admin dashboard: counts, pending verifications, recent reviews, revenue, and recent orders.
-- Businesses: search, filter by status, feature/unfeature, verify/unverify, suspend/reactivate.
-- Verifications: approve or reject with notes; approval updates the business trust record.
-- Reviews: publish, hide, remove, and resolve reports.
-- Users: search, change role, suspend.
-- Categories and cities: create, edit, delete when unused.
-- Ads and orders: inspect campaigns and fulfillment.
-- Settings: site name, tagline, support email, AI model, Stripe mode, and feature flags.
+- Admin overview shows counts, pending verifications, recent reviews, revenue, and recent orders.
+- Business management supports search, status filters, feature/unfeature, verify/unverify, suspend/reactivate.
+- Verification queue supports approve/reject with notes and trust-record updates.
+- Review moderation supports publish, hide, remove, and report resolution.
+- User management supports search, role changes, and suspension.
+- Categories and cities support create, edit, feature, and delete when unused. City creation includes country and country-code fields.
+- Ads and orders show campaigns and fulfillment.
+- Settings cover site name, tagline, support email, AI model, Stripe mode, and feature flags.
+- Operations page surfaces leads, invitations, platform links, notification failures, and report queue.
 
 ## Commerce and integrations
 
-- Merchandise store with product grid, product detail, variant selection, cart, and Stripe Checkout.
-- Subscription plans currently displayed: Free, Business Pro ($9.99/month), AI Visibility & Reputation ($39.99/month). Prices come from environment variables or default Stripe price IDs. A future four-tier audit proposal (Free, Promote $19.99, AI Marketing $49.99, Business Elite $99.99) is documented but not implemented because it requires new plan enum values and Stripe price IDs.
-- Advertising: self-serve campaign creation and a payment step.
-- Stripe webhooks handle checkout completion, subscription updates, and cancellation idempotently. A mock mode lets the app demo checkout without keys.
-- AI search uses an OpenAI-compatible endpoint when configured and falls back to deterministic keyword search. Results include an answer, recommended businesses with reasons, follow-up suggestions, and optional cited live web sources (Brave/Serper/Tavily). Without a provider key, the UI explicitly says live web search is not connected.
-- External links: website, social profiles, Google/Yelp/Facebook/Bing/Yahoo/Tripadvisor/Trustpilot directory links, each shown as a link with the platform name and an optional direct review URL. No third-party review text is copied.
-- Visibility scanner: Google/Yelp live checks require `GOOGLE_PLACES_API_KEY`/`YELP_API_KEY`; without them the report says "API not connected." Other platforms are "Linked" only when found on the website/profile, otherwise "Check required." No listing is marked verified without a connected source.
-- Review publishing boundary: Tap or Scan does not auto-post reviews to external platforms. The reviewer copies their review and posts through the platform's own authorized account. External ratings/counts in the dashboard are owner-supplied metadata unless a supported platform connection is added.
+- Merchandise store includes product grid, product detail, variant selection, cart, Stripe Checkout, order history, and inventory updates.
+- The $79 TapOrScan review stand is a real store product.
+- Advertising includes self-serve campaign creation and payment.
+- Stripe webhooks handle checkout completion, subscription updates, and cancellation idempotently. Production checkout fails closed when keys/prices are missing.
+- AI search uses an OpenAI-compatible endpoint when configured and deterministic keyword search otherwise. Results include an answer, recommended businesses with reasons, follow-up suggestions, and optional cited live web sources (Brave/Serper/Tavily). Without a key, the UI says live web search is not connected.
+- External links include website, social profiles, and Google/Yelp/Facebook/Bing/Yahoo/Tripadvisor/Trustpilot/BBB/YellowPages/Angi/Foursquare directory links with optional direct review URLs. No third-party review text is copied.
+- Visibility scanner Google/Yelp checks require `GOOGLE_PLACES_API_KEY`/`YELP_API_KEY`; without them the report says "API not connected." Other platforms are "Linked" only when found, otherwise "Check required."
+- Review publishing boundary: TapOrScan does not auto-post reviews to external platforms. The reviewer copies their review and posts through the platform's own authorized account. External ratings/counts in the dashboard are owner-supplied metadata unless a supported platform connection is added.
+- Platform OAuth API sync is not implemented. Manual listing links are the honest working option; Google/Facebook/Yelp/Tripadvisor/Trustpilot APIs require developer approval and OAuth credentials.
+
+## International directory
+
+- `cities.country` and `cities.countryCode` are part of the schema.
+- Admin city creation accepts country and country code and generates a country-aware slug.
+- City page metadata and LocalBusiness JSON-LD use the city's country.
+- The seeded demo remains US/Marin-focused; operators can add cities in other countries through the admin console.
 
 ## Non-goals for this version
 
-- Native iOS/Android apps. The web app is responsive and installable-looking, but no native binary is produced.
+- Native iOS/Android apps. The web app is responsive, but no native binary is produced.
 - Real NFC tag programming. The dashboard generates the URL and QR that the owner writes to an NFC tag.
 - Automated state license-board lookups. Verification is a document-and-admin workflow with fields ready for an API integration.
-- Transactional email delivery. Password reset and notifications are represented in the data model and UI but require an SMTP provider to send.
 - Real-time chat or booking calendars. "Request a quote" and contact links are used instead.
 - Automated external review publishing or scraping. These require each platform's authorization and API/policy compliance.
-- Live competitor intelligence, social scheduling, email/SMS review invitations, and nationwide listing coverage. The current release has the review-request kit and scanner foundation, but not those integrations.
+- Fully automated platform OAuth review sync. The encrypted framework and manual links are in place; platform approval and OAuth flows are future work.
+- Docker Compose runtime validation in this sandbox. Docker is unavailable here; validate on the target VPS.
 
 ## Seed accounts
+
+All seeded accounts are demonstration data and marked `isDemo`. Demo login is blocked in production unless `DEMO_MODE=true`.
 
 - Admin: `admin@taporscan.app` / `Admin123!`
 - Business owner: `owner@sunridgesolar.com` / `Owner123!`
@@ -76,7 +113,15 @@
 - `pnpm build` succeeds with no type errors.
 - `pnpm db:migrate` and `pnpm db:seed` run cleanly against MySQL.
 - Public pages render meaningful HTML with metadata and return 404 for missing slugs.
-- Login, review submission, owner reply, verification approval, AI search fallback, tag redirect, and mock checkout work end to end.
-- Docker Compose starts MySQL and the app, runs migrations, seeds on first boot, and serves the health endpoint.
-- `pnpm test` covers the TapScore formula and search-intent inference; `pnpm typecheck` passes.
-- README documents local setup, VPS deployment, HTTPS, Stripe, AI, visibility scanner integrations, uploads, backups, and troubleshooting.
+- Login, review submission, owner reply, verification approval, AI search fallback, tag redirect, and explicit mock checkout work end to end.
+- Review invitation link creation and completion update the invitation to `COMPLETED`.
+- Lead capture and status/notes update persist.
+- Coupon creation appears on the public profile; duplicate codes return 409.
+- Competitor check stores a visibility score and timestamp.
+- Included location cannot cancel the primary subscription.
+- Monthly report generation persists; email without Resend returns 503 and is not marked sent.
+- International city creation returns a working country-aware city page.
+- Demo accounts are blocked in production unless `DEMO_MODE=true`.
+- Docker Compose starts MySQL and the app, runs migrations, seeds only when configured, and serves the health endpoint.
+- `pnpm test` covers TapScore, search-intent inference, and web-search configuration; `pnpm typecheck` passes.
+- README documents local setup, VPS deployment, HTTPS, Stripe, AI, visibility integrations, Resend/Twilio, encryption, cron, backups, demo safety, and troubleshooting.

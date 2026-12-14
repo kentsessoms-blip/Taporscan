@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
   return buildMetadata({
     title: product.name,
-    description: product.description ?? `Shop ${product.name} from the Tap or Scan store.`,
+    description: product.description ?? `Shop ${product.name} from the TapOrScan store.`,
     path: `/store/${product.slug}`,
     image: product.imageUrl,
   });
@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: PageProps) {
 
           <Card className="mt-5 p-4">
             <p className="text-xs font-bold text-foreground">How NFC cards work</p>
-            <p className="mt-1 text-[11px] leading-5 text-muted">Tap the card on a compatible phone to open your Tap or Scan digital card. You can change the destination later from the dashboard without reprinting the card.</p>
+            <p className="mt-1 text-[11px] leading-5 text-muted">Tap the card on a compatible phone to open your TapOrScan digital card. You can change the destination later from the dashboard without reprinting the card.</p>
             <Link href="/dashboard/card" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">Create your digital card <ArrowRight className="h-3 w-3" /></Link>
           </Card>
         </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { ImageField } from "@/components/dashboard/image-field";
 import { GalleryField } from "@/components/dashboard/gallery-field";
+import { PlatformMark } from "@/components/platform-mark";
 import { Button, Card, Input, Label, Textarea } from "@/components/ui/primitives";
 import type { Business, DirectoryEntry, HoursEntry, LinkEntry, ServiceEntry } from "@/lib/db/schema";
 
@@ -249,7 +250,7 @@ export function BusinessForm({
           <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Review platforms</p>
           <p className="text-[11px] leading-5 text-muted">
             These links power your Review HQ. Paste the page customers should land on, and the direct
-            “write a review” URL when the platform provides one. Tap or Scan copies the customer&apos;s
+            “write a review” URL when the platform provides one. TapOrScan copies the customer&apos;s
             review and opens these pages; each platform still requires the customer to post it.
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -258,9 +259,9 @@ export function BusinessForm({
                 key={platform}
                 type="button"
                 onClick={() => set("directoryLinks", [...form.directoryLinks, { platform, url: "", reviewUrl: "" }])}
-                className="rounded-full border border-line bg-card px-2.5 py-1 text-[10px] font-semibold text-muted transition hover:border-brand/30 hover:text-brand"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2 py-1 text-[10px] font-semibold text-muted transition hover:border-brand/30 hover:text-foreground"
               >
-                + {platform}
+                <PlatformMark platform={platform} size="xs" /> + {platform}
               </button>
             ))}
           </div>

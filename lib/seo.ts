@@ -27,7 +27,7 @@ export function buildMetadata({
       description,
       type: "website",
       url: canonical,
-      siteName: "Tap or Scan",
+      siteName: "TapOrScan",
       images: imageUrl ? [{ url: imageUrl }] : undefined,
     },
     twitter: {
@@ -45,7 +45,7 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Tap or Scan",
+    name: "TapOrScan",
     url: base,
     potentialAction: {
       "@type": "SearchAction",
@@ -103,7 +103,7 @@ export function businessJsonLd({
       addressLocality: city.name,
       addressRegion: city.stateCode,
       postalCode: business.postalCode ?? undefined,
-      addressCountry: "US",
+      addressCountry: city.countryCode,
     },
     geo:
       city.lat && city.lng

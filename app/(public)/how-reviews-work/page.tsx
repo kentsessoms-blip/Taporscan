@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "How reviews work",
-  description: "How Tap or Scan collects, labels, moderates, and publishes customer reviews, and how businesses can respond.",
+  description: "How TapOrScan collects, labels, moderates, and publishes customer reviews, and how businesses can respond.",
   path: "/how-reviews-work",
 });
 
@@ -14,14 +14,14 @@ export default function HowReviewsWorkPage() {
     <LegalPage
       eyebrow="Review standards"
       title="Real reviews. Clear labels. No pay-to-play."
-      intro="Reviews are the strongest signal in local search, and the easiest to fake. Tap or Scan publishes reviews with their source, keeps a moderation trail, and never lets a subscription change a rating."
+      intro="Reviews are the strongest signal in local search, and the easiest to fake. TapOrScan publishes reviews with their source, keeps a moderation trail, and never lets a subscription change a rating."
       updated="December 2026"
       sections={[
         {
           title: "Where reviews come from",
           body: (
             <>
-              <p>Tap or Scan accepts first-party reviews written on a business profile and imported reviews from connected public sources such as Google, Yelp, Facebook, and Bing. Each review carries a source label so customers can see where it originated.</p>
+              <p>TapOrScan accepts first-party reviews written on a business profile and imported reviews from connected public sources such as Google, Yelp, Facebook, and Bing. Each review carries a source label so customers can see where it originated.</p>
               <p>Imported reviews keep their original publication date and star rating. We do not rewrite, translate, or “improve” the text. If a source later removes a review, the next sync marks it as removed instead of silently deleting the record.</p>
             </>
           ),
@@ -67,7 +67,7 @@ export default function HowReviewsWorkPage() {
         {
           title: "Incentives and conflicts",
           body: (
-            <p>Businesses may ask customers for reviews, but may not offer a discount, prize, or refund in exchange for a positive rating. We label reviews collected through a Tap or Scan review request as “invited.” Invited reviews are weighted the same as organic reviews. Paid plans never change review order or star ratings.</p>
+            <p>Businesses may ask customers for reviews, but may not offer a discount, prize, or refund in exchange for a positive rating. We label reviews collected through a TapOrScan review request as “invited.” Invited reviews are weighted the same as organic reviews. Paid plans never change review order or star ratings.</p>
           ),
         },
       ]}

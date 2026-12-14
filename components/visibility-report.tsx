@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Badge, buttonClasses, Card } from "@/components/ui/primitives";
+import { PlatformMark } from "@/components/platform-mark";
 import type { PlatformResult, VisibilityScanReport } from "@/lib/visibility";
 
 const statusMeta = {
@@ -67,9 +68,7 @@ function PlatformCard({ platform }: { platform: PlatformResult }) {
   return (
     <div className="rounded-xl border border-line bg-background p-3.5">
       <div className="flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-muted">
-          <Search className="h-4 w-4" />
-        </span>
+        <PlatformMark platform={platform.platform} size="md" />
         <span className="text-sm font-bold text-foreground">{platform.platform}</span>
       </div>
       <Badge tone={meta.tone} className="mt-2 gap-1 px-2 py-0.5 text-[9px]">
@@ -111,7 +110,7 @@ export function VisibilityReport({ report }: { report: VisibilityScanReport }) {
     { label: "Mobile viewport", ok: report.websiteAudit.hasViewport, detail: report.websiteAudit.hasViewport ? "Detected" : "Missing" },
     { label: "Canonical URL", ok: report.websiteAudit.hasCanonical, detail: report.websiteAudit.hasCanonical ? "Detected" : "Not detected" },
   ];
-  const foundCount = report.platforms.filter((platform) => platform.status === "FOUND" || platform.status === "LINKED").length;
+  const foundCount = report.platforms.filter((platform) => ["FOUND", "LINKED"].includes(platform.status)).length;
 
   return (
     <div className="space-y-5">
@@ -165,7 +164,7 @@ export function VisibilityReport({ report }: { report: VisibilityScanReport }) {
           </div>
           <div className="p-4 text-center">
             <div className="text-xl font-bold text-foreground">{report.profile.found ? "Listed" : "Not yet"}</div>
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">Tap or Scan profile</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">TapOrScan profile</div>
           </div>
         </div>
       </Card>
@@ -259,7 +258,7 @@ export function VisibilityReport({ report }: { report: VisibilityScanReport }) {
             <p className="text-sm font-bold text-foreground">Make this report permanent</p>
             <p className="mt-1 text-xs leading-5 text-muted">
               {report.profile.found
-                ? "Your Tap or Scan profile is already part of this scan. Keep links current and re-run the scan after updates."
+                ? "Your TapOrScan profile is already part of this scan. Keep links current and re-run the scan after updates."
                 : "Create a free profile to put every link, review platform, and contact detail in one place — then track the improvement."}
             </p>
             <Link href={report.profile.found && report.profile.slug ? `/business/${report.profile.slug}` : "/register"} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">

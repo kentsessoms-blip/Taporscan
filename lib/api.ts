@@ -17,6 +17,18 @@ export function handleApiError(error: unknown) {
   return apiError("Something went wrong. Please try again.", 500);
 }
 
+export function isDuplicateKeyError(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current; depth += 1) {
+    if (typeof current !== "object") break;
+    const candidate = current as { code?: unknown; errno?: unknown; message?: unknown; cause?: unknown };
+    if (candidate.code === "ER_DUP_ENTRY" || candidate.errno === 1062) return true;
+    if (typeof candidate.message === "string" && /duplicate entry/i.test(candidate.message)) return true;
+    current = candidate.cause;
+  }
+  return false;
+}
+
 export function clientIp(request: Request) {
   return (
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||

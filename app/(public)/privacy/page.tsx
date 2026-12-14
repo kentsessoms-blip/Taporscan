@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Privacy policy",
-  description: "What data Tap or Scan collects, why we collect it, how long we keep it, and the choices you have.",
+  description: "What data TapOrScan collects, why we collect it, how long we keep it, and the choices you have.",
   path: "/privacy",
 });
 
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Privacy policy"
-      intro="This policy explains what Tap or Scan collects when you use the directory, claim a business, write a review, buy a card or tag, or run an ad. It applies to taporscan.app and the self-hosted versions of the product."
+      intro="This policy explains what TapOrScan collects when you use the directory, claim a business, write a review, buy a card or tag, or run an ad. It applies to taporscan.app and the self-hosted versions of the product."
       updated="December 2026"
       sections={[
         {

@@ -107,15 +107,15 @@ export function SearchBar({
 
       {aiMode ? <input type="hidden" name="ai" value="1" /> : null}
 
-      <div className={cn("grid gap-2", hero ? "lg:grid-cols-[1.5fr_0.9fr_0.9fr_auto]" : "sm:grid-cols-[1.5fr_1fr_1fr_auto]")}>
-        <label className="relative flex items-center">
+      <div className={cn("grid grid-cols-2 gap-2", hero ? "lg:grid-cols-[1.5fr_0.9fr_0.9fr_auto]" : "sm:grid-cols-[1.5fr_1fr_1fr_auto]")}>
+        <label className={cn("relative col-span-2 flex items-center", hero ? "lg:col-span-1" : "sm:col-span-1")}>
           <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-muted" />
           <input
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={aiMode ? "Describe what you need…" : "What do you need?"}
-            className="h-12 w-full rounded-xl border-0 bg-transparent pl-11 pr-11 text-sm text-foreground outline-none placeholder:text-muted/70"
+            className="h-11 w-full rounded-xl border-0 bg-transparent pl-11 pr-11 text-sm text-foreground outline-none placeholder:text-muted/70"
             aria-label={aiMode ? "Describe the job you need help with" : "Search for a business or service"}
           />
           {voiceSupported ? (
@@ -139,7 +139,7 @@ export function SearchBar({
             name="city"
             defaultValue={defaults?.city ?? ""}
             aria-label="City"
-            className="h-12 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-6 text-[13px] font-medium text-foreground outline-none"
+            className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-4 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
           >
             <option value="">City</option>
             {cities.map((city) => (
@@ -155,7 +155,7 @@ export function SearchBar({
             name="category"
             defaultValue={defaults?.category ?? ""}
             aria-label="Category"
-            className="h-12 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-6 text-[13px] font-medium text-foreground outline-none"
+            className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-4 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
           >
             <option value="">Category</option>
             {categories.map((category) => (
@@ -165,7 +165,7 @@ export function SearchBar({
             ))}
           </select>
         </label>
-        <Button type="submit" size="lg" className={hero ? "h-12 px-4" : "h-12"}>
+        <Button type="submit" size="lg" className={cn("col-span-2 h-11 px-4", hero ? "lg:col-span-1" : "sm:col-span-1")}>
           {aiMode ? <Sparkles className="h-4 w-4" /> : <Search className="h-4 w-4" />}
           {aiMode ? "Ask AI" : "Search"}
         </Button>
@@ -174,8 +174,8 @@ export function SearchBar({
         <p className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[11px] text-muted">
           <Sparkles className="h-3 w-3 shrink-0 text-brand" />
           {aiMode
-            ? "Tap or Scan AI reads the job, filters by city and category, and explains every recommendation."
-            : "Tip: describe the job in your own words. Tap or Scan AI will translate it into the right category."}
+            ? "TapOrScan AI reads the job, filters by city and category, and explains every recommendation."
+            : "Tip: describe the job in your own words. TapOrScan AI will translate it into the right category."}
         </p>
       ) : null}
     </form>

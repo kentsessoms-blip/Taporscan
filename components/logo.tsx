@@ -66,11 +66,11 @@ export function Logo({
   className?: string;
 }) {
   return (
-    <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="Tap or Scan home">
+    <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="TapOrScan home">
       <LogoMark className="transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105" />
       {!compact ? (
         <span className="font-display text-[19px] font-extrabold tracking-[-0.035em] text-foreground">
-          Tap or Scan
+          TapOrScan
         </span>
       ) : null}
     </Link>

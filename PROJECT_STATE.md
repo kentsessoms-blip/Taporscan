@@ -1,4 +1,4 @@
-# Tap or Scan build state
+# TapOrScan build state
 
 ## Project
 
@@ -8,43 +8,83 @@
 - Runtime port: 3000
 - Stack: Next.js 15.5.29 App Router, React 19.1.10, TypeScript 5.9.3, Tailwind 3.4.19, Drizzle 0.45.4, mysql2 3.26.6, MySQL.
 - Auth: custom bcrypt + jose JWT, cookie `tos_session`, `SameSite=None; Secure` when `COOKIE_SECURE=true`.
-- Payments: Stripe SDK with `STRIPE_MOCK` fallback.
-- AI: OpenAI-compatible `fetch`, reads `OPENAI_API_KEY`, `OPENAI_BASE_URL` or `OPENAI_BASE_API`, `OPENAI_MODEL`.
+- Payments: Stripe SDK; `STRIPE_MOCK=true` is the only mock path. Production fails closed without keys/prices.
+- AI: OpenAI-compatible fetch with deterministic fallback.
+- Notifications: Resend email and Twilio SMS adapters; delivery is recorded as failed when providers are absent.
 - Uploads: local `UPLOAD_DIR` served by `/api/media/[...key]`, sharp resizing.
-- Database seeded: 12 businesses, 385 reviews, 309 responses, 3 demo users, 12 categories, 8 cities, products, ads, cards, tags, orders, payments, settings.
-- Schema: 28 tables after adding `review_clicks` and `visibility_scans`.
-- Latest migrations: `drizzle/0001_young_rafael_vega.sql` (review clicks), `drizzle/0002_windy_red_ghost.sql` (visibility scans).
-- Production build passes (41 routes); isolated standalone runtime verified locally on port 3001 with `/`, `/scan`, a saved report, `/compare`, `/reviews`, `/search`, `/api/health` returning 200 and `/dashboard/visibility` redirecting 307 when signed out.
-- Docker files added but not executed in this sandbox (Docker is unavailable here).
+- Database: clean demo data seeded (12 businesses, 385 reviews, 309 responses, 3 demo users, 12 categories, 8 US cities, products including the $79 review stand, ads, cards, tags, orders, payments, settings, plus 3 leads, 2 offers, 2 competitors, 1 invitation, 1 monthly report, and 1 notification-log entry).
+- Schema: 35 tables after migrations `0001` review clicks, `0002` visibility scans, `0003` new growth/operations tables, `0004` international city fields.
+- Dev server is running on port 3000 via Webdev runtime.
 
-## Complete
+## Brand and pricing
 
-- Public site: redesigned homepage ("One business. One link. Unlimited connections."), search with AI panel/filters, free visibility scanner `/scan` + saved report `/scan/[id]`, public review hub `/reviews`, business profiles, city/category index+detail, pricing, login/register, store/product/cart/success, digital card `/card/[slug]` + vCard, scan redirect `/s/[code]`, trust/legal pages, branded 404, sitemap, robots, route manifest.
-- Review headquarters: `ReviewHub` on profiles/cards; write first-party review, copy once, platform buttons for Google/Facebook/Yelp/Bing/Yahoo/Tripadvisor/Trustpilot, Web Share, Facebook/X share, native CTA; `review_clicks` tracking; post-submit "share everywhere" step; public `/reviews`.
-- Visibility scanner: live website crawl, internal profile discovery, optional Google Places (New)/Yelp Fusion checks, owner-linked platform signals, prioritized recommendations, saved/shareable reports, 6/hour IP limit, clear "API not connected"/"Check required"/"Linked" labels. No guessed listings. Signed-in scans are matched to the owner's business by website hostname or name and shown in a private `/dashboard/visibility` history with score change, best score, 30-day activity, trend chart, saved reports, and prefilled rescan links.
-- Owner dashboard: layout/shell/business switcher; overview; onboarding; full profile editor with social/review presets; reviews + replies; AI reply drafts; review-request kit; cross-platform reputation summary; review-hub click analytics; verification; TapScore; AI tools; digital card editor; QR/NFC tags; ads; orders; billing.
-- APIs: auth; reviews/helpful/report/response/track; AI search/promote; visibility scan; upload/media; track view/card; business create/update; verification; cards; tags + QR; ads + impression/click; checkout subscription/merch/ad; Stripe webhook; billing cancel; admin mutations; health.
-- Admin console: overview; businesses; verification queue; reviews/reports; users; taxonomy; ads; orders/payments; settings with audit log.
-- Deployment: `Dockerfile` (deps/builder/runner, standalone, non-root), `docker-compose.yml` (MySQL 8.4, one-shot migrate/seed, app healthcheck, uploads volume, optional Caddy), `Caddyfile` (automatic HTTPS + security headers), `.dockerignore`, `.env.example`, comprehensive `README.md`. `pnpm admin:create` bootstraps a production administrator without demo data; `SEED_ON_START` defaults to false.
-- Responsive fixes: hero search fields, AI panel controls, mobile digital card header.
-- Product images: five AI product photos (hoodie, cap, tote, mug, NFC card) downloaded from Managed Storage, resized to 1200×1200 WebP, and stored locally under `public/images/products/`. No runtime dependency on Managed Storage.
+- Brand: TapOrScan.
+- Main slogan: **All Your Business Reviews. One Powerful Platform.**
+- Secondary slogan: **Get Found. Get Reviewed. Get Customers.**
+- Premium white/royal-blue design with optional dark mode.
+- Free listing; Business Pro **$39.99/month**; legacy Enterprise $99.99/month retained for existing customers.
+- Physical product: illuminated acrylic NFC + QR review stand, **$79**, product slug `taporscan-nfc-review-stand`, homepage feature section and store detail page.
 
-## Validation
+## Complete modules
 
-- `pnpm typecheck` passes.
-- `pnpm build` passes (41 routes, all app routes compiled).
-- `next start` production runtime: public routes 200, `/api/health` 200, `/sitemap.xml` 200, dashboards/admin redirect 307 when unauthenticated.
-- Standalone `node server.js` runtime on port 3001 from an isolated clean build: `/`, `/scan`, saved report, `/compare`, `/reviews`, `/search`, and `/api/health` all 200; `/dashboard/visibility` 307 when signed out.
-- Screenshots reviewed at 1440×900 and 375×812: homepage, search, business profile, store, pricing, digital card, trust page.
-- Dark mode verified on homepage, search, and business profile.
-- E2E API pass: registration, review submission, helpful vote, report, owner reply, digital card, NFC tag + QR, admin report resolution, AI search fallback, mock merchandise checkout; all test rows cleaned up and Bloom Florist aggregates restored.
-- `pnpm test` passes: 12 tests (TapScore formula, search-intent inference, and web-search configuration).
-- `pnpm typecheck` passes after Phase 2 scanner, homepage, review dashboard, AI reply, and mobile fixes.
-- Live API test: `POST /api/visibility/scan` returns 201, saves a report, finds the Sunridge Solar profile, scores website health, and labels Google/Yelp as owner-linked rather than API-verified because no keys are configured.
-- Browser checks: `/scan` desktop/mobile, scanner submission, saved report, authenticated owner `/dashboard/reviews` and `/dashboard/visibility`, homepage desktop/mobile. Fixed mobile headline overflow, scanner glow overflow, and dashboard mobile header crowding.
-- Docker Compose build/run not executed here; validate on the VPS with `docker compose up -d --build`.
+- Public site: homepage with AI search and premium phone mockup, business profiles, city/category index/detail, pricing, store/cart/product/success, digital card, scan redirect, reviews hub, trust/legal pages, sitemap, robots, branded 404.
+- Review headquarters: first-party review editor, platform copy/open buttons, Web Share, review click tracking, public `/reviews`.
+- Visibility scanner: website crawl, optional Google/Yelp checks, profile discovery, prioritized recommendations, saved reports, owner history.
+- Review invitations: `/api/invitations`, unique tokens, Resend/Twilio delivery attempts, copy-link fallback, public `/review/[token]`, invitation completion on review submission, owner review alert.
+- Lead inbox: public profile inquiry form, owner alert, `/dashboard/leads`, statuses, notes, search, pipeline metrics.
+- Competitors: `/dashboard/competitors`, add/check/delete, visibility scanner snapshot.
+- Multiple locations: Pro/legacy child location creation, inherited brand details, separate profile/reviews/SEO, included billing status, public location cards.
+- Promotions: coupon CRUD, active windows, public profile offers, dashboard manager.
+- Monthly reports: generated metrics, dashboard, email delivery via Resend, protected cron endpoint.
+- Integrations/settings: manual platform listing links, provider readiness, encrypted credential framework, notification log.
+- Team access: owner/staff roles, add existing users, role changes, last-owner protection.
+- Admin operations: dedicated `/admin/operations` for leads, invitations, platform links, notification failures, report queue.
+- International directory: city country/countryCode fields, admin form, country-aware city metadata and LocalBusiness JSON-LD.
+- Demo safety: seeded users/businesses marked `isDemo`; demo badges on public cards/profiles; production demo login blocked unless `DEMO_MODE=true`; seed guard.
+- Stripe hardening: fail-closed mock mode, $39.99/$99.99 amounts, cancellation guards for included/legacy plans.
+- Billing UI: cancel control hidden for included locations.
+
+## Verification completed
+
+- `pnpm typecheck` passes after the latest changes.
+- `pnpm test`: 15/15 passing, covering duplicate-key handling, TapScore, search intent, and web-search configuration.
+- Full API flow: 26/26 checks passed:
+  - public lead capture → status update → inbox read
+  - coupon creation/public read/public profile display
+  - competitor create → visibility check → snapshot saved
+  - multiple location create → included billing guard (409)
+  - team add and duplicate protection
+  - manual YellowPages link/list/disconnect
+  - monthly report generate/list/send honest 503 without Resend
+  - public invitation page render
+- Review invitation flow verified: link invitation `CREATED` → public review submitted → invitation `COMPLETED` with review ID.
+- International city creation verified: Toronto, Ontario, Canada created via admin API; `/cities/toronto-ca` returned 200 with country metadata.
+- Browser UI flow: 11/11 checks passed across invitation creation, lead editing, coupon publishing, competitor add/check, report generation, team add/remove, platform link/unlink, and mobile overflow. Zero console or page errors after a clean dev-runtime restart.
+- Dashboard pages visually checked at 1440×1100: leads, invitations, competitors, locations, promotions, reports, team, and settings. Authenticated mobile dashboard checked at 390×844.
+- Homepage review-stand section verified desktop and mobile; mobile width 390 with no horizontal overflow.
+- Product page `/store/taporscan-nfc-review-stand` verified.
+- Forced reseed verified clean: new module tables are deleted first; integrity check found zero orphaned leads, offers, competitors, invitations, reports, notifications, integrations, or reviews.
+- Isolated production build: 49 routes compiled successfully. Standalone runtime returned 200 for the homepage, business profile, city, category, reviews hub, pricing, store, stand product, invitation page, sitemap, robots, health, and route manifest; signed-out dashboards/admin returned 307; demo accounts returned 403 in production.
+
+## Not configured / not tested here
+
+- Resend/Twilio credentials are absent, so real email/SMS delivery was not executed. Failure behavior is correct.
+- Live Stripe checkout/webhooks were not executed; only explicit mock checkout was tested.
+- Google Places/Yelp listing APIs are not configured; scanner labels them "API not connected".
+- Platform OAuth review sync is not implemented; manual listing links are the honest working option. APIs require platform approval.
+- Docker Compose build/runtime was not executed because Docker is unavailable in this sandbox.
+
+## Remaining before a live launch
+
+- Run the included Docker Compose stack on the target VPS; Docker is unavailable in this sandbox, so the files are built and reviewed but not executed here.
+- Configure live Stripe keys/prices/webhook signing and complete a real test-mode checkout before switching to live mode.
+- Configure Resend and Twilio credentials and send a real invitation, lead alert, review alert, and monthly report.
+- Replace or remove the seeded demo directory, demo product photography, legal copy, and demo accounts; set `SEED_ON_START=false` and `DEMO_MODE=false`.
+- Platform OAuth review sync remains intentionally unimplemented until each platform approves API access. Manual listing links are the honest working path.
 
 ## Seed accounts
+
+All demo accounts are marked `isDemo`:
 
 - Admin: `admin@taporscan.app` / `Admin123!`
 - Owner: `owner@sunridgesolar.com` / `Owner123!`
@@ -55,19 +95,19 @@
 - `pnpm dev`
 - `pnpm db:migrate`
 - `pnpm db:seed`
+- `pnpm db:seed -- --force`
 - `pnpm admin:create --email ... --password ...`
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm build`
 - `pnpm start`
 - Docker: `docker compose up -d --build`, `docker compose --profile proxy up -d --build`
-- Dev server declaration: `webdev.config PUT runtime/dev-commands` with `{"dev_commands":[{"name":"web","command":"pnpm dev","port":3000}]}`.
+- Backups: `./scripts/backup.sh`, `CONFIRM_RESTORE=YES ./scripts/restore.sh <dir>`
 
 ## Notes
 
-- Managed DB is shared; do not reseed or destructively test without cleanup.
-- `.env.local` is gitignored and contains local dev values.
-- AI product images live in Managed Storage and are not part of the portable repository. Local branded WebP files are the production-safe fallback.
-- Live listing APIs are optional. `GOOGLE_PLACES_API_KEY` and `YELP_API_KEY` are documented in `.env.example`; without them the scanner must keep showing "API not connected."
-- External review platforms cannot be auto-posted without each platform's authorization. The app only copies review text and opens the platform; it does not scrape or invent reviews.
-- The Phase 2 audit's four-tier pricing ($19.99/$49.99/$99.99) is documented in `PHASE2_AUDIT.md` but not implemented; the live app keeps Free/$9.99/$39.99 until plan enum and Stripe price IDs are confirmed.
+- `.env.local` is gitignored and contains local development values; never print credentials.
+- `STRIPE_MOCK=true` in local `.env.local`; keep false in production.
+- External review platforms cannot be auto-posted without each platform's authorization. The app copies text and opens the platform; it does not scrape or invent reviews.
+- Live listing APIs are optional. Keep "API not connected" labels when keys are absent.
+- Production build must be tested in an isolated copy because the dev server owns `.next`.

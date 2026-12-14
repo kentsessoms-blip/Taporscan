@@ -107,6 +107,7 @@ export const reviewSchema = z.object({
   verifiedVisit: z.boolean().optional(),
   authorName: z.string().trim().min(2, "Enter your name").max(120).optional(),
   authorEmail: z.string().trim().email("Enter a valid email").max(190).optional(),
+  invitationToken: z.string().trim().max(48).optional(),
 });
 
 export const responseSchema = z.object({

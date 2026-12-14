@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${category.name} businesses near you`,
     description:
       category.description ??
-      `Compare verified ${category.name.toLowerCase()} businesses on Tap or Scan. See reviews, TapScores, service areas, and contact details.`,
+      `Compare verified ${category.name.toLowerCase()} businesses on TapOrScan. See reviews, TapScores, service areas, and contact details.`,
     path: `/categories/${category.slug}`,
   });
 }

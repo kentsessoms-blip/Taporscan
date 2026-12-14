@@ -11,29 +11,29 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "Plans and pricing for local businesses",
   description:
-    "Start with a free Tap or Scan business profile for all your links and reviews. Upgrade for AI review replies, digital cards, QR and NFC tags, cross-platform reputation analytics, and advertising tools.",
+    "Start with a free TapOrScan business listing for all your links and reviews. Business Pro is $39.99 per month with AI review replies, reputation analytics, digital cards, QR and NFC tools, and advertising.",
   path: "/pricing",
 });
 
 const comparison = [
-  { feature: "Personalized business page", free: true, pro: true, business: true },
-  { feature: "All business links hub", free: true, pro: true, business: true },
-  { feature: "Review headquarters + platform links", free: true, pro: true, business: true },
-  { feature: "Customer reviews + owner replies", free: "3 / month", pro: "Unlimited", business: "Unlimited" },
-  { feature: "Cross-platform reputation dashboard", free: "Summary", pro: "Standard", business: "Full + analytics" },
-  { feature: "TapScore + ranking signals", free: "Basic", pro: "Full breakdown", business: "Full + history" },
-  { feature: "Verification application", free: true, pro: true, business: "Priority review" },
-  { feature: "AI reply + promotion tools", free: false, pro: true, business: true },
-  { feature: "Digital business card", free: false, pro: true, business: true },
-  { feature: "QR + NFC tags", free: "1 QR", pro: "5 tags", business: "Custom kit" },
-  { feature: "Advertising campaigns", free: false, pro: false, business: true },
-  { feature: "Team members", free: "1", pro: "3", business: "Unlimited" },
-  { feature: "Advanced visibility report", free: false, pro: false, business: true },
+  { feature: "Personalized business page", free: true, pro: true },
+  { feature: "All business links hub", free: true, pro: true },
+  { feature: "Review headquarters + platform links", free: true, pro: true },
+  { feature: "Customer reviews + owner replies", free: "Unlimited", pro: "Unlimited" },
+  { feature: "Cross-platform reputation dashboard", free: "Summary", pro: "Full + analytics" },
+  { feature: "TapScore + ranking signals", free: "Basic", pro: "Full breakdown" },
+  { feature: "Verification application", free: true, pro: "Priority review" },
+  { feature: "AI reply + promotion tools", free: false, pro: true },
+  { feature: "Digital business card", free: false, pro: true },
+  { feature: "QR + NFC tags", free: "1 QR", pro: "5 tags" },
+  { feature: "Advertising campaigns", free: false, pro: true },
+  { feature: "Team members", free: "1", pro: "5" },
+  { feature: "Visibility reports + history", free: "One scan", pro: "Full history" },
 ];
 
 const faqs = [
   {
-    question: "Is the free profile really free?",
+    question: "Is the free listing really free?",
     answer:
       "Yes. A complete business profile, all your links, the review headquarters, review collection, owner replies, and a basic TapScore cost nothing. Paid plans add tools and reach; they do not buy a better rating or a guaranteed ranking.",
   },
@@ -45,7 +45,7 @@ const faqs = [
   {
     question: "How does billing work?",
     answer:
-      "Subscriptions are monthly and handled by Stripe when Stripe keys are configured. The app also includes a mock checkout for local demos. You can change or cancel a plan from the billing page in your dashboard.",
+      "Business Pro is $39.99 per month with no setup fee, billed through Stripe. You can change or cancel from the billing page. Mock checkout is available only when explicitly enabled for local development; production checkout requires live Stripe keys.",
   },
   {
     question: "What does verification include?",
@@ -55,7 +55,7 @@ const faqs = [
   {
     question: "Can I use my own domain and VPS?",
     answer:
-      "Yes. Tap or Scan is built with Next.js, MySQL, Drizzle, and standard Docker. The included Docker Compose stack runs the app, database, uploads volume, and optional Caddy reverse proxy on your own VPS.",
+      "Yes. TapOrScan is built with Next.js, MySQL, Drizzle, and standard Docker. The included Docker Compose stack runs the app, database, uploads volume, and optional Caddy reverse proxy on your own VPS.",
   },
 ];
 
@@ -66,20 +66,20 @@ export default function PricingPage() {
       <section className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 radial-brand" />
         <div className="container relative py-14 text-center lg:py-20">
-          <Badge tone="brand" className="normal-case tracking-normal"><Sparkles className="h-3.5 w-3.5" /> Free to start. Paid when it pays off.</Badge>
+          <Badge tone="brand" className="normal-case tracking-normal"><Sparkles className="h-3.5 w-3.5" /> Free listing. One simple paid plan.</Badge>
           <h1 className="mx-auto mt-5 max-w-3xl text-balance font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            One business. All your links. All your reviews.
+            Every review. One powerful business platform.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-muted">
-            Create your profile, connect every link and review platform, and see your TapScore for free. Upgrade for the AI tools, digital card, scan tags, and reputation analytics that help good work get found.
+            Claim your free listing, connect every review platform, and see your TapScore. Business Pro adds the AI, reputation, and marketing tools that turn good work into steady growth.
           </p>
-          <p className="mt-3 text-xs font-semibold text-muted">No setup fee · Cancel anytime · Stripe-secured checkout when configured</p>
+          <p className="mt-3 text-xs font-semibold text-muted">$39.99/month · No setup fee · Cancel anytime · Stripe-secured checkout</p>
         </div>
       </section>
 
       <section className="container -mt-2 py-12 lg:py-16">
-        <div className="grid gap-5 lg:grid-cols-3">
-          {(Object.keys(PLANS) as PlanKey[]).map((key) => {
+        <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
+          {(["FREE", "PRO"] as PlanKey[]).map((key) => {
             const plan = PLANS[key];
             const highlighted = key === "PRO";
             return (
@@ -136,20 +136,19 @@ export default function PricingPage() {
             description="The trust layer stays the same on every plan. Paid tools save time and extend reach; they do not change review scores or organic ranking."
           />
           <div className="mt-7 overflow-x-auto rounded-2xl border border-line">
-            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface">
                   <th className="px-5 py-3 font-semibold text-foreground">Feature</th>
                   <th className="px-5 py-3 text-center font-semibold text-foreground">Free</th>
                   <th className="px-5 py-3 text-center font-semibold text-brand">Business Pro</th>
-                  <th className="px-5 py-3 text-center font-semibold text-foreground">AI suite</th>
                 </tr>
               </thead>
               <tbody>
                 {comparison.map((row) => (
                   <tr key={row.feature} className="border-b border-line last:border-0">
                     <td className="px-5 py-3 text-muted">{row.feature}</td>
-                    {[row.free, row.pro, row.business].map((value, index) => (
+                    {[row.free, row.pro].map((value, index) => (
                       <td key={index} className="px-5 py-3 text-center">
                         {value === true ? (
                           <Check className="mx-auto h-4 w-4 text-success" />

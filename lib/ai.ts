@@ -100,7 +100,7 @@ export async function aiSearch(
   context: { city?: string; category?: string } = {},
 ): Promise<AiSearchResult> {
   if (!aiConfigured()) return fallbackSearch(query, candidates);
-  const system = `You are the Tap or Scan local business search assistant. You help people choose a trusted local business.
+  const system = `You are the TapOrScan local business search assistant. You help people choose a trusted local business.
 Rules:
 - Recommend only businesses from the candidate list. Never invent a business or an ID.
 - Prefer verified businesses, higher ratings, and relevant services, but explain the trade-off.
@@ -173,8 +173,8 @@ Extra context: ${context ?? "none"}`;
     const fallback: Record<typeof kind, string> = {
       post: `${business.name} is ready to help neighbors in ${business.serviceArea ?? "the local area"}. ${business.tagline ?? "Local work, done right."} Request a quote and see why customers trust the team. #LocalBusiness #${platform.replace(/\s/g, "")} #ShopLocal`,
       reply: `Thank you for taking the time to share this. We are glad the experience with ${business.name} felt clear and professional, and we appreciate the trust. If anything else comes up, our team is here to help.`,
-      seo: `${business.name} in ${business.serviceArea ?? "your area"}: trusted local service, verified reviews, and a team that shows up. Compare profiles on Tap or Scan.`,
-      caption: `Proud of this one. ${business.name} brings care and craft to every job in ${business.serviceArea ?? "the neighborhood"}. Tap or Scan to see reviews and request a quote. #LocalWork #${platform.replace(/\s/g, "")} #TapOrScan`,
+      seo: `${business.name} in ${business.serviceArea ?? "your area"}: trusted local service, verified reviews, and a team that shows up. Compare profiles on TapOrScan.`,
+      caption: `Proud of this one. ${business.name} brings care and craft to every job in ${business.serviceArea ?? "the neighborhood"}. TapOrScan to see reviews and request a quote. #LocalWork #${platform.replace(/\s/g, "")} #TapOrScan`,
     };
     return { text: fallback[kind], source: "fallback" as const };
   }

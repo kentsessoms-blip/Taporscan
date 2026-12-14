@@ -97,7 +97,7 @@ async function tavilySearch(query: string): Promise<WebSource[]> {
 
 /**
  * Live web search is optional. Without a provider key the AI search continues
- * to use the Tap or Scan directory and labels web context as unavailable.
+ * to use the TapOrScan directory and labels web context as unavailable.
  */
 export async function webSearch(query: string): Promise<WebSearchResult> {
   const requested = (process.env.WEB_SEARCH_PROVIDER ?? "").toLowerCase();

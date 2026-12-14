@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Activity,
   Building2,
   CreditCard,
   ExternalLink,
@@ -27,6 +28,7 @@ const NAV = [
   { href: "/admin/businesses", label: "Businesses", icon: Building2 },
   { href: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
   { href: "/admin/reviews", label: "Reviews & reports", icon: MessageSquare },
+  { href: "/admin/operations", label: "Operations", icon: Activity },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/taxonomy", label: "Categories & cities", icon: Tags },
   { href: "/admin/ads", label: "Advertising", icon: Megaphone },

@@ -6,7 +6,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { apiError, apiOk, handleApiError } from "@/lib/api";
 import { slugify } from "@/lib/utils";
 
-const createSchema = z.object({ name: z.string().trim().min(2).max(120), state: z.string().trim().min(2).max(60), stateCode: z.string().trim().length(2).toUpperCase(), description: z.string().trim().max(1000).optional() });
+const createSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  state: z.string().trim().min(2).max(60),
+  stateCode: z.string().trim().min(2).max(4).toUpperCase(),
+  country: z.string().trim().min(2).max(80).default("United States"),
+  countryCode: z.string().trim().length(2).toUpperCase().default("US"),
+  description: z.string().trim().max(1000).optional(),
+});
 const updateSchema = z.object({ id: z.string().min(1), description: z.string().trim().max(1000).optional(), featured: z.boolean().optional() });
 
 export async function POST(request: Request) {
@@ -14,7 +21,7 @@ export async function POST(request: Request) {
     const user = await getCurrentUser();
     if (!user || user.role !== "ADMIN") return apiError("Admin access required.", 403);
     const input = createSchema.parse(await request.json());
-    let slug = slugify(`${input.name}-${input.stateCode}`);
+    let slug = slugify(`${input.name}-${input.countryCode === "US" ? input.stateCode : input.countryCode}`);
     const [conflict] = await db.select({ id: cities.id }).from(cities).where(eq(cities.slug, slug)).limit(1);
     if (conflict) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
     const [record] = await db.insert(cities).values({ ...input, slug }).$returningId();

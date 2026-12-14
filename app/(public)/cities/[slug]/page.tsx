@@ -35,10 +35,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const city = await getCityBySlug(slug);
   if (!city) return { title: "City not found", robots: { index: false, follow: false } };
   return buildMetadata({
-    title: `Local businesses in ${city.name}, ${city.stateCode}`,
+    title: `Local businesses in ${city.name}, ${city.countryCode === "US" ? city.stateCode : city.country}`,
     description:
       city.description ??
-      `Browse verified local businesses in ${city.name}, California. Compare reviews, TapScores, categories, and contact details on Tap or Scan.`,
+      `Browse verified local businesses in ${city.name}, ${city.country}. Compare reviews, TapScores, categories, and contact details on TapOrScan.`,
     path: `/cities/${city.slug}`,
   });
 }
@@ -83,7 +83,7 @@ export default async function CityPage({ params }: PageProps) {
             <div className="max-w-2xl">
               <div className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white"><MapPin className="h-4 w-4" /></span>
-                <Badge tone="brand">{city.stateCode}</Badge>
+                <Badge tone="brand">{city.countryCode === "US" ? city.stateCode : `${city.stateCode} · ${city.country}`}</Badge>
               </div>
               <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
                 {city.name}

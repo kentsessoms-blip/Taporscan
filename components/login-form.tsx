@@ -29,7 +29,7 @@ export function LoginForm({ next }: { next?: string }) {
       });
       const data = (await response.json()) as { next?: string; error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not sign in");
-      toast({ title: "Signed in", description: "Welcome back to Tap or Scan.", tone: "success" });
+      toast({ title: "Signed in", description: "Welcome back to TapOrScan.", tone: "success" });
       router.push(next || data.next || "/");
       router.refresh();
     } catch (err) {
@@ -83,7 +83,7 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
 
       <p className="mt-5 text-center text-sm text-muted">
-        New to Tap or Scan? <Link href="/register" className="font-semibold text-brand hover:underline">Create an account</Link>
+        New to TapOrScan? <Link href="/register" className="font-semibold text-brand hover:underline">Create an account</Link>
       </p>
     </div>
   );

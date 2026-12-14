@@ -364,6 +364,42 @@ export async function getCategoryStats(categoryId: string) {
   };
 }
 
+export async function getBusinessLocations(business: s.Business) {
+  const rootId = business.parentBusinessId ?? business.id;
+  return db
+    .select({
+      business: s.businesses,
+      city: s.cities,
+    })
+    .from(s.businesses)
+    .innerJoin(s.cities, eq(s.businesses.cityId, s.cities.id))
+    .where(
+      and(
+        eq(s.businesses.status, "ACTIVE"),
+        or(eq(s.businesses.parentBusinessId, rootId), eq(s.businesses.id, rootId)),
+        ne(s.businesses.id, business.id),
+      ),
+    )
+    .orderBy(s.businesses.name);
+}
+
+export async function getActiveCoupons(businessId: string) {
+  const now = new Date();
+  return db
+    .select()
+    .from(s.coupons)
+    .where(
+      and(
+        eq(s.coupons.businessId, businessId),
+        eq(s.coupons.active, true),
+        or(isNull(s.coupons.startsAt), lte(s.coupons.startsAt, now)),
+        or(isNull(s.coupons.endsAt), gte(s.coupons.endsAt, now)),
+      ),
+    )
+    .orderBy(desc(s.coupons.createdAt))
+    .limit(6);
+}
+
 export async function getRelatedBusinesses(
   businessId: string,
   categoryId: string,

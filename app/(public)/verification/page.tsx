@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Business verification",
-  description: "What the Tap or Scan verified badge means, which documents we review, and how long verification lasts.",
+  description: "What the TapOrScan verified badge means, which documents we review, and how long verification lasts.",
   path: "/verification",
 });
 
@@ -53,7 +53,7 @@ export default function VerificationPage() {
           title: "What the badge does not mean",
           body: (
             <>
-              <p>A verified badge does not mean the business is the best in its category, that its prices are fair, or that every job will go well. It also does not mean Tap or Scan has inspected the work. Reviews and the TapScore are separate signals.</p>
+              <p>A verified badge does not mean the business is the best in its category, that its prices are fair, or that every job will go well. It also does not mean TapOrScan has inspected the work. Reviews and the TapScore are separate signals.</p>
               <p>Verification is never for sale. Paid plans include verification review as a convenience, but the evidence standard is the same for free and paid listings.</p>
             </>
           ),

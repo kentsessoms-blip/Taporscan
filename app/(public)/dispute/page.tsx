@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Dispute a review or profile",
-  description: "How businesses can dispute a review, report impersonation, or challenge a verification claim on Tap or Scan.",
+  description: "How businesses can dispute a review, report impersonation, or challenge a verification claim on TapOrScan.",
   path: "/dispute",
 });
 

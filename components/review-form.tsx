@@ -17,6 +17,7 @@ export function ReviewForm({
   defaultName = "",
   defaultEmail = "",
   isLoggedIn = false,
+  invitationToken,
 }: {
   businessId: string;
   businessName: string;
@@ -25,6 +26,7 @@ export function ReviewForm({
   defaultName?: string;
   defaultEmail?: string;
   isLoggedIn?: boolean;
+  invitationToken?: string;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -77,6 +79,7 @@ export function ReviewForm({
           authorName: isLoggedIn ? undefined : name.trim(),
           authorEmail: isLoggedIn ? undefined : email.trim(),
           verifiedVisit: isLoggedIn,
+          invitationToken,
         }),
       });
       const data = (await response.json()) as { message?: string; error?: string };
@@ -109,7 +112,7 @@ export function ReviewForm({
               <Star className="h-4 w-4 fill-current" />
             </span>
             <div>
-              <h3 className="font-display text-lg font-bold text-foreground">Your review is live on Tap or Scan</h3>
+              <h3 className="font-display text-lg font-bold text-foreground">Your review is live on TapOrScan</h3>
               <p className="mt-1 text-xs leading-5 text-muted">
                 {published.title ? `“${published.title}” · ` : ""}{published.rating} stars. Now take the same words to the platforms your neighbors use.
               </p>

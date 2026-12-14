@@ -34,7 +34,7 @@ export function OwnerReply({
           businessId,
           kind: "reply",
           tone: "friendly",
-          platform: "Tap or Scan",
+          platform: "TapOrScan",
           context: `Public review from ${review.authorName} (${review.rating}/5). ${review.title ? `Title: ${review.title}. ` : ""}Review: ${review.body}`,
         }),
       });

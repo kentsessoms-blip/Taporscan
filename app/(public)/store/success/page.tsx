@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Order confirmed",
-  description: "Your Tap or Scan store order has been received.",
+  description: "Your TapOrScan store order has been received.",
   path: "/store/success",
   noIndex: true,
 });

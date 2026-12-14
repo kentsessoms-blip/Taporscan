@@ -74,6 +74,7 @@ export const users = mysqlTable(
     role: mysqlEnum("role", ["USER", "ADMIN"]).default("USER").notNull(),
     avatarUrl: varchar("avatar_url", { length: 500 }),
     status: mysqlEnum("status", ["ACTIVE", "SUSPENDED"]).default("ACTIVE").notNull(),
+    isDemo: boolean("is_demo").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
   },
@@ -104,6 +105,8 @@ export const cities = mysqlTable(
     name: varchar("name", { length: 120 }).notNull(),
     state: varchar("state", { length: 80 }).notNull(),
     stateCode: varchar("state_code", { length: 4 }).notNull(),
+    country: varchar("country", { length: 80 }).default("United States").notNull(),
+    countryCode: varchar("country_code", { length: 2 }).default("US").notNull(),
     description: text("description"),
     imageUrl: varchar("image_url", { length: 500 }),
     lat: decimal("lat", { precision: 9, scale: 6 }),
@@ -124,6 +127,8 @@ export const businesses = mysqlTable(
     description: text("description"),
     categoryId: varchar("category_id", { length: 32 }).notNull(),
     cityId: varchar("city_id", { length: 32 }).notNull(),
+    parentBusinessId: varchar("parent_business_id", { length: 32 }),
+    locationLabel: varchar("location_label", { length: 100 }),
     address: varchar("address", { length: 255 }).notNull(),
     postalCode: varchar("postal_code", { length: 20 }),
     phone: varchar("phone", { length: 40 }),
@@ -169,6 +174,7 @@ export const businesses = mysqlTable(
     responseRate: int("response_rate").default(0).notNull(),
     avgResponseHours: int("avg_response_hours"),
     views: int("views").default(0).notNull(),
+    isDemo: boolean("is_demo").default(false).notNull(),
     claimedAt: timestamp("claimed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
@@ -244,6 +250,172 @@ export const reviewResponses = mysqlTable(
   (table) => [
     uniqueIndex("review_responses_review_unique").on(table.reviewId),
     index("review_responses_business_idx").on(table.businessId),
+  ],
+);
+
+export const reviewInvitations = mysqlTable(
+  "review_invitations",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    createdBy: varchar("created_by", { length: 32 }),
+    customerName: varchar("customer_name", { length: 120 }).notNull(),
+    customerEmail: varchar("customer_email", { length: 190 }),
+    customerPhone: varchar("customer_phone", { length: 40 }),
+    channel: mysqlEnum("channel", ["EMAIL", "SMS", "LINK"]).default("LINK").notNull(),
+    status: mysqlEnum("status", ["CREATED", "SENT", "FAILED", "COMPLETED", "EXPIRED"])
+      .default("CREATED")
+      .notNull(),
+    token: varchar("token", { length: 48 }).notNull(),
+    reviewId: varchar("review_id", { length: 32 }),
+    lastError: varchar("last_error", { length: 500 }),
+    sentAt: timestamp("sent_at"),
+    completedAt: timestamp("completed_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("review_invitations_token_unique").on(table.token),
+    index("review_invitations_business_idx").on(table.businessId, table.createdAt),
+  ],
+);
+
+export const leads = mysqlTable(
+  "leads",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    email: varchar("email", { length: 190 }),
+    phone: varchar("phone", { length: 40 }),
+    message: text("message"),
+    source: mysqlEnum("source", ["PROFILE", "CONTACT_FORM", "QR", "CARD", "MANUAL"])
+      .default("PROFILE")
+      .notNull(),
+    status: mysqlEnum("status", ["NEW", "CONTACTED", "QUALIFIED", "WON", "CLOSED"])
+      .default("NEW")
+      .notNull(),
+    consent: boolean("consent").default(false).notNull(),
+    assignedTo: varchar("assigned_to", { length: 32 }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("leads_business_status_idx").on(table.businessId, table.status),
+    index("leads_created_idx").on(table.createdAt),
+  ],
+);
+
+export const competitors = mysqlTable(
+  "competitors",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    name: varchar("name", { length: 160 }).notNull(),
+    website: varchar("website", { length: 255 }),
+    city: varchar("city", { length: 120 }),
+    state: varchar("state", { length: 40 }),
+    notes: text("notes"),
+    ratings: json("ratings").$type<
+      Record<string, { rating?: number; reviewCount?: number; url?: string }>
+    >(),
+    visibilityScore: int("visibility_score"),
+    lastCheckedAt: timestamp("last_checked_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("competitors_business_idx").on(table.businessId)],
+);
+
+export const platformIntegrations = mysqlTable(
+  "platform_integrations",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    platform: varchar("platform", { length: 40 }).notNull(),
+    status: mysqlEnum("status", ["NOT_CONNECTED", "PENDING", "CONNECTED", "ERROR"])
+      .default("NOT_CONNECTED")
+      .notNull(),
+    accountName: varchar("account_name", { length: 160 }),
+    accountUrl: varchar("account_url", { length: 500 }),
+    accessTokenEnc: text("access_token_enc"),
+    refreshTokenEnc: text("refresh_token_enc"),
+    tokenExpiresAt: timestamp("token_expires_at"),
+    scopes: text("scopes"),
+    lastSyncedAt: timestamp("last_synced_at"),
+    syncError: varchar("sync_error", { length: 500 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("platform_integrations_business_platform_unique").on(
+      table.businessId,
+      table.platform,
+    ),
+  ],
+);
+
+export const coupons = mysqlTable(
+  "coupons",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    code: varchar("code", { length: 40 }).notNull(),
+    title: varchar("title", { length: 160 }).notNull(),
+    description: varchar("description", { length: 500 }),
+    discountType: mysqlEnum("discount_type", ["PERCENT", "FIXED"]).default("PERCENT").notNull(),
+    discountValue: decimal("discount_value", { precision: 10, scale: 2 }).notNull(),
+    terms: varchar("terms", { length: 500 }),
+    startsAt: timestamp("starts_at"),
+    endsAt: timestamp("ends_at"),
+    active: boolean("active").default(true).notNull(),
+    redemptions: int("redemptions").default(0).notNull(),
+    maxRedemptions: int("max_redemptions"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("coupons_business_code_unique").on(table.businessId, table.code),
+    index("coupons_business_idx").on(table.businessId),
+  ],
+);
+
+export const monthlyReports = mysqlTable(
+  "monthly_reports",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }).notNull(),
+    period: varchar("period", { length: 7 }).notNull(),
+    metrics: json("metrics").$type<Record<string, number>>(),
+    summary: text("summary"),
+    status: mysqlEnum("status", ["DRAFT", "GENERATED", "SENT"]).default("GENERATED").notNull(),
+    generatedAt: timestamp("generated_at").defaultNow().notNull(),
+    sentAt: timestamp("sent_at"),
+  },
+  (table) => [
+    uniqueIndex("monthly_reports_business_period_unique").on(table.businessId, table.period),
+  ],
+);
+
+export const notifications = mysqlTable(
+  "notifications",
+  {
+    id: id(),
+    businessId: varchar("business_id", { length: 32 }),
+    userId: varchar("user_id", { length: 32 }),
+    channel: mysqlEnum("channel", ["EMAIL", "SMS", "IN_APP"]).notNull(),
+    kind: mysqlEnum("kind", ["REVIEW_ALERT", "INVITATION", "REPORT", "LEAD_ALERT"]).notNull(),
+    recipient: varchar("recipient", { length: 190 }).notNull(),
+    subject: varchar("subject", { length: 200 }),
+    body: text("body").notNull(),
+    status: mysqlEnum("status", ["PENDING", "SENT", "FAILED"]).default("PENDING").notNull(),
+    provider: varchar("provider", { length: 40 }),
+    providerId: varchar("provider_id", { length: 120 }),
+    error: varchar("error", { length: 500 }),
+    sentAt: timestamp("sent_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("notifications_business_idx").on(table.businessId, table.createdAt),
+    index("notifications_status_idx").on(table.status),
   ],
 );
 
@@ -587,3 +759,11 @@ export type VerificationRecord = typeof verificationRecords.$inferSelect;
 export type DigitalCard = typeof digitalCards.$inferSelect;
 export type ScanTag = typeof scanTags.$inferSelect;
 export type Order = typeof orders.$inferSelect;
+
+export type ReviewInvitation = typeof reviewInvitations.$inferSelect;
+export type Lead = typeof leads.$inferSelect;
+export type Competitor = typeof competitors.$inferSelect;
+export type PlatformIntegration = typeof platformIntegrations.$inferSelect;
+export type Coupon = typeof coupons.$inferSelect;
+export type MonthlyReport = typeof monthlyReports.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;

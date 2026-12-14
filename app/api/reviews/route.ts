@@ -1,11 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { businesses, reviews } from "@/lib/db/schema";
+import { businesses, reviewInvitations, reviews } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { reviewSchema } from "@/lib/validation";
 import { apiError, apiOk, clientIp, handleApiError, rateLimit } from "@/lib/api";
 import { recalculateBusiness } from "@/lib/business";
 import { getBusinessReviews } from "@/lib/queries";
+import { sendReviewAlert } from "@/lib/notifications";
 
 export async function GET(request: Request) {
   try {
@@ -67,7 +68,28 @@ export async function POST(request: Request) {
       })
       .$returningId();
 
+    if (input.invitationToken) {
+      await db
+        .update(reviewInvitations)
+        .set({ status: "COMPLETED", reviewId: record.id, completedAt: new Date() })
+        .where(
+          and(
+            eq(reviewInvitations.token, input.invitationToken),
+            eq(reviewInvitations.businessId, input.businessId),
+          ),
+        );
+    }
+
     await recalculateBusiness(input.businessId);
+    if (status === "PUBLISHED") {
+      await sendReviewAlert({
+        businessId: business.id,
+        businessName: business.name,
+        rating: input.rating,
+        authorName: user?.name ?? input.authorName ?? "A customer",
+        reviewBody: input.body,
+      }).catch((error) => console.error("Review alert failed:", error));
+    }
     const [review] = await db.select().from(reviews).where(eq(reviews.id, record.id)).limit(1);
     return apiOk(
       {

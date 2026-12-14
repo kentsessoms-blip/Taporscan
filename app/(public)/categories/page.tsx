@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "Browse local business categories",
   description:
-    "From solar and dental care to coffee, roofing, and bike repair, browse Tap or Scan categories to find verified local businesses with real reviews.",
+    "From solar and dental care to coffee, roofing, and bike repair, browse TapOrScan categories to find verified local businesses with real reviews.",
   path: "/categories",
 });
 

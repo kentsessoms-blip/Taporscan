@@ -19,6 +19,9 @@ export async function POST(request: Request) {
       return apiError("Email or password is incorrect.", 401);
     }
     if (user.status !== "ACTIVE") return apiError("This account is suspended.", 403);
+    if (user.isDemo && process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true") {
+      return apiError("This is a demonstration account. Create your own account or contact the administrator.", 403);
+    }
 
     await setSessionCookie(user);
     return apiOk({

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Create an account",
-  description: "Create a free Tap or Scan account to find trusted local businesses or claim a business profile.",
+  description: "Create a free TapOrScan account to find trusted local businesses or claim a business profile.",
   path: "/register",
   noIndex: true,
 });
@@ -22,7 +22,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
   return (
     <AuthShell
-      eyebrow="Join Tap or Scan"
+      eyebrow="Join TapOrScan"
       title="Create your free account"
       subtitle="Find a business you can trust, or start building a profile that shows customers what you have earned."
       footer={

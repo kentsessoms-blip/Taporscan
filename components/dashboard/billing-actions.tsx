@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 
-export function BillingActions({ businessId, plan }: { businessId: string; plan: string }) {
+export function BillingActions({ businessId, plan, status }: { businessId: string; plan: string; status: string | null }) {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function upgrade(target: "PRO" | "BUSINESS") {
+  async function upgrade(target: "PRO") {
     setPending(target);
     setError(null);
     setMessage(null);
@@ -50,21 +50,18 @@ export function BillingActions({ businessId, plan }: { businessId: string; plan:
 
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={`rounded-2xl border p-4 ${plan === "PRO" ? "border-brand bg-brand-50/50 dark:bg-brand/10" : "border-line bg-card"}`}>
-          <p className="text-sm font-extrabold text-foreground">Pro</p>
-          <p className="font-display text-2xl font-extrabold text-foreground">$79<span className="text-xs font-medium text-muted">/mo</span></p>
-          <p className="mt-1 text-[11px] leading-5 text-muted">Unlimited replies, AI tools, digital card, five tags, verification.</p>
-          {plan === "PRO" ? <p className="mt-3 text-xs font-bold text-brand">Current plan</p> : <Button type="button" size="sm" className="mt-3 w-full" onClick={() => upgrade("PRO")} disabled={Boolean(pending)}>{pending === "PRO" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} Upgrade to Pro</Button>}
+      <div className={`rounded-2xl border p-4 ${plan === "PRO" ? "border-brand bg-brand-50/50 dark:bg-brand/10" : "border-line bg-card"}`}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-extrabold text-foreground">Business Pro</p>
+            <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-foreground">$39.99<span className="text-xs font-medium text-muted">/mo</span></p>
+          </div>
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand dark:bg-brand/10">No setup fee</span>
         </div>
-        <div className={`rounded-2xl border p-4 ${plan === "BUSINESS" ? "border-brand bg-brand-50/50 dark:bg-brand/10" : "border-line bg-card"}`}>
-          <p className="text-sm font-extrabold text-foreground">Business</p>
-          <p className="font-display text-2xl font-extrabold text-foreground">$199<span className="text-xs font-medium text-muted">/mo</span></p>
-          <p className="mt-1 text-[11px] leading-5 text-muted">Team access, ad tools, visibility report, priority verification.</p>
-          {plan === "BUSINESS" ? <p className="mt-3 text-xs font-bold text-brand">Current plan</p> : <Button type="button" size="sm" className="mt-3 w-full" onClick={() => upgrade("BUSINESS")} disabled={Boolean(pending)}>{pending === "BUSINESS" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} Upgrade to Business</Button>}
-        </div>
+        <p className="mt-2 text-[11px] leading-5 text-muted">Every review channel, AI replies, full TapScore, reputation analytics, digital card, five QR/NFC tags, visibility history, and advertising tools.</p>
+        {status === "included" ? <p className="mt-3 text-xs font-bold text-brand">Included with your primary location</p> : plan === "PRO" ? <p className="mt-3 text-xs font-bold text-brand">Current plan</p> : plan === "BUSINESS" ? <p className="mt-3 text-xs font-bold text-brand">Enterprise (legacy) customer — contact us before changing plans.</p> : <Button type="button" size="sm" className="mt-3 w-full" onClick={() => upgrade("PRO")} disabled={Boolean(pending)}>{pending === "PRO" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} Upgrade to Business Pro</Button>}
       </div>
-      {plan !== "FREE" ? <button type="button" onClick={cancel} disabled={Boolean(pending)} className="mt-3 text-[11px] font-semibold text-muted underline hover:text-danger disabled:opacity-50">{pending === "cancel" ? "Canceling..." : "Cancel subscription"}</button> : null}
+      {plan !== "FREE" && status !== "included" ? <button type="button" onClick={cancel} disabled={Boolean(pending)} className="mt-3 text-[11px] font-semibold text-muted underline hover:text-danger disabled:opacity-50">{pending === "cancel" ? "Canceling..." : "Cancel subscription"}</button> : null}
       {message ? <p className="mt-3 rounded-lg bg-success/10 px-3 py-2 text-[11px] font-semibold text-success">{message}</p> : null}
       {error ? <p className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-[11px] font-semibold text-danger">{error}</p> : null}
     </div>

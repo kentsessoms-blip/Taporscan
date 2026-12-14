@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/primitives";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Contact Tap or Scan",
-  description: "Contact the Tap or Scan team for support, verification, billing, advertising, or partnerships.",
+  title: "Contact TapOrScan",
+  description: "Contact the TapOrScan team for support, verification, billing, advertising, or partnerships.",
   path: "/contact",
 });
 
@@ -24,7 +24,7 @@ export default function ContactPage() {
     <LegalPage
       eyebrow="Contact"
       title="Talk to a person who can actually fix it."
-      intro="Tap or Scan is a small, product-led team. Support is handled by people who work on the product, not a script. Pick the channel that fits, or send the form and we will route it."
+      intro="TapOrScan is a small, product-led team. Support is handled by people who work on the product, not a script. Pick the channel that fits, or send the form and we will route it."
       updated="December 2026"
       sections={[
         {
@@ -54,7 +54,7 @@ export default function ContactPage() {
 
       <div className="mt-8 rounded-2xl border border-line bg-surface p-6 text-sm leading-6 text-muted">
         <p className="font-bold text-foreground">Mailing address</p>
-        <p className="mt-1">Tap or Scan<br />PO Box 4412<br />San Rafael, CA 94901<br />United States</p>
+        <p className="mt-1">TapOrScan<br />PO Box 4412<br />San Rafael, CA 94901<br />United States</p>
       </div>
     </LegalPage>
   );

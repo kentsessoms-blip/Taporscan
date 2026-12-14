@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Sign in",
-  description: "Sign in to your Tap or Scan account to manage a business profile, reply to reviews, or track your TapScore.",
+  description: "Sign in to your TapOrScan account to manage a business profile, reply to reviews, or track your TapScore.",
   path: "/login",
   noIndex: true,
 });
@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthShell
       eyebrow="Welcome back"
-      title="Sign in to Tap or Scan"
+      title="Sign in to TapOrScan"
       subtitle="Manage your profile, respond to reviews, and keep your local reputation moving."
       footer={
         <p className="text-xs leading-5">

@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { PlatformMark } from "@/components/platform-mark";
+import { getPlatformBrand } from "@/lib/platform-brands";
 import { absoluteUrl, cn } from "@/lib/utils";
 
 export type ReviewHubPlatform = {
@@ -51,17 +53,6 @@ async function copyText(text: string) {
     area.remove();
     return copied;
   }
-}
-
-function platformMark(platform: string) {
-  const normalized = platform.toLowerCase();
-  if (normalized.includes("google")) return "G";
-  if (normalized.includes("facebook")) return "f";
-  if (normalized.includes("yelp")) return "Y";
-  if (normalized.includes("bing")) return "b";
-  if (normalized.includes("yahoo")) return "y";
-  if (normalized.includes("trip")) return "T";
-  return platform.slice(0, 1).toUpperCase();
 }
 
 export function ReviewHub({
@@ -109,7 +100,7 @@ export function ReviewHub({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: `Review ${businessName} on Tap or Scan`,
+          title: `Review ${businessName} on TapOrScan`,
           text: reviewText,
           url: absoluteReviewPage,
         });
@@ -130,7 +121,7 @@ export function ReviewHub({
       toast({
         title: ok ? `Review copied for ${platform.platform}` : `Opening ${platform.platform}`,
         description: ok
-          ? "Paste it into the review box. Your words, your choice — Tap or Scan never posts without you."
+          ? "Paste it into the review box. Your words, your choice — TapOrScan never posts without you."
           : "Copy your review from the box, then paste it on the platform.",
         tone: "info",
       });
@@ -159,7 +150,7 @@ export function ReviewHub({
               One review. Every platform.
             </h2>
             <p className="mt-1 max-w-xl text-xs leading-5 text-white/65">
-              Write it once on Tap or Scan, then carry the same words to Google, Facebook, Yelp, Bing,
+              Write it once on TapOrScan, then carry the same words to Google, Facebook, Yelp, Bing,
               Yahoo, and more. Your review stays yours — we prepare it and open the right page.
             </p>
           </div>
@@ -170,7 +161,7 @@ export function ReviewHub({
                 <Star key={index} className={cn("h-2.5 w-2.5", index < Math.round(rating) ? "fill-current" : "opacity-25")} />
               ))}
             </div>
-            <p className="mt-1 text-[9px] text-white/55">{reviewCount} on Tap or Scan</p>
+            <p className="mt-1 text-[9px] text-white/55">{reviewCount} on TapOrScan</p>
           </div>
         </div>
       </div>
@@ -178,7 +169,7 @@ export function ReviewHub({
       <div className={cn("space-y-4 p-5 sm:p-6", compact && "p-4 sm:p-4")}>
         <div className="grid gap-2 sm:grid-cols-2">
           <Link href={reviewPage} className={buttonClasses({ className: "w-full" })}>
-            <MessageSquareText className="h-4 w-4" /> Write a Tap or Scan review
+            <MessageSquareText className="h-4 w-4" /> Write a TapOrScan review
           </Link>
           <Button type="button" variant="outline" onClick={copyReview} className="w-full">
             {copied ? <Check className="h-4 w-4 text-success" /> : <Clipboard className="h-4 w-4" />}
@@ -214,37 +205,39 @@ export function ReviewHub({
               <span className="text-[10px] text-muted">{totalExternalReviews.toLocaleString()} external reviews linked</span>
             </div>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {uniquePlatforms.map((platform) => (
-                <button
-                  key={`${platform.platform}-${platform.url}`}
-                  type="button"
-                  onClick={() => openPlatform(platform)}
-                  className="group flex items-center gap-2.5 rounded-xl border border-line bg-background p-2.5 text-left transition hover:border-brand/30 hover:bg-brand-50/50"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-card font-display text-sm font-extrabold text-foreground">
-                    {platformMark(platform.platform)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-bold text-foreground">Review on {platform.platform}</span>
-                    <span className="flex items-center gap-1 text-[10px] text-muted">
-                      {platform.rating ? (
-                        <>
-                          <Star className="h-2.5 w-2.5 fill-warning text-warning" /> {platform.rating.toFixed(1)}
-                          {platform.reviewCount ? ` · ${platform.reviewCount.toLocaleString()} reviews` : ""}
-                        </>
-                      ) : (
-                        "Open the review page"
-                      )}
+              {uniquePlatforms.map((platform) => {
+                const brand = getPlatformBrand(platform.platform);
+                return (
+                  <button
+                    key={`${platform.platform}-${platform.url}`}
+                    type="button"
+                    onClick={() => openPlatform(platform)}
+                    className="group flex items-center gap-2.5 rounded-xl border bg-background p-2.5 text-left transition hover:bg-surface"
+                    style={{ borderColor: brand.border }}
+                  >
+                    <PlatformMark platform={platform.platform} size="md" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-bold" style={{ color: brand.color }}>Review on {platform.platform}</span>
+                      <span className="flex items-center gap-1 text-[10px] text-muted">
+                        {platform.rating ? (
+                          <>
+                            <Star className="h-2.5 w-2.5 fill-warning text-warning" /> {platform.rating.toFixed(1)}
+                            {platform.reviewCount ? ` · ${platform.reviewCount.toLocaleString()} reviews` : ""}
+                          </>
+                        ) : (
+                          "Open the review page"
+                        )}
+                      </span>
                     </span>
-                  </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:text-brand" />
-                </button>
-              ))}
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" style={{ color: brand.color }} />
+                  </button>
+                );
+              })}
             </div>
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-line bg-surface/60 p-3 text-[11px] leading-5 text-muted">
-            This business has not added its external review links yet. Write a Tap or Scan review now;
+            This business has not added its external review links yet. Write a TapOrScan review now;
             the owner can add Google, Facebook, Yelp, Bing, Yahoo, and Tripadvisor links from the dashboard.
           </div>
         )}

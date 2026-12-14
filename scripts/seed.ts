@@ -689,6 +689,10 @@ function genericReviews(
 }
 
 async function main() {
+  const production = process.env.NODE_ENV === "production";
+  if (production && process.env.DEMO_MODE !== "true") {
+    throw new Error("Refusing to seed demonstration data in production. Set DEMO_MODE=true only for an intentional demo installation.");
+  }
   const force = process.argv.includes("--force") || process.env.FORCE_SEED === "true";
   const [existing] = await db.select({ id: s.businesses.id }).from(s.businesses).limit(1);
   if (existing && !force) {
@@ -698,6 +702,13 @@ async function main() {
 
   if (force) {
     console.log("Clearing existing seed data...");
+    await db.delete(s.notifications);
+    await db.delete(s.monthlyReports);
+    await db.delete(s.reviewInvitations);
+    await db.delete(s.leads);
+    await db.delete(s.competitors);
+    await db.delete(s.platformIntegrations);
+    await db.delete(s.coupons);
     await db.delete(s.adEvents);
     await db.delete(s.scanEvents);
     await db.delete(s.reviewHelpful);
@@ -734,9 +745,9 @@ async function main() {
   const ownerHash = await bcrypt.hash("Owner123!", 10);
   const demoHash = await bcrypt.hash("Demo123!", 10);
   await db.insert(s.users).values([
-    { id: adminId, name: "Maya Chen", email: "admin@taporscan.app", passwordHash, role: "ADMIN", status: "ACTIVE" },
-    { id: ownerId, name: "Daniel Reyes", email: "owner@sunridgesolar.com", passwordHash: ownerHash, role: "USER", status: "ACTIVE" },
-    { id: demoId, name: "Alex Morgan", email: "demo@taporscan.app", passwordHash: demoHash, role: "USER", status: "ACTIVE" },
+    { id: adminId, name: "Maya Chen", email: "admin@taporscan.app", passwordHash, role: "ADMIN", status: "ACTIVE", isDemo: true },
+    { id: ownerId, name: "Daniel Reyes", email: "owner@sunridgesolar.com", passwordHash: ownerHash, role: "USER", status: "ACTIVE", isDemo: true },
+    { id: demoId, name: "Alex Morgan", email: "demo@taporscan.app", passwordHash: demoHash, role: "USER", status: "ACTIVE", isDemo: true },
   ]);
 
   console.log("Creating categories and cities...");
@@ -805,6 +816,7 @@ async function main() {
       responseRate: 0,
       avgResponseHours: null,
       views: 180 + index * 137,
+      isDemo: true,
       claimedAt: business.ownerEmail ? ago(220) : null,
       createdAt: ago(320 - index * 8),
       updatedAt: ago(index + 1),
@@ -1071,43 +1083,228 @@ async function main() {
   }
   await db.insert(s.scanTags).values(tagRows);
 
+  console.log("Creating demo leads, offers, competitors, invitations, and reports...");
+  const sunridgeId = businessIds.get("sunridge-solar")!;
+  const reportPeriod = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth() - 1, 1))
+    .toISOString()
+    .slice(0, 7);
+  await db.insert(s.leads).values([
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      name: "Maria Alvarez",
+      email: "maria.alvarez@example.com",
+      phone: "(415) 555-0128",
+      message:
+        "We are replacing a 20-year-old roof this spring and would like a solar and battery estimate at the same time. Is a combined site visit possible?",
+      source: "PROFILE",
+      status: "NEW",
+      consent: true,
+      assignedTo: ownerId,
+      notes: null,
+      createdAt: ago(2),
+      updatedAt: ago(2),
+    },
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      name: "Theo Bennett",
+      email: "theo.bennett@example.com",
+      phone: "(415) 555-0164",
+      message:
+        "The estimate you sent looks good. Can we walk through the battery backup options and the financing terms?",
+      source: "CONTACT_FORM",
+      status: "CONTACTED",
+      consent: true,
+      assignedTo: ownerId,
+      notes: "Called Tuesday. Wants a battery comparison and a Saturday appointment.",
+      createdAt: ago(6),
+      updatedAt: ago(1),
+    },
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      name: "Priya Raman",
+      email: "priya.raman@example.com",
+      phone: "(415) 555-0193",
+      message:
+        "We are a small dental office in Novato and want to cut our afternoon energy costs. Please include commercial financing in the proposal.",
+      source: "QR",
+      status: "QUALIFIED",
+      consent: true,
+      assignedTo: ownerId,
+      notes: "Commercial project. Roof inspection scheduled; send a proposal with a 10-year production outlook.",
+      createdAt: ago(11),
+      updatedAt: ago(3),
+    },
+  ]);
+  await db.insert(s.coupons).values([
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      code: "NEIGHBOR150",
+      title: "$150 off a whole-home battery installation",
+      description: "For Marin homeowners who book a battery installation before the end of next month.",
+      discountType: "FIXED",
+      discountValue: "150.00",
+      terms: "One offer per household. Mention the code when you approve your proposal. Cannot be combined with another installation credit.",
+      startsAt: ago(14),
+      endsAt: new Date(now + 45 * day),
+      active: true,
+      redemptions: 7,
+      maxRedemptions: 40,
+      createdAt: ago(14),
+    },
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      code: "REFER10",
+      title: "10% off for a neighbor you refer",
+      description: "Share Sunridge with a neighbor. When their system is installed, you both receive 10% off a monitoring or service visit.",
+      discountType: "PERCENT",
+      discountValue: "10.00",
+      terms: "The referred homeowner must mention your name before signing. Credit applies to a future service visit.",
+      startsAt: ago(60),
+      endsAt: null,
+      active: true,
+      redemptions: 12,
+      maxRedemptions: null,
+      createdAt: ago(60),
+    },
+  ]);
+  await db.insert(s.competitors).values([
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      name: "Marin Sunworks",
+      website: "https://www.example.com/marin-sunworks",
+      city: "San Rafael",
+      state: "CA",
+      notes: "Strong local visibility and a polished profile. Watch their battery messaging.",
+      ratings: {
+        Google: { rating: 4.7, reviewCount: 214, url: "https://www.google.com/maps/search/?api=1&query=Marin+Sunworks" },
+        Yelp: { rating: 4.5, reviewCount: 86, url: "https://www.yelp.com/search?find_desc=Marin+Sunworks" },
+        Facebook: { rating: 4.8, reviewCount: 41, url: "https://www.facebook.com/search/top?q=Marin%20Sunworks" },
+      },
+      visibilityScore: 78,
+      lastCheckedAt: ago(2),
+      createdAt: ago(35),
+    },
+    {
+      id: newId(),
+      businessId: sunridgeId,
+      name: "North Bay Solar Group",
+      website: "https://www.example.com/north-bay-solar-group",
+      city: "Novato",
+      state: "CA",
+      notes: "Larger review volume but slower replies. Opportunity to win on response time.",
+      ratings: {
+        Google: { rating: 4.4, reviewCount: 338, url: "https://www.google.com/maps/search/?api=1&query=North+Bay+Solar+Group" },
+        Yelp: { rating: 4.1, reviewCount: 112, url: "https://www.yelp.com/search?find_desc=North+Bay+Solar+Group" },
+        Facebook: { rating: 4.3, reviewCount: 58, url: "https://www.facebook.com/search/top?q=North%20Bay%20Solar%20Group" },
+      },
+      visibilityScore: 71,
+      lastCheckedAt: ago(5),
+      createdAt: ago(28),
+    },
+  ]);
+  await db.insert(s.reviewInvitations).values({
+    id: newId(),
+    businessId: sunridgeId,
+    createdBy: ownerId,
+    customerName: "Elena Park",
+    customerEmail: "elena.park@example.com",
+    customerPhone: null,
+    channel: "LINK",
+    status: "CREATED",
+    token: "demoSunridgeReviewLink2026",
+    reviewId: null,
+    sentAt: null,
+    completedAt: null,
+    lastError: null,
+    createdAt: ago(1),
+  });
+  await db.insert(s.notifications).values({
+    id: newId(),
+    businessId: sunridgeId,
+    userId: ownerId,
+    channel: "EMAIL",
+    kind: "REVIEW_ALERT",
+    recipient: "owner@sunridgesolar.com",
+    subject: "Sunridge Solar received a new review",
+    body: "A customer left a new 5-star review after your crew finished a battery installation in San Rafael. Open your Review HQ to reply.",
+    status: "SENT",
+    provider: "DEMO",
+    providerId: "demo-seed-review-alert",
+    error: null,
+    sentAt: ago(1),
+    createdAt: ago(1),
+  });
+  await db.insert(s.monthlyReports).values({
+    id: newId(),
+    businessId: sunridgeId,
+    period: reportPeriod,
+    metrics: {
+      reviews: 9,
+      ratingAvg: 4.9,
+      responses: 8,
+      responseRate: 89,
+      profileViews: 412,
+      reviewLinkClicks: 68,
+      leads: 4,
+      invitations: 6,
+      tagScans: 31,
+      tapScore: 88,
+    },
+    summary: `Sunridge Solar earned 9 new published reviews in ${reportPeriod}, with an average rating of 4.9. You replied to 8 reviews (89% response rate). Your profile received 412 views, 68 review-link clicks, 31 QR/NFC scans, and 4 new leads. TapScore is 88/100.`,
+    status: "GENERATED",
+    generatedAt: ago(1),
+    sentAt: null,
+  });
+
   console.log("Creating products...");
   await db.insert(s.products).values([
     {
-      id: newId(), slug: "tap-or-scan-tee", name: "Tap or Scan heavyweight tee",
-      description: "A soft, heavyweight cotton tee with the Tap or Scan signal mark. Printed in the Bay Area on a unisex fit. Wear the idea that trust should be visible.",
+      id: newId(), slug: "tap-or-scan-tee", name: "TapOrScan heavyweight tee",
+      description: "A soft, heavyweight cotton tee with the TapOrScan signal mark. Printed in the Bay Area on a unisex fit. Wear the idea that trust should be visible.",
       priceCents: 3200, imageUrl: "/images/products/product-tee.webp", category: "APPAREL",
       variants: ["S", "M", "L", "XL", "2XL"], inventory: 120, active: true, createdAt: ago(90),
     },
     {
-      id: newId(), slug: "tap-or-scan-hoodie", name: "Tap or Scan everyday hoodie",
+      id: newId(), slug: "tap-or-scan-hoodie", name: "TapOrScan everyday hoodie",
       description: "Midweight fleece, brushed inside, with a clean chest mark. Built for early job sites and late-night edits.",
       priceCents: 5800, imageUrl: "/images/products/product-hoodie.webp", category: "APPAREL",
       variants: ["S", "M", "L", "XL", "2XL"], inventory: 80, active: true, createdAt: ago(90),
     },
     {
-      id: newId(), slug: "tap-or-scan-cap", name: "Tap or Scan six-panel cap",
+      id: newId(), slug: "tap-or-scan-cap", name: "TapOrScan six-panel cap",
       description: "A structured cotton twill cap with an embroidered signal mark and an adjustable back.",
       priceCents: 2800, imageUrl: "/images/products/product-cap.webp", category: "APPAREL",
       variants: ["One size"], inventory: 150, active: true, createdAt: ago(90),
     },
     {
-      id: newId(), slug: "tap-or-scan-tote", name: "Tap or Scan canvas tote",
+      id: newId(), slug: "tap-or-scan-tote", name: "TapOrScan canvas tote",
       description: "Heavy canvas, reinforced handles, and enough room for a laptop, a market run, or a stack of estimates.",
       priceCents: 2400, imageUrl: "/images/products/product-tote.webp", category: "ACCESSORIES",
       variants: ["Natural"], inventory: 200, active: true, createdAt: ago(90),
     },
     {
-      id: newId(), slug: "tap-or-scan-mug", name: "Tap or Scan enamel mug",
+      id: newId(), slug: "tap-or-scan-mug", name: "TapOrScan enamel mug",
       description: "A 12 oz enamel camp mug for the shop, the studio, or the first cup before the commute.",
       priceCents: 1800, imageUrl: "/images/products/product-mug.webp", category: "ACCESSORIES",
       variants: ["White"], inventory: 240, active: true, createdAt: ago(90),
     },
     {
       id: newId(), slug: "tap-or-scan-nfc-card", name: "NFC digital business card",
-      description: "A matte, credit-card-sized NFC tag pre-linked to your Tap or Scan profile. One tap opens every business link, your review headquarters, or your booking page.",
+      description: "A matte, credit-card-sized NFC tag pre-linked to your TapOrScan profile. One tap opens every business link, your review headquarters, or your booking page.",
       priceCents: 1999, imageUrl: "/images/products/product-nfc-card.webp", category: "CARDS",
       variants: ["Blue", "Black", "White"], inventory: 500, active: true, createdAt: ago(90),
+    },
+    {
+      id: newId(), slug: "taporscan-nfc-review-stand", name: "TapOrScan NFC + QR review stand",
+      description: "The premium counter stand: an illuminated acrylic base, a tap-with-your-phone NFC target, a dynamic QR code, and every major review platform in one place. Each stand is linked to your TapOrScan Review HQ so you can change the destination without reprinting.",
+      priceCents: 7900, imageUrl: "/images/products/taporscan-review-stand.webp", category: "SIGNAGE",
+      variants: ["Counter", "Table", "Counter + table"], inventory: 50, active: true, createdAt: ago(20),
     },
     {
       id: newId(), slug: "tap-or-scan-qr-stand", name: "QR review standee",
@@ -1182,8 +1379,8 @@ async function main() {
     updatedAt: ago(11),
   });
   await db.insert(s.orderItems).values([
-    { id: newId(), orderId, productId: null, productName: "Tap or Scan heavyweight tee", quantity: 1, unitPriceCents: 3200, variant: "M" },
-    { id: newId(), orderId, productId: null, productName: "Tap or Scan enamel mug", quantity: 1, unitPriceCents: 1800, variant: "White" },
+    { id: newId(), orderId, productId: null, productName: "TapOrScan heavyweight tee", quantity: 1, unitPriceCents: 3200, variant: "M" },
+    { id: newId(), orderId, productId: null, productName: "TapOrScan enamel mug", quantity: 1, unitPriceCents: 1800, variant: "White" },
   ]);
   await db.insert(s.payments).values([
     {
@@ -1249,7 +1446,7 @@ async function main() {
     },
   ]);
   await db.insert(s.settings).values([
-    { key: "site_name", value: "Tap or Scan" },
+    { key: "site_name", value: "TapOrScan" },
     { key: "support_email", value: "hello@taporscan.app" },
     { key: "ai_enabled", value: "true" },
     { key: "review_moderation", value: "reports_first" },
@@ -1260,6 +1457,7 @@ async function main() {
 
   console.log(`Seed complete: ${businessSeeds.length} businesses, ${reviewRows.length + 1} reviews, ${responseRows.length} responses.`);
   console.log("Demo accounts:");
+  console.log("DEMO ACCOUNTS (development only; disabled in production unless DEMO_MODE=true):");
   console.log("  admin@taporscan.app / Admin123!");
   console.log("  owner@sunridgesolar.com / Owner123!");
   console.log("  demo@taporscan.app / Demo123!");

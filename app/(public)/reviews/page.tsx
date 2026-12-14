@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "Business reviews across every platform",
   description:
-    "Tap or Scan is the review headquarters for local business. Read real customer reviews, write one review, and carry it to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, and Trustpilot.",
+    "TapOrScan is the review headquarters for local business. Read real customer reviews, write one review, and carry it to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, and Trustpilot.",
   path: "/reviews",
 });
 
@@ -37,7 +37,7 @@ export default async function ReviewsPage() {
         <div className="container relative py-14 lg:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <Badge tone="brand" className="normal-case tracking-normal">
-              <MessageSquareText className="h-3.5 w-3.5" /> Tap or Scan review headquarters
+              <MessageSquareText className="h-3.5 w-3.5" /> TapOrScan review headquarters
             </Badge>
             <h1 className="mt-5 text-balance font-display text-4xl font-extrabold tracking-[-0.04em] text-foreground sm:text-5xl lg:text-6xl">
               Real reviews. One place.
@@ -81,7 +81,7 @@ export default async function ReviewsPage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Latest reviews</p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">What customers are saying</h2>
-            <p className="mt-1 text-sm text-muted">Every review below was written on Tap or Scan and published by a real customer.</p>
+            <p className="mt-1 text-sm text-muted">Every review below was written on TapOrScan and published by a real customer.</p>
           </div>
           <Link href="/search" className={buttonClasses({ variant: "outline", size: "sm" })}>
             Browse the directory <ArrowRight className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ export default async function ReviewsPage() {
                 {review.title ? <p className="mt-3 text-sm font-bold text-foreground">{review.title}</p> : null}
                 <p className="mt-1 line-clamp-4 flex-1 text-xs leading-6 text-muted">{review.body}</p>
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
-                  <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Sparkles className="h-3 w-3 text-brand" /> Published on Tap or Scan</span>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Sparkles className="h-3 w-3 text-brand" /> Published on TapOrScan</span>
                   <Link href={`/business/${business.slug}#reviews`} className="inline-flex items-center gap-1 text-[10px] font-bold text-brand hover:underline">
                     Read review <ArrowRight className="h-3 w-3" />
                   </Link>
@@ -138,7 +138,7 @@ export default async function ReviewsPage() {
               Write it once. Share it where it counts.
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-              Tap or Scan is where the review lives. Your customers copy their words once and open the
+              TapOrScan is where the review lives. Your customers copy their words once and open the
               review page for Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, or Trustpilot. Each
               platform still requires their own account — we never post without them.
             </p>
@@ -155,7 +155,7 @@ export default async function ReviewsPage() {
             ))}
             <div className="flex items-center gap-2 rounded-xl border border-brand/20 bg-brand-50 p-3">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-xs font-extrabold text-white">TS</span>
-              <span className="text-[11px] font-bold text-brand">Tap or Scan</span>
+              <span className="text-[11px] font-bold text-brand">TapOrScan</span>
             </div>
           </div>
         </div>

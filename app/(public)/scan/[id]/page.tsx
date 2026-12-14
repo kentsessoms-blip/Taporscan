@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Business visibility report",
-  description: "A saved Tap or Scan business visibility report covering website health, listing signals, and next actions.",
+  description: "A saved TapOrScan business visibility report covering website health, listing signals, and next actions.",
   robots: { index: false, follow: false },
 };
 

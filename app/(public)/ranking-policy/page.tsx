@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "TapScore and ranking policy",
-  description: "How Tap or Scan calculates TapScore, how search ranking works, and why paid placement never changes ratings.",
+  description: "How TapOrScan calculates TapScore, how search ranking works, and why paid placement never changes ratings.",
   path: "/ranking-policy",
 });
 
@@ -28,7 +28,7 @@ export default function RankingPolicyPage() {
                   <tr><td><strong>Profile completeness</strong></td><td>20%</td><td>Description, hours, services, photos, category, service area, and contact details.</td></tr>
                   <tr><td><strong>Verification</strong></td><td>20%</td><td>Email, business, and insurance checks. Expired evidence stops counting.</td></tr>
                   <tr><td><strong>Responsiveness</strong></td><td>15%</td><td>Share of reviews with an owner response and median response time.</td></tr>
-                  <tr><td><strong>Freshness and engagement</strong></td><td>10%</td><td>Recent reviews, profile views, card taps, and review requests sent through Tap or Scan.</td></tr>
+                  <tr><td><strong>Freshness and engagement</strong></td><td>10%</td><td>Recent reviews, profile views, card taps, and review requests sent through TapOrScan.</td></tr>
                 </tbody>
               </table>
             </div>

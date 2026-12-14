@@ -47,7 +47,7 @@ export default async function DashboardBillingPage({ searchParams }: { searchPar
         <Card className="p-5">
           <h2 className="font-display text-base font-extrabold text-foreground">Change plan</h2>
           <p className="mt-1 text-xs text-muted">Upgrades take effect immediately. Downgrades and cancellations keep access through the current period.</p>
-          <div className="mt-4"><BillingActions businessId={business.id} plan={business.plan} /></div>
+          <div className="mt-4"><BillingActions businessId={business.id} plan={business.plan} status={business.subscriptionStatus} /></div>
         </Card>
       </div>
 

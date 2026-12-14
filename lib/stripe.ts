@@ -14,7 +14,7 @@ export function stripeConfigured() {
 }
 
 export function mockStripe() {
-  return process.env.STRIPE_MOCK === "true" || !stripeConfigured();
+  return process.env.STRIPE_MOCK === "true";
 }
 
 export function appUrl() {

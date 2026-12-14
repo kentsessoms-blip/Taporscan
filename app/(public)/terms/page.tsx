@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Terms of service",
-  description: "The terms that govern use of Tap or Scan, including reviews, business listings, subscriptions, and merchandise orders.",
+  description: "The terms that govern use of TapOrScan, including reviews, business listings, subscriptions, and merchandise orders.",
   path: "/terms",
 });
 
@@ -14,13 +14,13 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Terms"
       title="Terms of service"
-      intro="These terms govern your use of Tap or Scan. By creating an account, claiming a business, writing a review, or placing an order, you agree to them. Plain language, no hidden arbitration clauses."
+      intro="These terms govern your use of TapOrScan. By creating an account, claiming a business, writing a review, or placing an order, you agree to them. Plain language, no hidden arbitration clauses."
       updated="December 2026"
       sections={[
         {
           title: "The service",
           body: (
-            <p>Tap or Scan is a business directory, review platform, and local search product. We publish business profiles, reviews, city and category pages, digital cards, and scan tags. We also sell subscriptions, advertising, and branded merchandise. The service is provided as-is; we work hard to keep it available but do not promise uninterrupted access.</p>
+            <p>TapOrScan is a business directory, review platform, and local search product. We publish business profiles, reviews, city and category pages, digital cards, and scan tags. We also sell subscriptions, advertising, and branded merchandise. The service is provided as-is; we work hard to keep it available but do not promise uninterrupted access.</p>
           ),
         },
         {
@@ -56,13 +56,13 @@ export default function TermsPage() {
         {
           title: "Intellectual property",
           body: (
-            <p>The Tap or Scan name, logo, software, and design are our property. You may not copy, resell, or reverse engineer the service. You keep ownership of your content and grant us the license described above. If you believe content infringes your rights, contact <a href="mailto:legal@taporscan.app">legal@taporscan.app</a> with the URL and proof of ownership.</p>
+            <p>The TapOrScan name, logo, software, and design are our property. You may not copy, resell, or reverse engineer the service. You keep ownership of your content and grant us the license described above. If you believe content infringes your rights, contact <a href="mailto:legal@taporscan.app">legal@taporscan.app</a> with the URL and proof of ownership.</p>
           ),
         },
         {
           title: "Disclaimers and liability",
           body: (
-            <p>We do not guarantee the quality, safety, or legality of any business listed. Verification confirms identity and insurance, not workmanship. To the maximum extent permitted by law, Tap or Scan is not liable for indirect, incidental, or consequential damages, and our total liability is limited to the amount you paid us in the twelve months before the claim.</p>
+            <p>We do not guarantee the quality, safety, or legality of any business listed. Verification confirms identity and insurance, not workmanship. To the maximum extent permitted by law, TapOrScan is not liable for indirect, incidental, or consequential damages, and our total liability is limited to the amount you paid us in the twelve months before the claim.</p>
           ),
         },
         {

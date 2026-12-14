@@ -42,7 +42,7 @@ export function RegisterForm({ plan }: { plan?: string }) {
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not create the account");
-      toast({ title: "Account created", description: accountType === "owner" ? "Let's build your business profile." : "Welcome to Tap or Scan.", tone: "success" });
+      toast({ title: "Account created", description: accountType === "owner" ? "Let's build your business profile." : "Welcome to TapOrScan.", tone: "success" });
       if (accountType === "owner") {
         const params = new URLSearchParams();
         if (businessName.trim()) params.set("name", businessName.trim());

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Scan tag",
-  description: "Open a Tap or Scan business profile.",
+  description: "Open a TapOrScan business profile.",
   path: "/s",
   noIndex: true,
 });

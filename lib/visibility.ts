@@ -371,7 +371,7 @@ export async function runVisibilityScan(input: {
       platforms.push({
         platform,
         status: "LINKED",
-        detail: "Linked from your Tap or Scan profile (owner-supplied link, not API-verified).",
+        detail: "Linked from your TapOrScan profile (owner-supplied link, not API-verified).",
         source: "tapor_profile",
       });
     } else if (onWebsite) {
@@ -411,14 +411,14 @@ export async function runVisibilityScan(input: {
   if (!profile) {
     recommendations.push({
       priority: "high",
-      title: "Create your free Tap or Scan profile",
+      title: "Create your free TapOrScan profile",
       detail: "Put every link, review platform, and contact detail on one page. It gives this scan a permanent home and a place to track improvements.",
       href: "/register",
     });
   } else {
     recommendations.push({
       priority: "medium",
-      title: "Review your Tap or Scan profile links",
+      title: "Review your TapOrScan profile links",
       detail: "Keep Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, and Trustpilot links current so the review headquarters stays useful.",
       href: `/business/${profile.business.slug}`,
     });
@@ -441,10 +441,10 @@ export async function runVisibilityScan(input: {
       recommendations.push({ priority: "high", title: "Google lists a different website", detail: `Your Google Business Profile points to ${googleHost}, but this scan used ${siteHost}. Update the Google listing so customers and search engines see one canonical site.` });
     }
     if (googleLive.phone && profile?.business.phone && phoneDigits(googleLive.phone) !== phoneDigits(profile.business.phone)) {
-      recommendations.push({ priority: "high", title: "Phone number mismatch", detail: "The phone number on your Google listing differs from your Tap or Scan profile. Use one consistent number everywhere." });
+      recommendations.push({ priority: "high", title: "Phone number mismatch", detail: "The phone number on your Google listing differs from your TapOrScan profile. Use one consistent number everywhere." });
     }
     if (googleLive.address && profile?.business.address && !addressesMatch(googleLive.address, profile.business.address)) {
-      recommendations.push({ priority: "medium", title: "Address mismatch", detail: "Your Google listing address differs from your Tap or Scan profile. Consistent name, address, and phone details build trust and local visibility." });
+      recommendations.push({ priority: "medium", title: "Address mismatch", detail: "Your Google listing address differs from your TapOrScan profile. Consistent name, address, and phone details build trust and local visibility." });
     }
   }
   for (const result of [googleResult, yelpResult]) {
@@ -481,6 +481,6 @@ export async function runVisibilityScan(input: {
     },
     recommendations,
     integrations: { googlePlaces: google.configured, yelp: yelp.configured },
-    notes: "This scan combines a live crawl of your website, your Tap or Scan profile, and any connected listing APIs. Platforms without a configured API are marked check required or not configured — never guessed as verified.",
+    notes: "This scan combines a live crawl of your website, your TapOrScan profile, and any connected listing APIs. Platforms without a configured API are marked check required or not configured — never guessed as verified.",
   };
 }

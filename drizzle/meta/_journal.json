@@ -22,6 +22,20 @@
       "when": 1797203711964,
       "tag": "0002_windy_red_ghost",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1797223428130,
+      "tag": "0003_lush_beast",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1797224958276,
+      "tag": "0004_naive_zarek",
+      "breakpoints": true
     }
   ]
 }

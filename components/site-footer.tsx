@@ -74,7 +74,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Tap or Scan. Built for local businesses and the people who choose them.</p>
+          <p>© {new Date().getFullYear()} TapOrScan. Built for local businesses and the people who choose them.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/how-reviews-work" className="hover:text-foreground">Review policy</Link>
             <Link href="/ranking-policy" className="hover:text-foreground">Ranking policy</Link>

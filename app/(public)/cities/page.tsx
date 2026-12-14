@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "Browse local businesses by city",
   description:
-    "Explore Tap or Scan city pages across Marin County. Find verified local businesses, compare reviews, and see which categories are strongest in each community.",
+    "Explore TapOrScan city pages across the United States and international markets. Find verified local businesses, compare reviews, and see which categories are strongest in each community.",
   path: "/cities",
 });
 
@@ -30,7 +30,7 @@ export default async function CitiesPage() {
               Local means your city, not a radius on a map.
             </h1>
             <p className="mt-3 text-[15px] leading-7 text-muted">
-              Browse {cities.length} Marin communities and {totalBusinesses.toLocaleString()} published business profiles. Every city page is built around the categories people actually search for.
+              Browse {cities.length} communities and {totalBusinesses.toLocaleString()} published business profiles. Every city page is built around the categories people actually search for.
             </p>
           </div>
           <SearchBar categories={categories} cities={cities.map((item) => item.city)} variant="compact" className="mt-6 max-w-4xl" />
@@ -39,7 +39,7 @@ export default async function CitiesPage() {
 
       <section className="container py-12 lg:py-16">
         <SectionHeading
-          eyebrow="Marin County"
+          eyebrow="Nationwide and international"
           title="Choose a city"
           description="City pages collect the local businesses, category leaders, and review activity in one place."
         />
@@ -58,7 +58,7 @@ export default async function CitiesPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-muted">0{index + 1}</span>
               </div>
               <h2 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-foreground">{city.name}</h2>
-              <p className="text-xs text-muted">{city.state}</p>
+              <p className="text-xs text-muted">{city.state}{city.country && city.country !== "United States" ? `, ${city.country}` : ""}</p>
               <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">{city.description}</p>
               <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
                 <div className="flex items-center gap-3 text-[11px] text-muted">

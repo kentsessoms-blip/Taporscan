@@ -1,7 +1,7 @@
-export const SITE_NAME = "Tap or Scan";
-export const SITE_TAGLINE = "One tap. One scan. Your entire business.";
+export const SITE_NAME = "TapOrScan";
+export const SITE_TAGLINE = "All Your Business Reviews. One Powerful Platform.";
 export const SITE_DESCRIPTION =
-  "All your business links, reviews, and contact details on one powerful profile. Tap or Scan — get discovered, get reviewed, get trusted.";
+  "TapOrScan brings every business review, listing, link, and customer conversation into one powerful platform. Get found. Get reviewed. Get customers.";
 
 export const NAV_LINKS = [
   { href: "/search", label: "Business directory" },
@@ -49,9 +49,9 @@ export const PLANS: Record<
   }
 > = {
   FREE: {
-    name: "Basic profile",
+    name: "Free listing",
     price: 0,
-    description: "One page for every link, review, and contact detail. Free forever.",
+    description: "Your reviews, links, and contact details on one profile. Free forever.",
     features: [
       "Personalized business page",
       "All your business links",
@@ -60,40 +60,40 @@ export const PLANS: Record<
       "Basic TapScore",
       "One QR code",
     ],
-    cta: "Create your free profile",
+    cta: "Create your free listing",
   },
   PRO: {
     name: "Business Pro",
-    price: 9.99,
+    price: 39.99,
     priceEnv: "STRIPE_PRICE_PRO",
-    description: "For owner-operators who want every link and every review working together.",
+    description: "The complete review, reputation, and marketing workspace for one flat monthly price.",
     features: [
-      "Everything in Basic",
-      "Unlimited review replies",
-      "AI reply and promotion tools",
-      "Full TapScore breakdown",
+      "Everything in the free listing",
+      "Unified multi-platform review dashboard",
+      "AI review replies and promotion tools",
+      "Full TapScore breakdown and history",
+      "Review-request kit and QR studio",
+      "Cross-platform reputation analytics",
+      "Visibility management and scan history",
       "Digital business card",
       "Five QR and NFC tags",
-      "Verification application",
+      "Advertising campaign tools",
+      "Priority verification review",
     ],
     cta: "Upgrade to Business Pro",
   },
   BUSINESS: {
-    name: "AI Visibility & Reputation",
-    price: 39.99,
+    name: "Enterprise (legacy)",
+    price: 99.99,
     priceEnv: "STRIPE_PRICE_BUSINESS",
-    description: "The full business management dashboard for reputation, visibility, and reach.",
+    description: "Legacy enterprise plan retained for existing customers. New customers join Business Pro.",
     features: [
       "Everything in Pro",
-      "Cross-platform reputation dashboard",
-      "Review-hub click analytics",
       "Unlimited team members",
-      "Advertising campaign tools",
-      "Advanced AI visibility report",
-      "Priority verification review",
       "Custom QR and NFC kit",
+      "Dedicated onboarding",
     ],
-    cta: "Upgrade to the AI suite",
+    cta: "Contact sales",
   },
 };
 
@@ -109,7 +109,7 @@ export const REVIEW_JOB_TYPES = [
 export const REVIEW_SOURCES = ["TAPORSCAN", "GOOGLE", "YELP", "FACEBOOK", "BING"] as const;
 
 export const SOURCE_LABELS: Record<string, string> = {
-  TAPORSCAN: "Tap or Scan",
+  TAPORSCAN: "TapOrScan",
   GOOGLE: "Google",
   YELP: "Yelp",
   FACEBOOK: "Facebook",

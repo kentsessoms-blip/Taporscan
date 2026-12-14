@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
 import { Button, Card, Input, Label, Textarea } from "@/components/ui/primitives";
 
-type Row = { id: string; name: string; slug: string; description: string | null; featured: boolean; count: number };
+type Row = { id: string; name: string; slug: string; description: string | null; featured: boolean; count: number; state?: string; stateCode?: string; country?: string; countryCode?: string };
 
 export function TaxonomyManager({ categories, cities }: { categories: Row[]; cities: Row[] }) {
   const router = useRouter();
@@ -21,7 +21,14 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
     const endpoint = tab === "categories" ? "/api/admin/categories" : "/api/admin/cities";
     const body = tab === "categories"
       ? { name: form.get("name"), description: form.get("description") || undefined, icon: form.get("icon") || undefined }
-      : { name: form.get("name"), state: form.get("state"), stateCode: form.get("stateCode"), description: form.get("description") || undefined };
+      : {
+          name: form.get("name"),
+          state: form.get("state"),
+          stateCode: form.get("stateCode"),
+          country: form.get("country") || "United States",
+          countryCode: form.get("countryCode") || "US",
+          description: form.get("description") || undefined,
+        };
     try {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = (await response.json()) as { error?: string };
@@ -55,10 +62,16 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
           {tab === "categories" ? (
             <div><Label htmlFor="icon">Icon name</Label><Input id="icon" name="icon" placeholder="Leaf" /><p className="mt-1 text-[10px] text-muted">Lucide icon name. Defaults to Building2.</p></div>
           ) : (
-            <div className="grid grid-cols-[1fr_80px] gap-2">
-              <div><Label htmlFor="state">State</Label><Input id="state" name="state" required placeholder="California" /></div>
-              <div><Label htmlFor="stateCode">Code</Label><Input id="stateCode" name="stateCode" required maxLength={2} placeholder="CA" /></div>
-            </div>
+            <>
+              <div className="grid grid-cols-[1fr_80px] gap-2">
+                <div><Label htmlFor="state">State / region</Label><Input id="state" name="state" required placeholder="California" /></div>
+                <div><Label htmlFor="stateCode">Region code</Label><Input id="stateCode" name="stateCode" required maxLength={4} placeholder="CA" /></div>
+              </div>
+              <div className="grid grid-cols-[1fr_80px] gap-2">
+                <div><Label htmlFor="country">Country</Label><Input id="country" name="country" required defaultValue="United States" placeholder="United States" /></div>
+                <div><Label htmlFor="countryCode">Code</Label><Input id="countryCode" name="countryCode" required maxLength={2} defaultValue="US" placeholder="US" /></div>
+              </div>
+            </>
           )}
           <div><Label htmlFor="description">Description</Label><Textarea id="description" name="description" rows={3} placeholder="Short SEO description for the index page." /></div>
           {error ? <p className="rounded-lg bg-danger/10 px-3 py-2 text-[11px] font-semibold text-danger">{error}</p> : null}
@@ -73,7 +86,7 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
             <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
                 <p className="text-xs font-bold text-foreground">{row.name} {row.featured ? <span className="ml-1 rounded-full bg-brand-50 px-1.5 py-0.5 text-[8px] font-bold uppercase text-brand">Featured</span> : null}</p>
-                <p className="truncate text-[10px] text-muted">/{row.slug} · {row.count} active listings</p>
+                <p className="truncate text-[10px] text-muted">/{row.slug} · {tab === "cities" ? `${row.state ?? ""}${row.country && row.country !== "United States" ? `, ${row.country}` : ""} · ` : ""}{row.count} active listings</p>
               </div>
               <button type="button" onClick={() => toggleFeatured(row)} className="rounded-lg border border-line px-2.5 py-1.5 text-[10px] font-bold text-muted hover:text-brand">{row.featured ? "Unfeature" : "Feature"}</button>
             </div>

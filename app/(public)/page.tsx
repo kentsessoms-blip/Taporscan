@@ -4,8 +4,10 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
   BarChart3,
+  BatteryFull,
   CalendarCheck,
   Check,
   ChevronRight,
@@ -26,18 +28,21 @@ import {
   ScanLine,
   Search,
   ShieldCheck,
+  Signal,
   ShoppingBag,
   Sparkles,
   Star,
   Store,
   TrendingUp,
   Users,
+  Wifi,
   XCircle,
   Youtube,
 } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { BusinessCard } from "@/components/business-card";
 import { CategoryIcon, LogoMark } from "@/components/logo";
+import { PlatformMark } from "@/components/platform-mark";
 import { StarRating, TapScoreRing } from "@/components/ratings";
 import { SearchBar } from "@/components/search-bar";
 import { buttonClasses, Badge, EmptyState, SectionHeading } from "@/components/ui/primitives";
@@ -52,9 +57,9 @@ import { buildMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "All your business links. One powerful platform.",
+  title: "All your business reviews. One powerful platform.",
   description:
-    "Tap or Scan brings your website, social media, business listings, customer reviews, contact information, and online store together on one powerful business profile. Get discovered, get reviewed, and get more customers.",
+    "TapOrScan brings every business review, listing, link, and customer conversation into one powerful platform. Get found, get reviewed, and get more customers.",
   path: "/",
 });
 
@@ -74,15 +79,15 @@ export default async function HomePage() {
       <section className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 radial-brand" />
         <div className="absolute inset-0 grid-lines opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-        <div className="container relative grid items-center gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+        <div className="container relative grid items-center gap-8 py-9 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div className="max-w-2xl animate-fade-up">
             <Badge tone="brand" className="normal-case tracking-normal">
-              <Sparkles className="h-3.5 w-3.5" /> AI business search + one link for everything
+              <Sparkles className="h-3.5 w-3.5" /> AI search + review headquarters
             </Badge>
-            <h1 className="mt-5 text-balance font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[62px]">
-              One business. One link.{" "}
+            <h1 className="mt-4 text-balance font-display text-[38px] font-extrabold leading-[1.04] tracking-[-0.045em] text-foreground sm:mt-5 sm:text-5xl lg:text-[62px]">
+              All your business reviews.{" "}
               <span className="relative inline-block text-brand">
-                Unlimited connections.
+                One powerful platform.
                 <svg
                   className="absolute -bottom-1 left-0 h-3 w-full text-brand/25"
                   viewBox="0 0 300 12"
@@ -93,17 +98,16 @@ export default async function HomePage() {
                 </svg>
               </span>
             </h1>
-            <p className="mt-6 max-w-xl text-pretty text-[17px] leading-7 text-muted">
-              Bring your entire business together with Tap or Scan. Connect your website, social media,
-              business listings, customer reviews, contact information, and online store — all on one
-              powerful business profile.
+            <p className="mt-4 max-w-xl text-pretty text-[15.5px] leading-[1.7] text-muted sm:mt-6 sm:text-[17px] sm:leading-7">
+              Bring every review, listing, link, and customer conversation together. TapOrScan helps
+              local businesses get found, get reviewed, and get chosen — without juggling ten tabs.
             </p>
-            <p className="mt-2 text-sm font-bold text-foreground">
-              Get discovered. Get connected. Get more customers.
+            <p className="mt-2 text-[13px] font-bold text-foreground sm:text-sm">
+              Get found. Get reviewed. Get customers.
             </p>
 
-            <div className="mt-6 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
-              <Sparkles className="h-3.5 w-3.5" /> AI business search — businesses, reviews, services, and more
+            <div className="mt-5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
+              <Sparkles className="h-3.5 w-3.5" /> AI business search — reviews, services, and local businesses
             </div>
             <SearchBar
               categories={categories.map((item) => item.category)}
@@ -111,7 +115,7 @@ export default async function HomePage() {
               className="mt-2"
             />
 
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
               <span className="font-semibold text-foreground">Popular:</span>
               {popular.map((term) => (
                 <Link
@@ -124,7 +128,7 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <Link href="/register" className={buttonClasses({ size: "lg" })}>
                 Create your free business profile <ArrowRight className="h-4 w-4" />
               </Link>
@@ -133,7 +137,7 @@ export default async function HomePage() {
               </a>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-muted">
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-muted">
               <span className="inline-flex items-center gap-2">
                 <span className="flex -space-x-1.5">
                   {featured.slice(0, 4).map(({ business }) => (
@@ -157,95 +161,102 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[430px] animate-fade-in">
-            <div className="absolute -inset-8 rounded-full bg-brand/10 blur-3xl" />
-            <div className="relative rounded-[38px] border-[9px] border-[#0b1220] bg-[#0b1220] p-1.5 shadow-lift">
-              <div className="absolute left-1/2 top-2.5 z-10 h-4 w-24 -translate-x-1/2 rounded-full bg-[#0b1220]" />
-              <div className="relative overflow-hidden rounded-[29px] bg-background">
-                <div className="bg-gradient-to-br from-[#07152f] via-[#0b3b8f] to-[#0B5CFF] px-4 pb-5 pt-8 text-white">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-white/65">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-white/15"><ScanLine className="h-3 w-3" /></span>
-                      Tap or Scan
+          <div className="relative mx-auto w-full max-w-[348px] animate-fade-in lg:max-w-[382px]">
+            <div className="absolute -inset-10 rounded-full bg-brand/10 blur-3xl" />
+            <div className="absolute -left-5 top-16 h-24 w-24 rounded-full bg-[#FF1A1A]/10 blur-2xl" />
+            <div className="relative rounded-[50px] bg-gradient-to-b from-slate-500 via-slate-950 to-slate-700 p-[2px] shadow-[0_55px_110px_-35px_rgba(2,6,23,0.72)]">
+              <div className="rounded-[48px] bg-slate-950 p-[7px]">
+                <div className="relative overflow-hidden rounded-[41px] bg-white">
+                  <div className="relative flex h-9 items-center justify-between bg-[#07152f] px-5 pt-1 text-white">
+                    <span className="text-[9px] font-semibold">9:41</span>
+                    <span className="absolute left-1/2 top-1.5 h-[19px] w-[76px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" />
+                    <span className="flex items-center gap-1 text-white/80">
+                      <Signal className="h-3 w-3" />
+                      <Wifi className="h-3 w-3" />
+                      <BatteryFull className="h-3.5 w-3.5" />
                     </span>
-                    <span className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[8px] font-bold uppercase tracking-wide">NFC + QR</span>
                   </div>
-                  <div className="mt-4 flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-white/15 font-display text-sm font-extrabold">SS</span>
-                    <div>
-                      <p className="font-display text-base font-extrabold">Sunridge Solar</p>
-                      <p className="flex items-center gap-1 text-[9px] text-white/65"><BadgeCheck className="h-3 w-3 text-[#6ee7b7]" /> Verified · Solar & Energy</p>
+
+                  <div className="relative overflow-hidden bg-[#07152f] px-4 pb-4 pt-2 text-white">
+                    <div className="absolute -right-10 -top-16 h-40 w-40 rounded-full bg-[#0B5CFF]/35 blur-3xl" />
+                    <div className="relative flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.16em] text-white/60">
+                        <LogoMark className="h-5 w-5 rounded-md bg-white/15 shadow-none" />
+                        TapOrScan
+                      </span>
+                      <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[7px] font-bold uppercase tracking-[0.12em] text-white/75">NFC + QR</span>
                     </div>
-                  </div>
-                  <div className="mt-3 flex items-center gap-2 text-[9px] text-white/65">
-                    <span className="flex items-center gap-1"><Star className="h-3 w-3 fill-warning text-warning" /> 4.9 · 58 reviews</span>
-                    <span>·</span>
-                    <span>San Rafael, CA</span>
-                  </div>
-                </div>
-
-                <div className="p-3">
-                  <p className="px-1 text-[9px] font-bold uppercase tracking-[0.16em] text-muted">All your business links</p>
-                  <div className="mt-2 grid grid-cols-2 gap-1.5">
-                    {[
-                      { label: "Google", icon: Star },
-                      { label: "Facebook", icon: MessageSquareText },
-                      { label: "Yelp", icon: Store },
-                      { label: "Instagram", icon: Instagram },
-                      { label: "TikTok", icon: Music2 },
-                      { label: "LinkedIn", icon: Linkedin },
-                      { label: "YouTube", icon: Youtube },
-                      { label: "WhatsApp", icon: MessageCircle },
-                      { label: "Tripadvisor", icon: MapPin },
-                      { label: "Trustpilot", icon: BadgeCheck },
-                    ].map((item) => (
-                      <span key={item.label} className="flex items-center gap-1.5 rounded-lg border border-line bg-card px-2 py-1.5 text-[9px] font-semibold text-foreground">
-                        <item.icon className="h-3 w-3 text-brand" /> {item.label}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                    {[
-                      { label: "Website", icon: Globe },
-                      { label: "Store", icon: ShoppingBag },
-                      { label: "Book", icon: CalendarCheck },
-                    ].map((item) => (
-                      <span key={item.label} className="flex items-center justify-center gap-1 rounded-lg bg-surface px-1.5 py-1.5 text-[8px] font-bold text-muted">
-                        <item.icon className="h-2.5 w-2.5" /> {item.label}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-2 rounded-xl bg-[#07152f] p-2.5 text-white">
-                    <div className="flex items-center justify-between">
+                    <div className="relative mt-4 flex items-center gap-2.5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/20 bg-white/10 font-display text-[11px] font-extrabold shadow-inner">SS</span>
                       <div>
-                        <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-white/50">Review headquarters</p>
-                        <p className="mt-0.5 text-[10px] font-bold">One review. Every platform.</p>
+                        <p className="font-display text-[14px] font-extrabold tracking-tight">Sunridge Solar</p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[8px] text-white/55"><BadgeCheck className="h-3 w-3 text-[#6ee7b7]" /> Verified · San Rafael, CA</p>
                       </div>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-warning/15 text-warning"><Star className="h-3.5 w-3.5 fill-current" /></span>
                     </div>
-                    <div className="mt-2 flex gap-1">
-                      {["G", "f", "Y", "b", "y", "T"].map((letter) => (
-                        <span key={letter} className="flex h-5 flex-1 items-center justify-center rounded bg-white/10 text-[8px] font-bold">{letter}</span>
-                      ))}
+                    <div className="relative mt-3 flex items-center gap-2 text-[8px] text-white/60">
+                      <span className="flex items-center gap-1"><Star className="h-2.5 w-2.5 fill-[#FBBF24] text-[#FBBF24]" /> 4.9 · 58 reviews</span>
+                      <span className="h-0.5 w-0.5 rounded-full bg-white/30" />
+                      <span>Solar & Energy</span>
+                      <span className="ml-auto rounded-full border border-white/15 bg-white/10 px-1.5 py-0.5 text-[7px] font-bold text-white/80">TapScore 94</span>
                     </div>
                   </div>
-                  <div className="mt-2 flex items-center justify-center gap-1 rounded-lg bg-brand py-2 text-[9px] font-bold text-white">
-                    <MessageSquareText className="h-3 w-3" /> Leave a review
+
+                  <div className="space-y-2 bg-[#F6F8FC] p-3">
+                    <div className="rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.22)]">
+                      <div className="flex items-center justify-between px-0.5 pb-2">
+                        <p className="text-[7px] font-bold uppercase tracking-[0.16em] text-slate-400">All your business links</p>
+                        <span className="text-[7px] font-bold text-[#0B5CFF]">14 connected</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {["Google", "Yelp", "Facebook", "Instagram", "TikTok", "LinkedIn"].map((platform) => (
+                          <span key={platform} className="flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-1.5 py-1.5 shadow-[0_1px_1px_rgba(15,23,42,0.02)]">
+                            <PlatformMark platform={platform} size="xs" />
+                            <span className="text-[8px] font-semibold text-slate-700">{platform}</span>
+                            <ArrowUpRight className="ml-auto h-2.5 w-2.5 text-slate-300" />
+                          </span>
+                        ))}
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between rounded-lg bg-slate-50 px-2 py-1.5">
+                        <span className="text-[7px] font-semibold text-slate-500">Website · Store · Book online</span>
+                        <span className="text-[7px] font-bold text-[#0B5CFF]">+8 more</span>
+                      </div>
+                    </div>
+
+                    <div className="relative overflow-hidden rounded-2xl bg-[#07152f] p-3 text-white shadow-[0_14px_30px_-18px_rgba(7,21,47,0.8)]">
+                      <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-[#0B5CFF]/40 blur-2xl" />
+                      <div className="relative flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-[7px] font-bold uppercase tracking-[0.16em] text-white/45">Review headquarters</p>
+                          <p className="mt-0.5 text-[10px] font-bold">One review. Every platform.</p>
+                        </div>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FBBF24]/15 text-[#FBBF24]"><Star className="h-3 w-3 fill-current" /></span>
+                      </div>
+                      <div className="relative mt-2 flex gap-1">
+                        {["Google", "Yelp", "Facebook", "Instagram", "Bing", "Yahoo"].map((platform) => (
+                          <PlatformMark key={platform} platform={platform} size="xs" className="h-4 w-4 rounded-[5px] border-white/15 text-[6px]" />
+                        ))}
+                      </div>
+                      <div className="relative mt-2.5 flex items-center justify-center gap-1 rounded-lg bg-white py-1.5 text-[8px] font-bold text-[#07152f] shadow-sm">
+                        <MessageSquareText className="h-2.5 w-2.5" /> Leave a review
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute -bottom-4 -right-3 w-[170px] rounded-2xl border border-line bg-card/95 p-3 shadow-lift backdrop-blur">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold text-foreground">TapScore</span>
-                <span className="text-[10px] font-extrabold text-success">94 / 100</span>
+            <div className="absolute -bottom-5 -right-2 hidden w-[158px] rounded-2xl border border-white/70 bg-white/95 p-3 shadow-[0_22px_50px_-22px_rgba(2,6,23,0.5)] backdrop-blur sm:block">
+              <div className="flex items-center gap-2">
+                <TapScoreRing score={94} size={40} label="Tap" />
+                <div>
+                  <p className="text-[7px] font-bold uppercase tracking-[0.14em] text-slate-400">TapScore</p>
+                  <p className="font-display text-sm font-extrabold leading-none text-slate-900">94<span className="ml-0.5 text-[8px] font-semibold text-slate-400">/100</span></p>
+                </div>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
-                <div className="h-full w-[94%] rounded-full bg-brand" />
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-[94%] rounded-full bg-gradient-to-r from-[#0B5CFF] to-[#4F9BFF]" />
               </div>
-              <p className="mt-1.5 text-[8px] text-muted">Visibility built from real profile, review, and verification signals.</p>
+              <p className="mt-1.5 text-[7px] leading-3 text-slate-500">Reviews, verification, and response signals — not guesses.</p>
             </div>
           </div>
         </div>
@@ -296,6 +307,52 @@ export default async function HomePage() {
               <p className="mt-1 text-[11px] leading-5 text-muted">{item.body}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden border-y border-line bg-[#061A4A] py-14 text-white lg:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(29,112,255,0.42),transparent_38%),radial-gradient(circle_at_82%_72%,rgba(0,184,255,0.16),transparent_42%)]" />
+        <div className="container relative grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
+          <div className="relative mx-auto w-full max-w-[430px]">
+            <div className="absolute -inset-5 rounded-[2rem] bg-brand/25 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[1.6rem] border border-white/15 bg-white/5 p-2 shadow-[0_30px_90px_rgba(0,0,0,0.45)] backdrop-blur">
+              <Image src="/images/products/taporscan-review-stand.webp" alt="TapOrScan illuminated acrylic NFC and QR review stand with Google, Yelp, Facebook, Tripadvisor, Trustpilot, BBB, YellowPages, Angi, and Foursquare" width={1199} height={1312} priority={false} className="h-auto w-full rounded-[1.2rem] object-cover" />
+            </div>
+            <div className="absolute -bottom-4 -right-3 rounded-xl border border-white/20 bg-[#0B255F]/95 px-3 py-2 shadow-xl backdrop-blur sm:-right-6">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200">New counter kit</p>
+              <p className="mt-0.5 text-xs font-extrabold">Tap, scan, or open the link.</p>
+            </div>
+          </div>
+          <div>
+            <Badge className="border-white/20 bg-white/10 text-white normal-case tracking-normal"><Nfc className="h-3.5 w-3.5" /> The physical front door</Badge>
+            <h2 className="mt-4 max-w-xl text-balance font-display text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl lg:text-[44px] lg:leading-[1.06]">
+              Put the whole review hub on your counter.
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-blue-100/85">
+              An illuminated acrylic stand, a tap-with-your-phone NFC target, and a dynamic QR code. Customers choose Google, Yelp, Facebook, Tripadvisor, Trustpilot, BBB, YellowPages, Angi, or Foursquare — then leave a review in their own words. You can change the destination from your dashboard without reprinting the stand.
+            </p>
+            <div className="mt-5 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
+              {[
+                { title: "Tap", body: "NFC opens your Review HQ." },
+                { title: "Scan", body: "The QR code does the same." },
+                { title: "Review", body: "One customer. Every platform." },
+              ].map((item) => (
+                <div key={item.title} className="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+                  <p className="text-xs font-extrabold text-white">{item.title}</p>
+                  <p className="mt-1 text-[10px] leading-4 text-blue-100/70">{item.body}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {["Google", "Yelp", "Facebook", "Tripadvisor", "Trustpilot", "BBB", "YellowPages", "Angi", "Foursquare"].map((platform) => <span key={platform} className="rounded-full border border-white/15 bg-white p-1 shadow-sm"><PlatformMark platform={platform} size="sm" /></span>)}
+              <span className="text-[10px] font-semibold text-blue-200/70">+ many more</span>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/store/taporscan-nfc-review-stand" className={buttonClasses({ className: "bg-white text-[#061A4A] hover:bg-blue-50" })}>Shop the review stand <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/how-reviews-work" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-bold text-white transition hover:bg-white/10">See how the hub works</Link>
+            </div>
+            <p className="mt-3 text-[10px] text-blue-200/60">$79 · Includes dynamic QR and NFC activation. Business Pro customers get priority setup.</p>
+          </div>
         </div>
       </section>
 
@@ -429,7 +486,7 @@ export default async function HomePage() {
                 Search less. Decide faster.
               </h2>
               <p className="mt-3 max-w-md text-[15px] leading-7 text-white/65">
-                Describe the job in plain language. Tap or Scan AI reads the intent, filters by city
+                Describe the job in plain language. TapOrScan AI reads the intent, filters by city
                 and category, and returns a short list with reasons — only from real, published
                 profiles.
               </p>
@@ -498,15 +555,15 @@ export default async function HomePage() {
               One review. Every platform.
             </h2>
             <p className="mt-3 max-w-xl text-[15px] leading-7 text-muted">
-              A customer taps your card or scans your QR code, lands on your Tap or Scan profile, and
+              A customer taps your card or scans your QR code, lands on your TapOrScan profile, and
               writes one honest review. Then they copy it once and open Google, Facebook, Yelp, Bing,
               Yahoo, Tripadvisor, or Trustpilot — without retyping a word.
             </p>
             <ol className="mt-5 grid gap-2.5 text-sm text-muted">
               {[
                 "Tap an NFC card or scan a QR code.",
-                "Write the review once on Tap or Scan.",
-                "Publish it on your Tap or Scan profile.",
+                "Write the review once on TapOrScan.",
+                "Publish it on your TapOrScan profile.",
                 "Copy it and post on any platform they choose.",
               ].map((step, index) => (
                 <li key={step} className="flex items-start gap-2.5">
@@ -516,7 +573,7 @@ export default async function HomePage() {
               ))}
             </ol>
             <p className="mt-4 rounded-xl bg-surface px-3 py-2 text-[11px] leading-5 text-muted">
-              Platforms require customers to post through their own accounts. Tap or Scan never
+              Platforms require customers to post through their own accounts. TapOrScan never
               pretends otherwise — we make the honest version effortless, and we never filter out
               unhappy customers.
             </p>
@@ -542,7 +599,7 @@ export default async function HomePage() {
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-white/10 px-2.5 py-2 text-[10px] text-white/70">
-                <MessageSquareText className="h-3.5 w-3.5" /> Published on Tap or Scan · ready to copy
+                <MessageSquareText className="h-3.5 w-3.5" /> Published on TapOrScan · ready to copy
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -554,7 +611,7 @@ export default async function HomePage() {
                 { name: "Yahoo", mark: "y" },
                 { name: "Tripadvisor", mark: "T" },
                 { name: "Trustpilot", mark: "★" },
-                { name: "Tap or Scan", mark: "TS" },
+                { name: "TapOrScan", mark: "TS" },
               ].map((platform) => (
                 <div key={platform.name} className="flex items-center gap-2 rounded-xl border border-line bg-card p-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface font-display text-[10px] font-extrabold text-foreground">{platform.mark}</span>
@@ -605,7 +662,7 @@ export default async function HomePage() {
         <SectionHeading
           eyebrow="What makes it different?"
           title="Linktree, Yelp, Yext, and Popl — in one business platform."
-          description="A link hub gets you shared. A directory gets you found. A review tool gets you trusted. Tap or Scan connects all three around one profile."
+          description="A link hub gets you shared. A directory gets you found. A review tool gets you trusted. TapOrScan connects all three around one profile."
           className="max-w-3xl"
         />
         <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-card shadow-card">
@@ -615,7 +672,7 @@ export default async function HomePage() {
                 <th className="px-4 py-3 font-bold">Feature</th>
                 <th className="px-4 py-3 text-center font-bold">Linktree</th>
                 <th className="px-4 py-3 text-center font-bold">Yelp</th>
-                <th className="px-4 py-3 text-center font-bold text-brand">Tap or Scan</th>
+                <th className="px-4 py-3 text-center font-bold text-brand">TapOrScan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -648,7 +705,7 @@ export default async function HomePage() {
         <SectionHeading
           eyebrow="How it works"
           title="Proof before the phone call."
-          description="Tap or Scan is built around a simple idea: trust should be visible before you spend money."
+          description="TapOrScan is built around a simple idea: trust should be visible before you spend money."
           className="max-w-3xl"
         />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -850,7 +907,7 @@ export default async function HomePage() {
             <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
               Give customers one link that opens your website, social profiles, online store, booking
               page, reviews, and contact details. Order NFC cards, QR standees, apparel, and merch with
-              your Tap or Scan profile built in.
+              your TapOrScan profile built in.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/store" className={buttonClasses()}>
@@ -875,7 +932,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4">
             {[
               { src: "/images/products/product-nfc-card.webp", label: "NFC business card", price: "$19.99" },
-              { src: "/images/products/product-tee.webp", label: "Tap or Scan tee", price: "$32" },
+              { src: "/images/products/product-tee.webp", label: "TapOrScan tee", price: "$32" },
             ].map((product) => (
               <Link key={product.label} href="/store" className="group overflow-hidden rounded-2xl border border-line bg-card shadow-card">
                 <div className="relative aspect-square bg-surface">
@@ -909,7 +966,7 @@ export default async function HomePage() {
                 reviews, and see your TapScore. Upgrade only when you want the AI visibility tools,
                 digital card, and verification workflow.
               </p>
-              <p className="mt-3 text-xs font-semibold text-white/60">Tap or Scan — Get discovered. Get reviewed. Get trusted.</p>
+              <p className="mt-3 text-xs font-semibold text-white/60">TapOrScan — Get discovered. Get reviewed. Get trusted.</p>
             </div>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link href="/register" className={buttonClasses({ className: "bg-white text-brand hover:bg-white/90" })}>

@@ -101,7 +101,7 @@ export function AiSearchPanel({
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-base font-bold text-foreground">Ask Tap or Scan AI</h2>
+              <h2 className="font-display text-base font-bold text-foreground">Ask TapOrScan AI</h2>
               <Badge tone="brand">Beta</Badge>
             </div>
             <p className="mt-0.5 text-xs leading-5 text-muted">
@@ -215,7 +215,7 @@ export function AiSearchPanel({
           ) : null}
           <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-muted">
             <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-brand" />
-            {result.followUp} {result.web?.configured ? "Directory recommendations and live web sources are shown separately." : "Live web search is not connected, so this answer uses published Tap or Scan profiles only."} Confirm details with the business.
+            {result.followUp} {result.web?.configured ? "Directory recommendations and live web sources are shown separately." : "Live web search is not connected, so this answer uses published TapOrScan profiles only."} Confirm details with the business.
           </p>
         </div>
       ) : (

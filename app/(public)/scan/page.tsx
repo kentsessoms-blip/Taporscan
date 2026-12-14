@@ -8,7 +8,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Free AI business visibility scan",
   description:
-    "Scan your business website and listing presence for free. See website health, Google and Yelp signals, missing links, and the next best visibility moves from Tap or Scan.",
+    "Scan your business website and listing presence for free. See website health, Google and Yelp signals, missing links, and the next best visibility moves from TapOrScan.",
   path: "/scan",
 });
 
@@ -26,7 +26,7 @@ const checks = [
   {
     icon: TrendingUp,
     title: "Action plan",
-    description: "A prioritized set of fixes, missing-profile recommendations, and a permanent Tap or Scan profile to track the improvement.",
+    description: "A prioritized set of fixes, missing-profile recommendations, and a permanent TapOrScan profile to track the improvement.",
   },
 ];
 
@@ -99,7 +99,7 @@ export default async function ScanPage({
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-brand"><BadgeCheck className="h-4 w-4" /> Turn the report into a customer-facing page</p>
             <h2 className="mt-2 text-2xl font-bold text-foreground">One business. One link. Every review and connection.</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              Your free Tap or Scan profile puts your contact details, directions, website, socials, booking link, review headquarters, and digital card on one page — with a QR code and NFC card ready to share.
+              Your free TapOrScan profile puts your contact details, directions, website, socials, booking link, review headquarters, and digital card on one page — with a QR code and NFC card ready to share.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link href="/register" className={buttonClasses()}>Create your free profile <ArrowRight className="h-4 w-4" /></Link>

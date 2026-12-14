@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, QrCode, Send, Star, ThumbsUp } from "lucide-react";
+import { ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, ExternalLink, MailPlus, MessageSquare, QrCode, Send, Star, ThumbsUp } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getDashboardContext } from "@/lib/dashboard";
 import { getBusinessReviews, getReviewClickStats, getReviewSummary } from "@/lib/queries";
@@ -8,9 +8,11 @@ import { PageHeader, StatCard } from "@/components/dashboard/page-header";
 import { OwnerReply } from "@/components/dashboard/owner-reply";
 import { StarRating } from "@/components/ratings";
 import { CopyButton } from "@/components/trackers";
+import { PlatformMark } from "@/components/platform-mark";
 import { Badge, Card } from "@/components/ui/primitives";
 import { absoluteUrl, cn, formatDate, initials } from "@/lib/utils";
 import { SOURCE_LABELS } from "@/lib/constants";
+import { getPlatformBrand } from "@/lib/platform-brands";
 
 export const metadata: Metadata = { title: "Reviews" };
 export const dynamic = "force-dynamic";
@@ -68,7 +70,7 @@ export default async function DashboardReviewsPage({
         eyebrow="Reputation"
         title="Reviews"
         description="Reply to every review, especially the critical ones. Responses are public and count toward your response rate and TapScore."
-        actions={<CopyButton value={reviewLink} label="Copy review link" />}
+        actions={<div className="flex flex-wrap gap-2"><Link href={`/dashboard/invitations?business=${business.id}`} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white hover:bg-brand-700"><MailPlus className="h-3.5 w-3.5" /> Send invitations</Link><CopyButton value={reviewLink} label="Copy review link" /></div>}
       />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Published" value={summary.total} hint="All sources" icon={<MessageSquare className="h-3.5 w-3.5" />} />
@@ -98,12 +100,10 @@ export default async function DashboardReviewsPage({
         <div className="grid gap-4 p-5 lg:grid-cols-[1fr_240px]">
           <div className="grid gap-2 sm:grid-cols-2">
             {platforms.length ? platforms.map((platform) => (
-              <div key={`${platform.platform}-${platform.url}`} className="flex items-center gap-3 rounded-xl border border-line bg-background p-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-card font-display text-sm font-extrabold text-foreground">
-                  {platform.platform.slice(0, 1).toUpperCase()}
-                </span>
+              <div key={`${platform.platform}-${platform.url}`} className="flex items-center gap-3 rounded-xl border bg-background p-3" style={{ borderColor: getPlatformBrand(platform.platform).border }}>
+                <PlatformMark platform={platform.platform} size="lg" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-foreground">{platform.platform}</p>
+                  <p className="truncate text-xs font-bold" style={{ color: getPlatformBrand(platform.platform).color }}>{platform.platform}</p>
                   <p className="mt-0.5 flex items-center gap-1 text-[10px] text-muted">
                     {platform.rating ? <><Star className="h-2.5 w-2.5 fill-warning text-warning" /> {platform.rating.toFixed(1)}</> : "Rating not set"}
                     {platform.reviewCount ? ` · ${platform.reviewCount.toLocaleString()} reviews` : ""}
@@ -113,7 +113,7 @@ export default async function DashboardReviewsPage({
                   <p className="text-xs font-bold text-foreground">{clicksByPlatform.get(platform.platform) ?? 0}</p>
                   <p className="text-[9px] text-muted">hub clicks</p>
                 </div>
-                <a href={platform.reviewUrl ?? platform.url} target="_blank" rel="noreferrer" aria-label={`Open ${platform.platform}`} className="rounded-lg p-1.5 text-muted transition hover:bg-surface hover:text-brand">
+                <a href={platform.reviewUrl ?? platform.url} target="_blank" rel="noreferrer" aria-label={`Open ${platform.platform}`} className="rounded-lg p-1.5 text-muted transition hover:bg-surface" style={{ color: getPlatformBrand(platform.platform).color }}>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -138,7 +138,7 @@ export default async function DashboardReviewsPage({
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/15 pt-3 text-[10px]">
               <div>
-                <p className="text-white/55">On Tap or Scan</p>
+                <p className="text-white/55">On TapOrScan</p>
                 <p className="mt-0.5 font-bold">{summary.total} · {summary.ratingAvg.toFixed(1)}★</p>
               </div>
               <div>
@@ -166,9 +166,9 @@ export default async function DashboardReviewsPage({
             <div className="mt-2"><CopyButton value={reviewLink} label="Copy review link" /></div>
           </div>
           <div className="rounded-xl border border-line bg-background p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Step 2 · Put a QR code at the counter</p>
-            <p className="mt-1 text-[11px] text-muted">Create a review QR code and download it for your receipt, counter card, or invoice.</p>
-            <Link href={`/dashboard/tags?business=${business.id}`} className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"><QrCode className="h-3.5 w-3.5" /> Open QR studio <ArrowUpRight className="h-3 w-3" /></Link>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Step 2 · Invite by email or SMS</p>
+            <p className="mt-1 text-[11px] text-muted">Create a unique link for each customer and track the review back to the invitation.</p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1"><Link href={`/dashboard/invitations?business=${business.id}`} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"><MailPlus className="h-3.5 w-3.5" /> Open invitations <ArrowUpRight className="h-3 w-3" /></Link><Link href={`/dashboard/tags?business=${business.id}`} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"><QrCode className="h-3.5 w-3.5" /> QR studio <ArrowUpRight className="h-3 w-3" /></Link></div>
           </div>
         </div>
         <div className="mt-3 flex flex-col gap-2 rounded-xl border border-dashed border-brand/25 bg-brand-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">

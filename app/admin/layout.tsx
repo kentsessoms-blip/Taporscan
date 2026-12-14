@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/shell";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · Tap or Scan Admin" },
+  title: { default: "Admin", template: "%s · TapOrScan Admin" },
   robots: { index: false, follow: false },
 };
 

@@ -49,8 +49,8 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   const dashboardHref = user?.role === "ADMIN" ? "/admin" : "/dashboard";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-background/90 backdrop-blur-xl">
-      <div className="container flex h-[68px] items-center gap-3">
+    <header className="sticky top-0 z-50 border-b border-line/70 bg-background/90 backdrop-blur-xl">
+      <div className="container flex h-[60px] items-center gap-3 sm:h-[68px]">
         <Logo />
 
         <nav className="ml-5 hidden items-center gap-1 lg:flex" aria-label="Main navigation">
@@ -83,7 +83,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
           <Link
             href="/search"
             aria-label="Search businesses"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted transition hover:bg-surface hover:text-foreground lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-muted transition hover:bg-surface hover:text-foreground lg:hidden"
           >
             <Search className="h-[18px] w-[18px]" />
           </Link>
@@ -149,7 +149,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
           <button
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-card text-foreground lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line bg-card text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:hidden"
             aria-label="Toggle navigation"
             aria-expanded={mobileOpen}
           >

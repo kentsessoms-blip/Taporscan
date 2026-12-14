@@ -43,7 +43,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return buildMetadata({
     title: q ? `Search results for “${q}”` : "Search local businesses",
     description: q
-      ? `Compare verified local businesses for “${q}” on Tap or Scan. See reviews, TapScores, and contact details.`
+      ? `Compare verified local businesses for “${q}” on TapOrScan. See reviews, TapScores, and contact details.`
       : "Search verified local businesses by category, city, rating, and review quality. Use AI search to describe the job in plain language.",
     path: "/search",
     noIndex: Boolean(q),
@@ -155,7 +155,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           {ai
-            ? "Tap or Scan AI reads the job, recommends a shortlist with reasons, and still shows every matching profile below."
+            ? "TapOrScan AI reads the job, recommends a shortlist with reasons, and still shows every matching profile below."
             : "Filter by category, city, rating, and verification. Every result links to a full profile with reviews and a TapScore."}
         </p>
       </div>

@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Tap or Scan store",
+  title: "TapOrScan store",
   description:
-    "Shop Tap or Scan tees, hoodies, caps, totes, enamel mugs, NFC digital business cards, and QR review standees for your local business.",
+    "Shop TapOrScan tees, hoodies, caps, totes, enamel mugs, NFC digital business cards, and QR review standees for your local business.",
   path: "/store",
 });
 
@@ -37,12 +37,12 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
         <div className="container relative py-12 lg:py-16">
           <div className="grid items-center gap-8 lg:grid-cols-[1fr_0.75fr]">
             <div>
-              <Badge tone="brand" className="normal-case tracking-normal"><ShoppingBag className="h-3.5 w-3.5" /> The Tap or Scan store</Badge>
+              <Badge tone="brand" className="normal-case tracking-normal"><ShoppingBag className="h-3.5 w-3.5" /> The TapOrScan store</Badge>
               <h1 className="mt-4 text-balance font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
                 Make trust something people can hold.
               </h1>
               <p className="mt-3 max-w-2xl text-[15px] leading-7 text-muted">
-                Branded apparel for the team, NFC cards for the pocket, and QR standees for the counter. Every product is designed to point back to your Tap or Scan profile.
+                Branded apparel for the team, NFC cards for the pocket, and QR standees for the counter. Every product is designed to point back to your TapOrScan profile.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/store/cart" className={buttonClasses()}><ShoppingBag className="h-4 w-4" /> View cart</Link>
@@ -53,7 +53,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
               {[
                 { icon: QrCode, title: "Scan-ready", body: "QR and NFC products link to your profile." },
                 { icon: Truck, title: "Made to order", body: "Ships from the Bay Area in 5–8 business days." },
-                { icon: Sparkles, title: "Built-in branding", body: "Your mark plus the Tap or Scan signal." },
+                { icon: Sparkles, title: "Built-in branding", body: "Your mark plus the TapOrScan signal." },
                 { icon: ShoppingBag, title: "Team ready", body: "Sizes and quantities for small crews." },
               ].map((item) => (
                 <div key={item.title} className="rounded-2xl border border-line bg-card p-4 shadow-card">

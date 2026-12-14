@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { BusinessCard } from "@/components/business-card";
 import { BusinessLinks } from "@/components/business-links";
+import { LeadForm } from "@/components/lead-form";
 import { CategoryIcon } from "@/components/logo";
 import { RatingBar, StarRating, TapScoreRing } from "@/components/ratings";
 import { ReviewCard, type ReviewCardData } from "@/components/review-card";
@@ -33,7 +34,9 @@ import { CopyButton, ShareButton, ViewTracker } from "@/components/trackers";
 import { Badge, buttonClasses, Card } from "@/components/ui/primitives";
 import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
 import {
+  getActiveCoupons,
   getBusinessBySlug,
+  getBusinessLocations,
   getBusinessReviews,
   getDigitalCardBySlug,
   getRelatedBusinesses,
@@ -59,7 +62,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${business.name} — ${category.name} in ${city.name}`,
     description:
       business.tagline ??
-      `${business.name} is a ${category.name.toLowerCase()} business in ${city.name}, CA. See reviews, verification details, hours, and contact information on Tap or Scan.`,
+      `${business.name} is a ${category.name.toLowerCase()} business in ${city.name}, CA. See reviews, verification details, hours, and contact information on TapOrScan.`,
     path: `/business/${business.slug}`,
     image: business.coverUrl,
   });
@@ -90,13 +93,15 @@ export default async function BusinessProfilePage({ params }: PageProps) {
   if (!data) notFound();
   const { business, category, city } = data;
 
-  const [reviews, summary, related, verifications, card, user] = await Promise.all([
+  const [reviews, summary, related, verifications, card, user, offers, locations] = await Promise.all([
     getBusinessReviews(business.id, 60),
     getReviewSummary(business.id),
     getRelatedBusinesses(business.id, business.categoryId, 3),
     getVerificationRecords(business.id),
     getDigitalCardBySlug(business.slug),
     getCurrentUser(),
+    getActiveCoupons(business.id),
+    getBusinessLocations(business),
   ]);
   const isOwner = user ? await isBusinessOwner(user.id, business.id) : false;
   const rating = summary.ratingAvg || Number(business.ratingAvg);
@@ -198,6 +203,8 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                   <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{business.name}</h1>
                   {business.verified ? <BadgeCheck className="h-5 w-5 text-success" /> : null}
                   {business.plan !== "FREE" ? <Badge tone="brand">{business.plan}</Badge> : null}
+                  {business.locationLabel ? <Badge tone="neutral"><MapPin className="h-3 w-3" /> {business.locationLabel}</Badge> : null}
+                  {business.isDemo ? <Badge tone="warning">Demo listing — sample data</Badge> : null}
                 </div>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{business.tagline}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
@@ -263,6 +270,34 @@ export default async function BusinessProfilePage({ params }: PageProps) {
             reviewCount={summary.total}
             source="PROFILE"
           />
+
+          {offers.length ? (
+            <Card className="overflow-hidden">
+              <div className="flex items-center justify-between gap-3 border-b border-line bg-gradient-to-r from-brand-50 to-card px-5 py-4">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">Offers for neighbors</p>
+                  <h2 className="mt-1 font-display text-xl font-bold text-foreground">A reason to book today.</h2>
+                </div>
+                <span className="rounded-full bg-card px-2.5 py-1 text-[10px] font-bold text-muted">{offers.length} active</span>
+              </div>
+              <div className="grid gap-3 p-4 sm:grid-cols-2">
+                {offers.map((offer) => (
+                  <div key={offer.id} className="rounded-xl border border-brand/15 bg-background p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="rounded-lg bg-brand-50 px-2 py-1 font-mono text-[11px] font-extrabold text-brand">{offer.code}</span>
+                      <span className="text-[10px] font-bold text-success">{offer.discountType === "PERCENT" ? `${Number(offer.discountValue)}% off` : `$${Number(offer.discountValue).toFixed(0)} off`}</span>
+                    </div>
+                    <p className="mt-2 text-sm font-bold text-foreground">{offer.title}</p>
+                    {offer.description ? <p className="mt-1 text-[11px] leading-5 text-muted">{offer.description}</p> : null}
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-muted">{offer.endsAt ? `Ends ${formatDate(offer.endsAt)}` : "Limited-time offer"}</span>
+                      <CopyButton value={offer.code} label="Code" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : null}
 
           <BusinessLinks business={business} card={card?.card} city={city} />
 
@@ -510,6 +545,15 @@ export default async function BusinessProfilePage({ params }: PageProps) {
             </div>
           </Card>
 
+          <Card className="p-5">
+            <div className="flex items-center gap-2">
+              <MessageSquareText className="h-4 w-4 text-brand" />
+              <h2 className="font-display text-base font-bold text-foreground">Request a quote</h2>
+            </div>
+            <p className="mt-1 text-[11px] leading-5 text-muted">Send a private inquiry. It goes straight to the business inbox, not the public reviews.</p>
+            <div className="mt-4"><LeadForm businessId={business.id} businessName={business.name} /></div>
+          </Card>
+
           <Card className="overflow-hidden">
             <div className="relative h-32 bg-[#e8f0e3]">
               <div className="absolute inset-0 grid-lines opacity-70" />
@@ -544,6 +588,30 @@ export default async function BusinessProfilePage({ params }: PageProps) {
           </div>
         </aside>
       </div>
+
+      {locations.length ? (
+        <section className="container py-10">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">More locations</p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground">Same team. Another neighborhood.</h2>
+            </div>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {locations.map(({ business: location, city: locationCity }) => (
+              <Link key={location.id} href={`/business/${location.slug}`} className="group rounded-2xl border border-line bg-card p-4 shadow-card transition hover:border-brand/30 hover:shadow-lift">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-brand">{location.locationLabel ?? "Location"}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted transition group-hover:text-brand" />
+                </div>
+                <p className="mt-2 text-sm font-bold text-foreground">{location.name}</p>
+                <p className="mt-1 flex items-start gap-1 text-[11px] leading-4 text-muted"><MapPin className="mt-0.5 h-3 w-3 shrink-0" /> {location.address}, {locationCity.name}</p>
+                <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[10px] font-semibold text-muted"><span>{Number(location.ratingAvg).toFixed(1)} stars · {location.reviewCount} reviews</span><span>TapScore {location.tapScore}</span></div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {related.length ? (
         <section className="container py-14">
