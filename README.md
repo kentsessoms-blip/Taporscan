@@ -4,7 +4,7 @@
 
 **Get Found. Get Reviewed. Get Customers.**
 
-TapOrScan is a self-hostable AI business directory, review headquarters, reputation-management platform, link hub, and marketing product. It combines a premium public directory with verified business profiles, first-party reviews and owner responses, review invitations, a customer lead inbox, competitor tracking, multiple locations, promotions, digital cards, QR/NFC destinations, a merchandise store, Stripe subscriptions, monthly reports, and complete owner/admin dashboards.
+TapOrScan is a self-hostable AI business directory, review headquarters, reputation-management platform, link hub, and marketing product. It combines a premium public directory with verified business profiles, first-party reviews and owner responses, review invitations, a customer lead inbox, competitor tracking, multiple locations, promotions, digital cards, QR/NFC destinations, Stripe subscriptions, monthly reports, and complete owner/admin dashboards.
 
 This repository contains the frontend, backend, MySQL schema, API routes, background-job endpoints, and Docker deployment files needed to run the platform on your own VPS. Production does not depend on Manus hosting.
 
@@ -14,7 +14,7 @@ This repository contains the frontend, backend, MySQL schema, API routes, backgr
 
 The public brand is **TapOrScan** with no domain extension. The main message is **All Your Business Reviews. One Powerful Platform.** and the supporting line is **Get Found. Get Reviewed. Get Customers.**
 
-The physical product is part of the platform story, not a decorative graphic. The store includes the **TapOrScan illuminated acrylic NFC + QR review stand** for **$79**. Customers tap an NFC phone or scan the printed QR code, land on the business's Review HQ, leave a TapOrScan review, and then copy the same review to Google, Yelp, Facebook, Tripadvisor, Trustpilot, BBB, YellowPages, Angi, or Foursquare through each platform's own authorized page.
+The physical product is part of the platform story, not a decorative graphic. The **TapOrScan illuminated acrylic NFC + QR review stand** is featured on the homepage at **$79** and is available by inquiry through the contact page. Customers tap an NFC phone or scan the printed QR code, land on the business's Review HQ, leave a TapOrScan review, and then copy the same review to Google, Yelp, Facebook, Tripadvisor, Trustpilot, BBB, YellowPages, Angi, or Foursquare through each platform's own authorized page. The public storefront, cart, product pages, and merchandise checkout were removed by owner request; there is no `/store` page.
 
 Current subscription pricing:
 
@@ -24,7 +24,7 @@ Current subscription pricing:
 | Business Pro | **$39.99/month**, no setup fee, cancel anytime | Public |
 | Enterprise (legacy) | $99.99/month | Retained for existing customers; not promoted |
 
-Optional advertising and physical NFC/QR products are one-time purchases.
+Optional advertising is a one-time purchase. The physical review stand is available by direct inquiry.
 
 ---
 
@@ -47,7 +47,7 @@ Optional advertising and physical NFC/QR products are one-time purchases.
 | Team access | Owner/staff roles, add existing TapOrScan accounts, role changes, last-owner protection |
 | Admin operations | Existing admin console plus a dedicated operations view for leads, invitations, platform links, notification failures, and report queue |
 | Digital presence | Public digital card, vCard download, QR codes, `/s/[code]` scan redirects, NFC-ready URLs |
-| Commerce | Product catalog, cart, Stripe Checkout or explicit mock checkout, orders, inventory, the $79 review stand |
+| Physical product | The $79 illuminated NFC + QR review stand is featured on the homepage and available by inquiry; the public storefront and cart are intentionally retired |
 | Advertising | Campaign creation, budget, placement, impressions/clicks, Stripe payment or mock activation |
 | SEO | Per-page metadata, canonical URLs, Open Graph, business/city/category JSON-LD, international country fields, sitemap |
 | Demo safety | Seeded users and businesses are marked `isDemo`; demo badges appear on public cards/profiles; demo login is blocked in production unless `DEMO_MODE=true`; seed refuses production unless explicitly allowed |
@@ -58,7 +58,7 @@ Optional advertising and physical NFC/QR products are one-time purchases.
 - **Tailwind CSS 3** design system with premium white/royal-blue styling, light mode default and dark mode
 - **MySQL 8** with **Drizzle ORM** migrations (35 tables)
 - **Custom auth**: bcrypt passwords, signed JWT session cookie (`jose`), role-based admin access, business-membership ownership checks
-- **Stripe** subscriptions, merchandise, and advertising checkout with signed webhooks
+- **Stripe** subscriptions and advertising checkout with signed webhooks
 - **Resend** email and **Twilio** SMS adapters for invitations, lead alerts, review alerts, and monthly reports
 - **OpenAI-compatible** chat completions for AI search and promotion copy, with a deterministic local fallback
 - **Local disk uploads** resized with sharp and served through an authenticated media route
@@ -84,9 +84,9 @@ This section separates tested behavior from code that needs external credentials
 | Monthly report email without Resend | Correctly returned HTTP 503 and did not mark the report sent |
 | Included-location billing control | Hidden in the billing UI and guarded by the API |
 | International city creation | Verified by creating Toronto, Ontario, Canada and loading `/cities/toronto-ca` with country metadata |
-| Browser UI flow | 11/11 checks passed across invitations, lead editing, offers, competitors, reports, team access, platform links, and mobile overflow; zero console or page errors |
+| Browser UI flow | 11/11 checks passed across invitations, lead editing, offers, competitors, reports, team access, platform links, and mobile overflow; a post-removal production pass added 20/20 checks for store-link removal, the review-stand CTA, redirects, mobile overflow, and zero console errors |
 | Unit tests | 15/15 passing, including duplicate-key handling, TapScore, and search-intent coverage |
-| Production build and runtime | 49 routes compiled; standalone server returned 200 for public pages, 307 for signed-out dashboards/admin, 403 for demo logins, and 200 for the route manifest and health check |
+| Production build and runtime | 109 routes compiled (58 pages and 51 API handlers); standalone server returned 200 for public pages, 308 for retired store URLs, 404 for the removed orders page, 307 for signed-out dashboards/admin, 403 for demo logins, and 200 for the route manifest and health check |
 | Stripe mock checkout | Verified in local development; only enabled when `STRIPE_MOCK=true` |
 | Live Stripe checkout/webhooks | Not executed here because live keys are not configured; production fails closed when keys/prices are missing |
 | Resend/Twilio delivery | Adapters implemented; not executed here because provider credentials are not configured |
@@ -289,7 +289,7 @@ Example crontab entry for the first day of each month at 08:00:
 - Review and remove seeded demo accounts for a real deployment.
 - Set `COOKIE_SECURE=true` behind HTTPS.
 - Put the VPS behind a firewall allowing only SSH, HTTP, and HTTPS.
-- Store provider credentials in the server environment, never in browser code.
+- Keep provider credentials in the server environment, never in browser code.
 - Rotate `INTEGRATION_ENCRYPTION_KEY` only with a migration plan; existing encrypted tokens cannot be decrypted without the old key.
 
 ---
@@ -376,9 +376,9 @@ For local webhook testing:
 stripe listen --forward-to localhost:3000/api/stripe/webhook
 ```
 
-### Ad and merchandise checkout
+### Advertising checkout
 
-The same Stripe account powers merchandise and ad purchases. Orders are marked paid and inventory decremented by the webhook. In mock mode, orders are marked paid immediately without contacting Stripe.
+The same Stripe account powers ad purchases and subscriptions. Advertising orders are activated by the signed webhook. In mock mode, campaigns are activated immediately without contacting Stripe.
 
 ---
 
@@ -390,7 +390,7 @@ TapOrScan uses an OpenAI-compatible chat completions endpoint:
 - **Azure OpenAI / OpenRouter / other gateway**: compatible base URL and model name
 - **Local Ollama or vLLM**: local endpoint and served model name
 
-Without a key, AI search returns a deterministic keyword-backed answer and promotion tools use templates. The UI labels the fallback rather than failing. No AI key is required for the directory, reviews, cards, tags, store, or dashboards.
+Without a key, AI search returns a deterministic keyword-backed answer and promotion tools use templates. The UI labels the fallback rather than failing. No AI key is required for the directory, reviews, cards, tags, or dashboards.
 
 ### Optional live web search citations
 
@@ -444,7 +444,7 @@ Each business can create:
 
 For NFC, write the tag URL (`https://your-domain.com/s/<code>`) to an NTAG213/215/216 sticker or card using any NDEF writer. The app does not require a hardware integration; any URL-writing NFC tool works.
 
-The store includes the **TapOrScan illuminated acrylic NFC + QR review stand** at **$79**. Its printed QR code and NFC chip point to the business's review destination, with the stand's platform marks reinforcing the Review HQ story.
+The **TapOrScan illuminated acrylic NFC + QR review stand** is featured on the homepage at **$79** and is available by inquiry through the contact page. Its printed QR code and NFC chip point to the business's review destination, with the stand's platform marks reinforcing the Review HQ story.
 
 ---
 
@@ -505,12 +505,12 @@ The `migrate` service applies new migrations before the app starts. Database and
 ```text
 app/
   (public)/                 home, search, business, city, category, review invitation,
-                            scan, reviews, pricing, store, cart, trust/legal pages
+                            scan, reviews, pricing, trust/legal pages
   card/[slug]/              digital business card + vCard endpoint
   s/[code]/                 QR/NFC scan redirect and scan logging
   dashboard/                owner workspace: profile, reviews, invitations, leads,
                             competitors, locations, promotions, reports, team,
-                            integrations, billing, ads, orders, tags, card
+                            integrations, billing, ads, tags, card
   admin/                    administrator console + operations view
   api/                      REST API routes and cron endpoints
 components/                 shared UI, dashboard and admin components
@@ -570,7 +570,6 @@ Caddyfile                   HTTPS reverse proxy
 | `POST` | `/api/tags` | Create scan tag |
 | `GET` | `/api/tags/[id]/qr` | QR image |
 | `POST` | `/api/checkout/subscription` | Start plan checkout |
-| `POST` | `/api/checkout/merch` | Start merchandise checkout |
 | `POST` | `/api/checkout/ad` | Start ad checkout |
 | `POST` | `/api/stripe/webhook` | Signed Stripe events |
 | `GET` | `/api/health` | Liveness/readiness |

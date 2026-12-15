@@ -29,7 +29,6 @@ import {
   Search,
   ShieldCheck,
   Signal,
-  ShoppingBag,
   Sparkles,
   Star,
   Store,
@@ -310,7 +309,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden border-y border-line bg-[#061A4A] py-14 text-white lg:py-20">
+      <section id="review-stand" className="relative scroll-mt-24 overflow-hidden border-y border-line bg-[#061A4A] py-14 text-white lg:py-20">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(29,112,255,0.42),transparent_38%),radial-gradient(circle_at_82%_72%,rgba(0,184,255,0.16),transparent_42%)]" />
         <div className="container relative grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
           <div className="relative mx-auto w-full max-w-[430px]">
@@ -348,10 +347,10 @@ export default async function HomePage() {
               <span className="text-[10px] font-semibold text-blue-200/70">+ many more</span>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/store/taporscan-nfc-review-stand" className={buttonClasses({ className: "bg-white text-[#061A4A] hover:bg-blue-50" })}>Shop the review stand <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/contact" className={buttonClasses({ className: "bg-white text-[#061A4A] hover:bg-blue-50" })}>Ask about the review stand <ArrowRight className="h-4 w-4" /></Link>
               <Link href="/how-reviews-work" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-bold text-white transition hover:bg-white/10">See how the hub works</Link>
             </div>
-            <p className="mt-3 text-[10px] text-blue-200/60">$79 · Includes dynamic QR and NFC activation. Business Pro customers get priority setup.</p>
+            <p className="mt-3 text-[10px] text-blue-200/60">$79 · Includes dynamic QR and NFC activation. Contact us for availability and Business Pro setup.</p>
           </div>
         </div>
       </section>
@@ -898,52 +897,41 @@ export default async function HomePage() {
       </section>
 
       <section className="container py-16 lg:py-20">
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-3xl border border-line bg-card p-7 shadow-card sm:p-9">
-            <Badge tone="warning"><QrCode className="h-3.5 w-3.5" /> Digital cards + scan tags</Badge>
-            <h2 className="mt-4 text-balance font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              One tap. One scan. Your entire business.
-            </h2>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
-              Give customers one link that opens your website, social profiles, online store, booking
-              page, reviews, and contact details. Order NFC cards, QR standees, apparel, and merch with
-              your TapOrScan profile built in.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/store" className={buttonClasses()}>
-                Shop the store <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/dashboard/card" className={buttonClasses({ variant: "outline" })}>
-                Create a digital card
-              </Link>
+        <div className="rounded-3xl border border-line bg-card p-7 shadow-card sm:p-9">
+          <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+            <div>
+              <Badge tone="warning"><QrCode className="h-3.5 w-3.5" /> Digital cards + scan tags</Badge>
+              <h2 className="mt-4 text-balance font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                One tap. One scan. Your entire business.
+              </h2>
+              <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
+                Give customers one link that opens your website, social profiles, booking page, reviews,
+                and contact details. Create a digital card, generate a QR code, and update every
+                destination from your dashboard without reprinting.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/dashboard/card" className={buttonClasses()}>
+                  Create a digital card
+                </Link>
+                <Link href="/how-reviews-work" className={buttonClasses({ variant: "outline" })}>
+                  See how the hub works
+                </Link>
+              </div>
             </div>
-            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3">
               {[
-                { icon: MousePointerClick, label: "Tap to open" },
-                { icon: QrCode, label: "Scan to review" },
-                { icon: TrendingUp, label: "Track scans" },
+                { icon: MousePointerClick, title: "Tap to open", body: "NFC-ready cards and tags" },
+                { icon: QrCode, title: "Scan to review", body: "Dynamic QR destinations" },
+                { icon: Nfc, title: "Change anytime", body: "No reprinting required" },
+                { icon: TrendingUp, title: "Track every scan", body: "See what customers use" },
               ].map((item) => (
-                <div key={item.label} className="flex items-center gap-2 rounded-xl bg-surface p-3 text-xs font-semibold text-muted">
-                  <item.icon className="h-4 w-4 text-brand" /> {item.label}
+                <div key={item.title} className="rounded-2xl bg-surface p-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand"><item.icon className="h-4 w-4" /></span>
+                  <p className="mt-3 text-xs font-bold text-foreground">{item.title}</p>
+                  <p className="mt-1 text-[10px] leading-4 text-muted">{item.body}</p>
                 </div>
               ))}
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { src: "/images/products/product-nfc-card.webp", label: "NFC business card", price: "$19.99" },
-              { src: "/images/products/product-tee.webp", label: "TapOrScan tee", price: "$32" },
-            ].map((product) => (
-              <Link key={product.label} href="/store" className="group overflow-hidden rounded-2xl border border-line bg-card shadow-card">
-                <div className="relative aspect-square bg-surface">
-                  <Image src={product.src} alt={product.label} fill sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
-                </div>
-                <div className="p-3">
-                  <p className="text-xs font-bold text-foreground">{product.label}</p>
-                  <p className="text-[11px] text-muted">{product.price}</p>
-                </div>
-              </Link>
-            ))}
           </div>
         </div>
       </section>

@@ -63,7 +63,7 @@ export default function RankingPolicyPage() {
           body: (
             <ul>
               <li>Sell a higher star rating or hide reviews because a business pays.</li>
-              <li>Rank a business higher because it bought merchandise or a digital card.</li>
+              <li>Rank a business higher because it bought a subscription, advertising, or a digital card.</li>
               <li>Use a customer’s private contact details in a public ranking signal.</li>
               <li>Change the formula without publishing the change and its effective date.</li>
             </ul>

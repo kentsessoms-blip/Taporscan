@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ScanLine } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getDashboardContext } from "@/lib/dashboard";
 import { getDashboardData } from "@/lib/queries";
@@ -23,7 +21,6 @@ export default async function DashboardTagsPage({ searchParams }: { searchParams
         eyebrow="Tap or scan"
         title="QR & NFC tags"
         description="Create a tag for the counter, the van, a receipt, or a conference badge. Every scan is counted and every destination can change without reprinting."
-        actions={<Link href="/store" className="inline-flex items-center gap-1 text-xs font-bold text-brand"><ScanLine className="h-3.5 w-3.5" /> Order printed tags</Link>}
       />
       <TagManager businessId={business.id} tags={data.tags} baseUrl={base} />
     </div>

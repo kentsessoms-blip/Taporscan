@@ -9,7 +9,6 @@ export const NAV_LINKS = [
   { href: "/scan", label: "Free scan" },
   { href: "/categories", label: "Categories" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/store", label: "Store" },
 ];
 
 export const FOOTER_LINKS = {
@@ -18,7 +17,6 @@ export const FOOTER_LINKS = {
     { href: "/reviews", label: "Latest reviews" },
     { href: "/categories", label: "Browse categories" },
     { href: "/cities", label: "Browse cities" },
-    { href: "/store", label: "Merchandise" },
   ],
   business: [
     { href: "/register", label: "Add your business" },

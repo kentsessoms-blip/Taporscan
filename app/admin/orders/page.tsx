@@ -15,7 +15,7 @@ export default async function AdminOrdersPage() {
   const paid = payments.filter((payment) => payment.status === "paid").reduce((sum, payment) => sum + payment.amountCents, 0);
   return (
     <div>
-      <PageHeader eyebrow="Commerce" title="Orders & payments" description="Merchandise orders, subscription charges, and ad budgets. Mark paid merchandise as shipped when tracking is issued." />
+      <PageHeader eyebrow="Commerce" title="Orders & payments" description="Legacy hardware orders retained for recordkeeping, plus subscription charges and ad budgets. Mark a paid legacy order as shipped when tracking is issued." />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Orders" value={orders.length} />
         <StatCard label="Paid revenue" value={formatCurrency(paid)} tone="success" />

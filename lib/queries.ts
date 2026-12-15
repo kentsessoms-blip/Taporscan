@@ -569,23 +569,6 @@ export async function getAdminUsers(search?: string) {
     .limit(100);
 }
 
-export async function getProducts() {
-  return db
-    .select()
-    .from(s.products)
-    .where(eq(s.products.active, true))
-    .orderBy(asc(s.products.priceCents));
-}
-
-export async function getProductBySlug(slug: string) {
-  const [product] = await db
-    .select()
-    .from(s.products)
-    .where(and(eq(s.products.slug, slug), eq(s.products.active, true)))
-    .limit(1);
-  return product ?? null;
-}
-
 export async function getActiveAd() {
   const now = new Date();
   const rows = await db
@@ -625,16 +608,6 @@ export async function getScanTagByCode(code: string) {
     .where(eq(s.scanTags.code, code))
     .limit(1);
   return rows[0] ?? null;
-}
-
-export async function getOrdersForUser(userId: string) {
-  const rows = await db
-    .select({ order: s.orders, items: s.orderItems })
-    .from(s.orders)
-    .leftJoin(s.orderItems, eq(s.orderItems.orderId, s.orders.id))
-    .where(eq(s.orders.userId, userId))
-    .orderBy(desc(s.orders.createdAt));
-  return rows;
 }
 
 export async function getAdminOrders() {

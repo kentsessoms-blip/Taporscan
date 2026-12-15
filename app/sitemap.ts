@@ -18,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/cities",
     "/categories",
     "/pricing",
-    "/store",
     "/how-reviews-work",
     "/verification",
     "/ranking-policy",

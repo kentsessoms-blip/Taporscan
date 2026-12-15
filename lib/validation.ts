@@ -163,28 +163,6 @@ export const checkoutSchema = z.discriminatedUnion("kind", [
     businessId: z.string().min(1),
   }),
   z.object({
-    kind: z.literal("merch"),
-    email: z.string().trim().email("Enter a valid email"),
-    name: z.string().trim().min(2, "Enter your name").max(120),
-    shippingAddress: z.object({
-      line1: z.string().trim().min(3).max(180),
-      line2: z.string().trim().max(180).optional(),
-      city: z.string().trim().min(2).max(80),
-      state: z.string().trim().min(2).max(40),
-      postalCode: z.string().trim().min(3).max(20),
-      country: z.string().trim().min(2).max(40).default("US"),
-    }),
-    items: z
-      .array(
-        z.object({
-          productId: z.string().min(1),
-          quantity: z.coerce.number().int().min(1).max(20),
-          variant: z.string().max(80).optional(),
-        }),
-      )
-      .min(1),
-  }),
-  z.object({
     kind: z.literal("ad"),
     campaignId: z.string().min(1),
   }),

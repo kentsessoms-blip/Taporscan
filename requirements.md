@@ -6,7 +6,7 @@ TapOrScan is a premium, self-hostable AI business directory, review headquarters
 
 The visual system is white by default with royal-blue accents, a premium responsive layout, a large AI business search on the homepage, and an optional dark mode. Free registration is prominent.
 
-The physical illuminated acrylic NFC + QR review stand is a first-class product, not a decorative graphic. It sells for **$79**, appears in the store and on the homepage, and connects a tap or scan to the business's Review HQ.
+The physical illuminated acrylic NFC + QR review stand is a first-class product, not a decorative graphic. It is **$79**, appears on the homepage, and connects a tap or scan to the business's Review HQ. The public storefront, cart, product pages, and merchandise checkout are intentionally removed; the stand is available by inquiry through the contact page.
 
 ## Pricing
 
@@ -16,13 +16,13 @@ The physical illuminated acrylic NFC + QR review stand is a first-class product,
 | Business Pro | $39.99/month | No setup fee; cancel anytime |
 | Enterprise (legacy) | $99.99/month | Retained for existing customers; not promoted |
 
-Optional advertising and physical NFC/QR products are one-time purchases. Production billing requires live Stripe keys and price IDs. Mock checkout is allowed only with explicit `STRIPE_MOCK=true`.
+Optional advertising is a one-time purchase. The physical review stand is available by direct inquiry. Production billing requires live Stripe keys and price IDs. Mock checkout is allowed only with explicit `STRIPE_MOCK=true`.
 
 ## Public directory
 
 - White mode by default with an optional persistent dark-mode toggle.
 - Responsive desktop, tablet, and mobile layouts, including mobile navigation and a compact search/header experience.
-- Premium homepage with AI search, category grid, featured businesses, city grid, trust explanation, latest reviews, business-owner CTA, merchandise promotion, and the $79 review-stand feature section.
+- Premium homepage with AI search, category grid, featured businesses, city grid, trust explanation, latest reviews, business-owner CTA, digital-card/QR feature section, and the $79 review-stand feature section.
 - Search supports keyword, city, category, ZIP code, minimum rating, and verified-only filters; sorting by relevance/rating/reviews; browser voice search; empty states.
 - Business profile includes cover, logo, name, category, city, rating, review count, verified badge, open status, phone, website, directions, share, save, services, hours, photos, reviews, owner responses, TapScore, verification evidence, claim-business CTA, active coupons, lead form, location siblings, and demo-listing label when applicable.
 - Reviews include star rating, title, body, job type, photos, visit date, verified-visit marker, helpful votes, report action, and owner response. One review per logged-in user per business.
@@ -57,24 +57,23 @@ Optional advertising and physical NFC/QR products are one-time purchases. Produc
 - Team access supports adding existing accounts, owner/staff roles, role updates, removal, and last-owner protection.
 - Ads support campaign creation with headline, body, budget, dates, impressions, clicks, CTR, and spend.
 - Billing shows the current plan, upgrade to Business Pro through Stripe Checkout, payment history, and guarded cancellation. Included locations cannot cancel the primary subscription.
-- Orders show merchandise order history.
+- The public storefront, cart, product pages, and merchandise checkout are removed. No store links appear in navigation, footers, dashboards, or public content.
 
 ## Administrator
 
-- Admin overview shows counts, pending verifications, recent reviews, revenue, and recent orders.
+- Admin overview shows counts, pending verifications, recent reviews, revenue, and legacy order/payment records.
 - Business management supports search, status filters, feature/unfeature, verify/unverify, suspend/reactivate.
 - Verification queue supports approve/reject with notes and trust-record updates.
 - Review moderation supports publish, hide, remove, and report resolution.
 - User management supports search, role changes, and suspension.
 - Categories and cities support create, edit, feature, and delete when unused. City creation includes country and country-code fields.
-- Ads and orders show campaigns and fulfillment.
+- Ads show campaigns and fulfillment; legacy merchandise orders remain visible to administrators for recordkeeping.
 - Settings cover site name, tagline, support email, AI model, Stripe mode, and feature flags.
 - Operations page surfaces leads, invitations, platform links, notification failures, and report queue.
 
-## Commerce and integrations
+## Advertising and integrations
 
-- Merchandise store includes product grid, product detail, variant selection, cart, Stripe Checkout, order history, and inventory updates.
-- The $79 TapOrScan review stand is a real store product.
+- The public storefront is retired by owner request. The $79 TapOrScan review stand remains part of the homepage product story and is available by inquiry.
 - Advertising includes self-serve campaign creation and payment.
 - Stripe webhooks handle checkout completion, subscription updates, and cancellation idempotently. Production checkout fails closed when keys/prices are missing.
 - AI search uses an OpenAI-compatible endpoint when configured and deterministic keyword search otherwise. Results include an answer, recommended businesses with reasons, follow-up suggestions, and optional cited live web sources (Brave/Serper/Tavily). Without a key, the UI says live web search is not connected.

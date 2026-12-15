@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Compass, MapPin, Search, Store } from "lucide-react";
+import { ArrowRight, Compass, MapPin, QrCode, Search } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { buttonClasses, Card } from "@/components/ui/primitives";
 
@@ -28,9 +28,9 @@ export default function NotFound() {
               <Link href="/categories" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand">All categories <ArrowRight className="h-3 w-3" /></Link>
             </Card>
             <Card className="p-4">
-              <Store className="h-4 w-4 text-brand" />
-              <p className="mt-2 text-xs font-bold text-foreground">Cards and tags</p>
-              <Link href="/store" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand">Visit the store <ArrowRight className="h-3 w-3" /></Link>
+              <QrCode className="h-4 w-4 text-brand" />
+              <p className="mt-2 text-xs font-bold text-foreground">Digital cards and tags</p>
+              <Link href="/how-reviews-work" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand">See how the hub works <ArrowRight className="h-3 w-3" /></Link>
             </Card>
             <Card className="p-4">
               <Search className="h-4 w-4 text-brand" />

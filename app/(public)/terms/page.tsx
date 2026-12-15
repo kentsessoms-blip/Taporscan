@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Terms of service",
-  description: "The terms that govern use of TapOrScan, including reviews, business listings, subscriptions, and merchandise orders.",
+  description: "The terms that govern use of TapOrScan, including reviews, business listings, subscriptions, and advertising.",
   path: "/terms",
 });
 
@@ -14,13 +14,13 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Terms"
       title="Terms of service"
-      intro="These terms govern your use of TapOrScan. By creating an account, claiming a business, writing a review, or placing an order, you agree to them. Plain language, no hidden arbitration clauses."
+      intro="These terms govern your use of TapOrScan. By creating an account, claiming a business, or writing a review, you agree to them. Plain language, no hidden arbitration clauses."
       updated="December 2026"
       sections={[
         {
           title: "The service",
           body: (
-            <p>TapOrScan is a business directory, review platform, and local search product. We publish business profiles, reviews, city and category pages, digital cards, and scan tags. We also sell subscriptions, advertising, and branded merchandise. The service is provided as-is; we work hard to keep it available but do not promise uninterrupted access.</p>
+            <p>TapOrScan is a business directory, review platform, and local search product. We publish business profiles, reviews, city and category pages, digital cards, and scan tags. We sell subscriptions and advertising; the physical review stand is available by inquiry. The service is provided as-is; we work hard to keep it available but do not promise uninterrupted access.</p>
           ),
         },
         {
@@ -48,9 +48,9 @@ export default function TermsPage() {
           ),
         },
         {
-          title: "Merchandise",
+          title: "Hardware and scan tags",
           body: (
-            <p>Prices, shipping, and availability are shown at checkout. We may cancel an order for pricing errors, stock issues, or suspected fraud. Defective items may be returned within thirty days. NFC cards and QR tags are configured to a business profile at activation; they have no cash value and cannot be transferred to another business without our consent.</p>
+            <p>Review stands, NFC cards, and QR tags are quoted by inquiry. A quote may change if specifications or quantities change, and an order may be declined for suspected fraud. Defective hardware may be returned within thirty days of delivery. NFC cards and QR tags are configured to a business profile at activation; they have no cash value and cannot be transferred to another business without our consent.</p>
           ),
         },
         {

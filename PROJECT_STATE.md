@@ -12,7 +12,7 @@
 - AI: OpenAI-compatible fetch with deterministic fallback.
 - Notifications: Resend email and Twilio SMS adapters; delivery is recorded as failed when providers are absent.
 - Uploads: local `UPLOAD_DIR` served by `/api/media/[...key]`, sharp resizing.
-- Database: clean demo data seeded (12 businesses, 385 reviews, 309 responses, 3 demo users, 12 categories, 8 US cities, products including the $79 review stand, ads, cards, tags, orders, payments, settings, plus 3 leads, 2 offers, 2 competitors, 1 invitation, 1 monthly report, and 1 notification-log entry).
+- Database: clean demo data seeded (12 businesses, 385 reviews, 309 responses, 3 demo users, 12 categories, 8 US cities, legacy product/order rows retained for recordkeeping, ads, cards, tags, payments, settings, plus 3 leads, 2 offers, 2 competitors, 1 invitation, 1 monthly report, and 1 notification-log entry). The public storefront is retired; no product or cart page is served.
 - Schema: 35 tables after migrations `0001` review clicks, `0002` visibility scans, `0003` new growth/operations tables, `0004` international city fields.
 - Dev server is running on port 3000 via Webdev runtime.
 
@@ -23,11 +23,11 @@
 - Secondary slogan: **Get Found. Get Reviewed. Get Customers.**
 - Premium white/royal-blue design with optional dark mode.
 - Free listing; Business Pro **$39.99/month**; legacy Enterprise $99.99/month retained for existing customers.
-- Physical product: illuminated acrylic NFC + QR review stand, **$79**, product slug `taporscan-nfc-review-stand`, homepage feature section and store detail page.
+- Physical product: illuminated acrylic NFC + QR review stand, **$79**, featured on the homepage and available by inquiry. The public storefront and product detail page are retired.
 
 ## Complete modules
 
-- Public site: homepage with AI search and premium phone mockup, business profiles, city/category index/detail, pricing, store/cart/product/success, digital card, scan redirect, reviews hub, trust/legal pages, sitemap, robots, branded 404.
+- Public site: homepage with AI search and premium phone mockup, business profiles, city/category index/detail, pricing, digital card, scan redirect, reviews hub, trust/legal pages, sitemap, robots, branded 404. Store, cart, and product pages are removed; old `/store` URLs permanently redirect to the homepage review-stand section.
 - Review headquarters: first-party review editor, platform copy/open buttons, Web Share, review click tracking, public `/reviews`.
 - Visibility scanner: website crawl, optional Google/Yelp checks, profile discovery, prioritized recommendations, saved reports, owner history.
 - Review invitations: `/api/invitations`, unique tokens, Resend/Twilio delivery attempts, copy-link fallback, public `/review/[token]`, invitation completion on review submission, owner review alert.
@@ -62,9 +62,10 @@
 - Browser UI flow: 11/11 checks passed across invitation creation, lead editing, coupon publishing, competitor add/check, report generation, team add/remove, platform link/unlink, and mobile overflow. Zero console or page errors after a clean dev-runtime restart.
 - Dashboard pages visually checked at 1440×1100: leads, invitations, competitors, locations, promotions, reports, team, and settings. Authenticated mobile dashboard checked at 390×844.
 - Homepage review-stand section verified desktop and mobile; mobile width 390 with no horizontal overflow.
-- Product page `/store/taporscan-nfc-review-stand` verified.
+- Store retirement verified: `/store`, `/store/cart`, `/store/success`, `/store/taporscan-nfc-review-stand`, and arbitrary `/store/*` paths return 308 to `/#review-stand`; `/dashboard/orders` is 404; the homepage, pricing, reviews, cities, categories, contact, sitemap, and route manifest contain no `/store` links or merchandise sales copy.
+- Targeted production browser check: 20/20 passed for desktop and mobile store-link removal, review-stand image and contact CTA, redirect landing section, and zero console/page errors. No horizontal overflow at 390px.
 - Forced reseed verified clean: new module tables are deleted first; integrity check found zero orphaned leads, offers, competitors, invitations, reports, notifications, integrations, or reviews.
-- Isolated production build: 49 routes compiled successfully. Standalone runtime returned 200 for the homepage, business profile, city, category, reviews hub, pricing, store, stand product, invitation page, sitemap, robots, health, and route manifest; signed-out dashboards/admin returned 307; demo accounts returned 403 in production.
+- Isolated production build after store removal: 109 routes total (58 pages and 51 API handlers); 47 pages were statically generated. Standalone runtime returns 200 for the homepage, business profile, city, category, reviews hub, pricing, invitation page, sitemap, robots, health, and route manifest; signed-out dashboards/admin return 307; all three demo accounts return 403 in production.
 
 ## Not configured / not tested here
 

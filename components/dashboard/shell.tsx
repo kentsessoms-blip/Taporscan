@@ -24,7 +24,6 @@ import {
   QrCode,
   ScanLine,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   Star,
   X,
@@ -73,7 +72,6 @@ const NAV = [
   {
     label: "Account",
     items: [
-      { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
       { href: "/dashboard/team", label: "Team access", icon: ShieldCheck },
       { href: "/dashboard/settings", label: "Integrations", icon: Settings },
       { href: "/dashboard/billing", label: "Billing", icon: CreditCard },

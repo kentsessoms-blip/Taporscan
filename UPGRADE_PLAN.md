@@ -68,7 +68,7 @@ Launch requirements: remove or clearly label all demonstration data; disable pub
 ## Progress update — modules built and visually checked
 
 - Migration `0003_lush_beast.sql` applied (35 tables). Added review_invitations, leads, competitors, platform_integrations, coupons, monthly_reports, notifications; users/businesses isDemo; businesses parentBusinessId/locationLabel.
-- Premium review-stand homepage section added and visually verified desktop/mobile; real $79 product `taporscan-nfc-review-stand` added to seed/store. Optimized image `public/images/products/taporscan-review-stand.webp`.
+- Premium review-stand homepage section added and visually verified desktop/mobile; the $79 stand remains featured with an inquiry CTA. Optimized image `public/images/products/taporscan-review-stand.webp`.
 - Review invitations: API, unique links, Resend/Twilio delivery with honest failures, dashboard, public `/review/[token]`, completion tracking, owner review alerts.
 - Leads: public profile form, API, owner alert, dashboard pipeline with notes/status/search.
 - Competitors: CRUD + live visibility snapshot via existing scanner, dashboard.
@@ -106,3 +106,13 @@ Remaining: env example/docs/backups, tests, isolated production build/runtime, r
 - Isolated production build: 49 routes; standalone runtime public pages 200, protected routes 307, demo logins 403.
 - Final demo state reseeded after test data.
 - Remaining external work: Docker/VPS execution, live Stripe, Resend/Twilio delivery, real platform OAuth approvals, production content replacement.
+
+## Storefront removal — latest owner request
+
+- Removed the public `/store`, `/store/[slug]`, `/store/cart`, and `/store/success` routes.
+- Removed Store and Merchandise links from the header, footer, 404 page, homepage, dashboard tags, dashboard orders, sitemap, robots, and route manifest.
+- Removed the cart/product components, merchandise checkout API, merchandise checkout schema, customer order-history page, and product/order query helpers.
+- Old `/store` URLs permanently redirect to the homepage review-stand section.
+- The $79 illuminated review stand remains in the homepage story and is available by inquiry through `/contact`.
+- Verification after removal: typecheck pass, 15/15 unit tests, isolated production build with 109 routes (58 pages, 51 API handlers), `/store` and all `/store/*` paths 308 to `/#review-stand`, `/dashboard/orders` 404, demo logins 403 in production.
+- Targeted production browser pass: 20/20 checks on desktop and mobile, including no store links, review-stand image and contact CTA, redirect landing section, no horizontal overflow at 390px, and zero console/page errors.
