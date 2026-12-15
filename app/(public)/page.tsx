@@ -342,8 +342,8 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {["Google", "Yelp", "Facebook", "Tripadvisor", "Trustpilot", "BBB", "YellowPages", "Angi", "Foursquare"].map((platform) => <span key={platform} className="rounded-full border border-white/15 bg-white p-1 shadow-sm"><PlatformMark platform={platform} size="sm" /></span>)}
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              {["Google", "Yelp", "Facebook", "Tripadvisor", "Trustpilot", "BBB", "YellowPages", "Angi", "Foursquare"].map((platform) => <span key={platform} className="rounded-full border border-white/15 bg-white p-1.5 shadow-sm"><PlatformMark platform={platform} size="lg" surface="white" /></span>)}
               <span className="text-[10px] font-semibold text-blue-200/70">+ many more</span>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">

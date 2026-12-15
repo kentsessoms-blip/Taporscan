@@ -11,32 +11,38 @@ const sizes = {
 export function PlatformMark({
   platform,
   size = "md",
+  surface = "tint",
   className,
 }: {
   platform: string;
   size?: keyof typeof sizes;
+  surface?: "tint" | "white";
   className?: string;
 }) {
   const brand = getPlatformBrand(platform);
   const gradientBackground = Boolean(brand.gradient && !brand.gradientText);
+  const whiteSurface = surface === "white";
+  const yellowPagesTile = whiteSurface && brand.key === "yellowpages";
+  const gradientText = Boolean(brand.gradientText && !whiteSurface);
   return (
     <span
+      title={platform}
       className={cn(
         "inline-flex shrink-0 items-center justify-center overflow-hidden border font-display font-extrabold leading-none shadow-[0_1px_1px_rgba(15,23,42,0.04)]",
         sizes[size],
         className,
       )}
       style={{
-        backgroundColor: gradientBackground ? undefined : brand.tint,
+        backgroundColor: gradientBackground ? undefined : whiteSurface ? (yellowPagesTile ? brand.color : "#FFFFFF") : brand.tint,
         backgroundImage: gradientBackground ? brand.gradient : undefined,
         borderColor: brand.border,
-        color: brand.color,
+        color: yellowPagesTile ? "#111111" : brand.color,
       }}
       aria-hidden
     >
       <span
         style={
-          brand.gradientText
+          gradientText
             ? {
                 backgroundImage: brand.gradient,
                 WebkitBackgroundClip: "text",
