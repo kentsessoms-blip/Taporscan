@@ -52,12 +52,21 @@ export async function getCategories() {
 }
 
 export async function getCities() {
-  return db.select().from(s.cities).orderBy(asc(s.cities.name));
+  return db
+    .select()
+    .from(s.cities)
+    .where(eq(s.cities.status, "ACTIVE"))
+    .orderBy(asc(s.cities.name));
+}
+
+export async function getCityById(id: string) {
+  const [city] = await db.select().from(s.cities).where(eq(s.cities.id, id)).limit(1);
+  return city ?? null;
 }
 
 export async function getFeaturedBusinesses(limit = 6): Promise<BusinessCardData[]> {
   return businessJoin()
-    .where(eq(s.businesses.status, "ACTIVE"))
+    .where(and(eq(s.businesses.status, "ACTIVE"), eq(s.cities.status, "ACTIVE")))
     .orderBy(
       desc(s.businesses.featured),
       desc(s.businesses.ratingAvg),
@@ -80,7 +89,10 @@ export async function getPublicStats() {
       .select({ count: sql<number>`count(*)` })
       .from(s.reviews)
       .where(eq(s.reviews.status, "PUBLISHED")),
-    db.select({ count: sql<number>`count(*)` }).from(s.cities),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(s.cities)
+      .where(eq(s.cities.status, "ACTIVE")),
     db
       .select({ avg: sql<number>`coalesce(avg(${s.businesses.ratingAvg}), 0)` })
       .from(s.businesses)
@@ -222,7 +234,10 @@ export async function getReviewSummary(businessId: string): Promise<ReviewSummar
 export async function searchBusinesses(params: SearchParams) {
   const page = Math.max(1, params.page ?? 1);
   const perPage = Math.min(48, Math.max(1, params.perPage ?? 12));
-  const conditions: SQL[] = [eq(s.businesses.status, "ACTIVE")];
+  const conditions: SQL[] = [
+    eq(s.businesses.status, "ACTIVE"),
+    eq(s.cities.status, "ACTIVE"),
+  ];
   if (params.q) {
     const term = `%${params.q}%`;
     conditions.push(
@@ -266,7 +281,11 @@ export async function searchBusinesses(params: SearchParams) {
 }
 
 export async function getCityBySlug(slug: string) {
-  const [city] = await db.select().from(s.cities).where(eq(s.cities.slug, slug)).limit(1);
+  const [city] = await db
+    .select()
+    .from(s.cities)
+    .where(and(eq(s.cities.slug, slug), eq(s.cities.status, "ACTIVE")))
+    .limit(1);
   return city ?? null;
 }
 
@@ -291,7 +310,13 @@ export async function getBusinessesForCategory(
   limit = 12,
 ): Promise<BusinessCardData[]> {
   return businessJoin()
-    .where(and(eq(s.businesses.categoryId, categoryId), eq(s.businesses.status, "ACTIVE")))
+    .where(
+      and(
+        eq(s.businesses.categoryId, categoryId),
+        eq(s.businesses.status, "ACTIVE"),
+        eq(s.cities.status, "ACTIVE"),
+      ),
+    )
     .orderBy(desc(s.businesses.featured), desc(s.businesses.ratingAvg))
     .limit(limit);
 }
@@ -322,6 +347,7 @@ export async function getCitiesForCategory(categoryId: string) {
         eq(s.businesses.cityId, s.cities.id),
         eq(s.businesses.categoryId, categoryId),
         eq(s.businesses.status, "ACTIVE"),
+        eq(s.cities.status, "ACTIVE"),
       ),
     )
     .groupBy(s.cities.id)
@@ -411,6 +437,7 @@ export async function getRelatedBusinesses(
         eq(s.businesses.categoryId, categoryId),
         ne(s.businesses.id, businessId),
         eq(s.businesses.status, "ACTIVE"),
+        eq(s.cities.status, "ACTIVE"),
       ),
     )
     .orderBy(desc(s.businesses.ratingAvg), desc(s.businesses.reviewCount))
@@ -432,7 +459,7 @@ export async function getCategoriesWithCounts() {
     .orderBy(asc(s.categories.sortOrder), asc(s.categories.name));
 }
 
-export async function getCitiesWithCounts() {
+export async function getCitiesWithCounts({ includePending = false }: { includePending?: boolean } = {}) {
   return db
     .select({
       city: s.cities,
@@ -443,8 +470,9 @@ export async function getCitiesWithCounts() {
       s.businesses,
       and(eq(s.businesses.cityId, s.cities.id), eq(s.businesses.status, "ACTIVE")),
     )
+    .where(includePending ? undefined : eq(s.cities.status, "ACTIVE"))
     .groupBy(s.cities.id)
-    .orderBy(asc(s.cities.name));
+    .orderBy(asc(s.cities.status), asc(s.cities.name));
 }
 
 export async function getVerificationRecords(businessId: string) {

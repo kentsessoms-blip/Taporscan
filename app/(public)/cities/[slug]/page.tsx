@@ -8,6 +8,7 @@ import {
   ChevronRight,
   MapPin,
   MessageSquareText,
+  Navigation,
   Search,
   Star,
 } from "lucide-react";
@@ -24,7 +25,8 @@ import {
   getCityBySlug,
   getCityStats,
 } from "@/lib/queries";
-import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { sortCitiesByDistance } from "@/lib/cities";
+import { breadcrumbJsonLd, buildMetadata, cityJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +56,13 @@ export default async function CityPage({ params }: PageProps) {
     getCategories(),
     getCitiesWithCounts(),
   ]);
+  const nearbyCities = sortCitiesByDistance(
+    city,
+    allCities
+      .filter((item) => item.city.id !== city.id)
+      .map((item) => ({ ...item.city, count: item.count })),
+    5,
+  );
 
   return (
     <>
@@ -68,6 +77,10 @@ export default async function CityPage({ params }: PageProps) {
             ]),
           ),
         }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(cityJsonLd(city)) }}
       />
       <section className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 radial-brand" />
@@ -84,6 +97,7 @@ export default async function CityPage({ params }: PageProps) {
               <div className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white"><MapPin className="h-4 w-4" /></span>
                 <Badge tone="brand">{city.countryCode === "US" ? city.stateCode : `${city.stateCode} · ${city.country}`}</Badge>
+                {city.postalCode ? <Badge tone="neutral">ZIP {city.postalCode}</Badge> : null}
               </div>
               <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
                 {city.name}
@@ -175,6 +189,25 @@ export default async function CityPage({ params }: PageProps) {
                   <span className="text-muted">Published reviews</span>
                   <span className="font-bold text-foreground">{stats.reviews.toLocaleString()}</span>
                 </div>
+                {city.postalCode ? (
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted">Primary ZIP</span>
+                    <span className="font-bold text-foreground">{city.postalCode}</span>
+                  </div>
+                ) : null}
+                {city.lat && city.lng ? (
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-muted">City center</span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${city.lat},${city.lng}`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-brand hover:underline"
+                    >
+                      <Navigation className="h-3 w-3" /> {Number(city.lat).toFixed(4)}, {Number(city.lng).toFixed(4)}
+                    </a>
+                  </div>
+                ) : null}
               </div>
               <div className="mt-4 rounded-xl bg-brand-50 p-3 text-[11px] leading-5 text-brand-700 dark:text-brand">
                 City pages are generated from published profiles. Sponsored placements are labeled and do not change organic ranking.
@@ -184,10 +217,10 @@ export default async function CityPage({ params }: PageProps) {
             <Card className="p-5">
               <h2 className="text-sm font-bold text-foreground">Nearby cities</h2>
               <div className="mt-3 space-y-1">
-                {allCities.filter((item) => item.city.id !== city.id).slice(0, 5).map(({ city: nearby, count }) => (
+                {nearbyCities.map(({ row: nearby, distance }) => (
                   <Link key={nearby.id} href={`/cities/${nearby.slug}`} className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted transition hover:bg-surface hover:text-foreground">
                     <span className="inline-flex items-center gap-1.5"><MapPin className="h-3 w-3 text-brand" /> {nearby.name}</span>
-                    <span className="text-[10px]">{Number(count)}</span>
+                    <span className="text-[10px]">{distance ? `${distance.toFixed(1)} mi` : `${Number(nearby.count)}`}</span>
                   </Link>
                 ))}
               </div>

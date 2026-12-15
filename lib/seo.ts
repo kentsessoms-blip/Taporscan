@@ -106,9 +106,11 @@ export function businessJsonLd({
       addressCountry: city.countryCode,
     },
     geo:
-      city.lat && city.lng
-        ? { "@type": "GeoCoordinates", latitude: Number(city.lat), longitude: Number(city.lng) }
-        : undefined,
+      business.lat && business.lng
+        ? { "@type": "GeoCoordinates", latitude: Number(business.lat), longitude: Number(business.lng) }
+        : city.lat && city.lng
+          ? { "@type": "GeoCoordinates", latitude: Number(city.lat), longitude: Number(city.lng) }
+          : undefined,
     aggregateRating:
       reviewCount > 0
         ? {
@@ -141,6 +143,34 @@ export function businessJsonLd({
         opens: entry.open,
         closes: entry.close,
       })),
+  };
+}
+
+export function cityJsonLd(city: City) {
+  const url = absoluteUrl(`/cities/${city.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    "@id": url,
+    name: city.name,
+    description: city.description ?? `Local businesses and reviews in ${city.name}, ${city.state}.`,
+    url,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: city.name,
+      addressRegion: city.stateCode,
+      postalCode: city.postalCode ?? undefined,
+      addressCountry: city.countryCode,
+    },
+    geo:
+      city.lat && city.lng
+        ? { "@type": "GeoCoordinates", latitude: Number(city.lat), longitude: Number(city.lng) }
+        : undefined,
+    containedInPlace: {
+      "@type": "AdministrativeArea",
+      name: city.state,
+      addressCountry: city.countryCode,
+    },
   };
 }
 

@@ -33,7 +33,7 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 | Area | Capabilities |
 | --- | --- |
 | Public directory | Premium homepage, keyword and AI search, free visibility scan, category/city indexes, business profiles, review HQ, trust/legal pages, sitemap, robots, branded 404 |
-| International directory | City records carry `country` and `countryCode`; administrators can add cities in any country. City pages, metadata, LocalBusiness JSON-LD, and admin forms use the country fields. |
+| International directory | City records carry `country`, `countryCode`, ZIP/postal code, latitude, and longitude. A business can request a new city during registration; new cities stay `PENDING` for admin review and publish automatically when approved. City pages, metadata, LocalBusiness JSON-LD, nearby-city distances, and admin forms use the location fields. |
 | Business profiles | Photos, gallery, description, hours, services, contact details, platform links, review HQ, verification badge, review distribution, TapScore breakdown, location siblings |
 | Reviews | Ratings, written reviews, photos, helpful votes, abuse reports, owner responses, verified-visit markers, moderation, public review hub |
 | Review HQ | One review editor; copy-once sharing to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, Trustpilot, BBB, YellowPages, Angi, Foursquare; platform click tracking |
@@ -49,7 +49,7 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 | Digital presence | Public digital card, vCard download, QR codes, `/s/[code]` scan redirects, NFC-ready URLs |
 | Physical product | The $79 illuminated NFC + QR review stand is featured on the homepage and available by inquiry; the public storefront and cart are intentionally retired |
 | Advertising | Campaign creation, budget, placement, impressions/clicks, Stripe payment or mock activation |
-| SEO | Per-page metadata, canonical URLs, Open Graph, business/city/category JSON-LD, international country fields, sitemap |
+| SEO | Per-page metadata, canonical URLs, Open Graph, business/city/category JSON-LD, city ZIP and place coordinates, international country fields, active-city-only sitemap |
 | Demo safety | Seeded users and businesses are marked `isDemo`; demo badges appear on public cards/profiles; demo login is blocked in production unless `DEMO_MODE=true`; seed refuses production unless explicitly allowed |
 
 ### Stack
@@ -84,9 +84,12 @@ This section separates tested behavior from code that needs external credentials
 | Monthly report email without Resend | Correctly returned HTTP 503 and did not mark the report sent |
 | Included-location billing control | Hidden in the billing UI and guarded by the API |
 | International city creation | Verified by creating Toronto, Ontario, Canada and loading `/cities/toronto-ca` with country metadata |
-| Browser UI flow | 11/11 checks passed across invitations, lead editing, offers, competitors, reports, team access, platform links, and mobile overflow; a post-removal production pass added 20/20 checks for store-link removal, the review-stand CTA, redirects, mobile overflow, and zero console errors |
-| Unit tests | 15/15 passing, including duplicate-key handling, TapScore, and search-intent coverage |
-| Production build and runtime | 109 routes compiled (58 pages and 51 API handlers); standalone server returned 200 for public pages, 308 for retired store URLs, 404 for the removed orders page, 307 for signed-out dashboards/admin, 403 for demo logins, and 200 for the route manifest and health check |
+| Automatic city onboarding | Verified end to end: a business registered in a new city; the city was created `PENDING`, its page returned 404, and it was absent from `/cities` and the sitemap. Publishing the business was blocked. Admin approval published the city page and sitemap entry automatically; the business then published successfully. Admin create/rename duplicate checks return 409. |
+| City rejection and reopening | Verified with the admin Reject and Reopen buttons: a rejected city stayed hidden, reopening restored `PENDING`, and the Approve & publish button made the page live. |
+| ZIP and geolocation | Verified ZIP, latitude, and longitude persistence; city pages show the primary ZIP, city-center coordinates, a map link, and distance-sorted nearby cities. Browser geolocation filled the coordinates in the business form. |
+| Browser UI flow | 11/11 checks passed across invitations, lead editing, offers, competitors, reports, team access, platform links, and mobile overflow; a post-removal production pass added 20/20 checks; the automatic-city pass added desktop creation, pending banners, admin approval, rejection/reopening, geolocation, and authenticated mobile checks with zero console errors |
+| Unit tests | 20/20 passing, including city normalization, country-aware slugs, coordinate validation, zero-degree coordinates, distance sorting, duplicate-key handling, TapScore, and search-intent coverage |
+| Production build and runtime | 109 routes compiled (58 pages and 51 API handlers); standalone server returned 200 for public pages and city ZIP/coordinates, 404 for a pending city, 200 for that city after approval with a matching sitemap entry, 307 for signed-out dashboards/admin, and 403 for demo logins |
 | Stripe mock checkout | Verified in local development; only enabled when `STRIPE_MOCK=true` |
 | Live Stripe checkout/webhooks | Not executed here because live keys are not configured; production fails closed when keys/prices are missing |
 | Resend/Twilio delivery | Adapters implemented; not executed here because provider credentials are not configured |
@@ -451,7 +454,7 @@ The **TapOrScan illuminated acrylic NFC + QR review stand** is featured on the h
 ## SEO
 
 - `NEXT_PUBLIC_SITE_URL` must be the canonical public origin in production.
-- `/sitemap.xml` is generated from published businesses, categories, cities, and static pages.
+- `/sitemap.xml` is generated from published businesses, categories, active cities, and static pages. Pending and rejected city requests are excluded until an admin approves them.
 - `/robots.txt` allows public pages and excludes authenticated dashboards/admin routes.
 - Business profiles emit `LocalBusiness` JSON-LD with `addressCountry` from the city record.
 - City and category pages emit breadcrumb metadata.
@@ -467,7 +470,7 @@ pnpm typecheck
 pnpm build
 ```
 
-The repository includes unit tests for TapScore, search-intent inference, and web-search configuration. API flow checks for the new modules are described in the verified-status table above and were run against the local dev server.
+The repository includes unit tests for city normalization, country-aware slugs, coordinate validation, distance sorting, TapScore, search-intent inference, and web-search configuration. API and browser flow checks for the new modules are described in the verified-status table above and were run against the local dev server.
 
 ---
 

@@ -27,7 +27,9 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 - Business profile includes cover, logo, name, category, city, rating, review count, verified badge, open status, phone, website, directions, share, save, services, hours, photos, reviews, owner responses, TapScore, verification evidence, claim-business CTA, active coupons, lead form, location siblings, and demo-listing label when applicable.
 - Reviews include star rating, title, body, job type, photos, visit date, verified-visit marker, helpful votes, report action, and owner response. One review per logged-in user per business.
 - City, category, and index pages are server-rendered with unique copy, stats, and internal links.
-- City records include country and country code so administrators can publish nationwide and international pages.
+- City records include country, country code, ZIP/postal code, latitude, and longitude so administrators can publish nationwide and international pages.
+- A business that registers in an unlisted city creates a normalized `PENDING` city request, reuses an exact existing city instead of creating a duplicate, and links the business to it. Pending cities are absent from public city pages, the city index, search, and the sitemap until approved.
+- Approving a city publishes its public page, city index entry, search eligibility, and sitemap URL automatically. Rejection keeps it hidden; reopening restores pending review.
 - Digital card page includes public vCard with photo, title, contact details, social links, save-contact download, review link, and QR code.
 - `/s/[code]` resolves to a profile, review form, or digital card and records a scan.
 - Review HQ appears on every profile/card: write a first-party review, copy it once, open Google/Facebook/Yelp/Bing/Yahoo/Tripadvisor/Trustpilot/BBB/YellowPages/Angi/Foursquare, use Web Share/Facebook/X share links, and track outbound review-platform clicks.
@@ -38,7 +40,7 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 
 - Free registration creates a user account; onboarding creates a draft business the owner completes and publishes.
 - Dashboard overview shows profile views, rating, review count, TapScore, verification status, response rate, recent reviews, and quick actions.
-- Profile editor covers identity, category, city, address, contact, description, hours, services, social links, directory links, logo, cover, and gallery.
+- Profile editor covers identity, category, existing-city selection or new-city request, address, ZIP/postal code, latitude/longitude with browser location capture, contact, description, hours, services, social links, directory links, logo, cover, and gallery.
 - Reviews inbox supports reading, replying, editing replies, AI reply drafting, response-time metrics, filtering, pagination, and a review-request kit.
 - Cross-platform reputation summary combines owner-supplied platform ratings/counts with TapOrScan reviews and review-hub click counts. External metadata is labeled and never presented as imported review records.
 - Visibility history matches signed-in scans to the selected business and shows latest score, change, best score, 30-day activity, a 12-scan trend, saved reports, and prefilled rescan links.
@@ -66,7 +68,8 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 - Verification queue supports approve/reject with notes and trust-record updates.
 - Review moderation supports publish, hide, remove, and report resolution.
 - User management supports search, role changes, and suspension.
-- Categories and cities support create, edit, feature, and delete when unused. City creation includes country and country-code fields.
+- Categories and cities support create, edit, feature, and delete when unused. City creation includes country, country-code, ZIP, latitude, and longitude fields.
+- The Cities admin tab shows pending review counts, `PENDING`/`ACTIVE`/`REJECTED` badges, ZIP and coordinates, and Approve & publish, Reject, Reopen, and Edit actions. An admin cannot publish a business while its city is not active.
 - Ads show campaigns and fulfillment; legacy merchandise orders remain visible to administrators for recordkeeping.
 - Settings cover site name, tagline, support email, AI model, Stripe mode, and feature flags.
 - Operations page surfaces leads, invitations, platform links, notification failures, and report queue.
@@ -85,8 +88,14 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 ## International directory
 
 - `cities.country` and `cities.countryCode` are part of the schema.
+- `cities.postalCode`, `cities.status`, `businesses.lat`, and `businesses.lng` are part of migration `0005`.
+- New cities are `PENDING` by default; existing seeded cities remain `ACTIVE`.
+- Duplicate detection normalizes city name, region code, and country code; rejected requests can be reopened for another review.
+- Admin city creation and renaming reject a duplicate name/region/country with HTTP 409.
+- Slug generation is country-aware and collision-safe; active city slugs are stable when an admin edits the display name.
+- City pages show the primary ZIP, city-center coordinates, a map link, and nearby cities sorted by distance.
 - Admin city creation accepts country and country code and generates a country-aware slug.
-- City page metadata and LocalBusiness JSON-LD use the city's country.
+- City page metadata and Place/LocalBusiness JSON-LD use the city's country, ZIP, and coordinates.
 - The seeded demo remains US/Marin-focused; operators can add cities in other countries through the admin console.
 
 ## Non-goals for this version
@@ -120,7 +129,10 @@ All seeded accounts are demonstration data and marked `isDemo`. Demo login is bl
 - Included location cannot cancel the primary subscription.
 - Monthly report generation persists; email without Resend returns 503 and is not marked sent.
 - International city creation returns a working country-aware city page.
+- A business created in a new city leaves that city `PENDING`; the city page is 404 and absent from the city index and sitemap. Admin approval makes the page and sitemap entry live, and the business can then be published.
+- Reject and Reopen actions keep rejected cities hidden and return reopened cities to pending review.
+- ZIP and coordinate fields persist on city and business records, and browser geolocation fills the business coordinates.
 - Demo accounts are blocked in production unless `DEMO_MODE=true`.
 - Docker Compose starts MySQL and the app, runs migrations, seeds only when configured, and serves the health endpoint.
-- `pnpm test` covers TapScore, search-intent inference, and web-search configuration; `pnpm typecheck` passes.
+- `pnpm test` covers city normalization, country-aware slugs, coordinate validation, zero-degree coordinates, distance sorting, TapScore, search-intent inference, and web-search configuration; `pnpm typecheck` passes.
 - README documents local setup, VPS deployment, HTTPS, Stripe, AI, visibility integrations, Resend/Twilio, encryption, cron, backups, demo safety, and troubleshooting.

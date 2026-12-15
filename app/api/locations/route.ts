@@ -40,8 +40,8 @@ export async function POST(request: Request) {
     if (!parent) return apiError("Parent business not found.", 404);
     if (parent.parentBusinessId) return apiError("Create additional locations from the main business profile.", 422);
     if (parent.plan === "FREE") return apiError("Multiple locations are included with Business Pro. Upgrade to add another location.", 403);
-    const [city] = await db.select({ id: cities.id }).from(cities).where(eq(cities.id, input.cityId)).limit(1);
-    if (!city) return apiError("Choose a valid city.", 422);
+    const [city] = await db.select({ id: cities.id, status: cities.status }).from(cities).where(eq(cities.id, input.cityId)).limit(1);
+    if (!city || city.status !== "ACTIVE") return apiError("Choose an approved city.", 422);
 
     const displayName = input.name.toLowerCase().includes(parent.name.toLowerCase()) ? input.name : `${parent.name} — ${input.locationLabel}`;
     const [record] = await db

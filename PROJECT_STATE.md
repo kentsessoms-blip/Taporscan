@@ -13,7 +13,7 @@
 - Notifications: Resend email and Twilio SMS adapters; delivery is recorded as failed when providers are absent.
 - Uploads: local `UPLOAD_DIR` served by `/api/media/[...key]`, sharp resizing.
 - Database: clean demo data seeded (12 businesses, 385 reviews, 309 responses, 3 demo users, 12 categories, 8 US cities, legacy product/order rows retained for recordkeeping, ads, cards, tags, payments, settings, plus 3 leads, 2 offers, 2 competitors, 1 invitation, 1 monthly report, and 1 notification-log entry). The public storefront is retired; no product or cart page is served.
-- Schema: 35 tables after migrations `0001` review clicks, `0002` visibility scans, `0003` new growth/operations tables, `0004` international city fields.
+- Schema: 35 tables after migrations `0001` review clicks, `0002` visibility scans, `0003` new growth/operations tables, `0004` international city fields, and `0005` city approval status/ZIP plus business coordinates.
 - Dev server is running on port 3000 via Webdev runtime.
 
 ## Brand and pricing
@@ -39,7 +39,8 @@
 - Integrations/settings: manual platform listing links, provider readiness, encrypted credential framework, notification log.
 - Team access: owner/staff roles, add existing users, role changes, last-owner protection.
 - Admin operations: dedicated `/admin/operations` for leads, invitations, platform links, notification failures, report queue.
-- International directory: city country/countryCode fields, admin form, country-aware city metadata and LocalBusiness JSON-LD.
+- International directory: country/countryCode fields, ZIP/postal codes, city coordinates, admin form, country-aware metadata and Place JSON-LD.
+- Automatic city onboarding: a business registering in a new city creates a normalized `PENDING` city request with ZIP and coordinates, reuses exact existing locations, and links the business. Public city pages, city index, search, and sitemap only include `ACTIVE` cities. Admin approval publishes the city page and sitemap entry automatically; rejection hides it; reopening restores pending review. Business publishing is blocked until its city is active.
 - Demo safety: seeded users/businesses marked `isDemo`; demo badges on public cards/profiles; production demo login blocked unless `DEMO_MODE=true`; seed guard.
 - Stripe hardening: fail-closed mock mode, $39.99/$99.99 amounts, cancellation guards for included/legacy plans.
 - Billing UI: cancel control hidden for included locations.
@@ -47,7 +48,7 @@
 ## Verification completed
 
 - `pnpm typecheck` passes after the latest changes.
-- `pnpm test`: 15/15 passing, covering duplicate-key handling, TapScore, search intent, and web-search configuration.
+- `pnpm test`: 20/20 passing, covering city normalization, country-aware slugs, coordinate validation, zero-degree coordinates, distance sorting, duplicate-key handling, TapScore, search intent, and web-search configuration.
 - Full API flow: 26/26 checks passed:
   - public lead capture → status update → inbox read
   - coupon creation/public read/public profile display
@@ -59,13 +60,17 @@
   - public invitation page render
 - Review invitation flow verified: link invitation `CREATED` → public review submitted → invitation `COMPLETED` with review ID.
 - International city creation verified: Toronto, Ontario, Canada created via admin API; `/cities/toronto-ca` returned 200 with country metadata.
+- Automatic city workflow verified end to end in development: new-city business registration created a `PENDING` city with ZIP `90210` and coordinates; the city page returned 404 and was absent from `/cities` and the sitemap; publishing the business returned 409; admin approval made the city page 200 with ZIP and added it to the sitemap; the business then published with 200.
+- City rejection/reopening verified through the admin UI buttons: reject returned 200 and kept the page 404; Reopen returned the city to `PENDING`; Approve & publish made the page 200. Browser geolocation filled `37.774900, -122.419400`; authenticated mobile `/dashboard/new` had zero horizontal overflow after the hours-row fix.
+- ZIP and geolocation verified on seeded city pages: `/cities/san-rafael` returned 200 with ZIP `94901`, coordinates `37.9735, -122.5311`, and a sitemap entry. Nearby cities were distance-sorted.
+- Admin duplicate guard verified: renaming a test city to another city's name, region, and country returned HTTP 409; test rows were removed.
 - Browser UI flow: 11/11 checks passed across invitation creation, lead editing, coupon publishing, competitor add/check, report generation, team add/remove, platform link/unlink, and mobile overflow. Zero console or page errors after a clean dev-runtime restart.
 - Dashboard pages visually checked at 1440×1100: leads, invitations, competitors, locations, promotions, reports, team, and settings. Authenticated mobile dashboard checked at 390×844.
 - Homepage review-stand section verified desktop and mobile; mobile width 390 with no horizontal overflow.
 - Store retirement verified: `/store`, `/store/cart`, `/store/success`, `/store/taporscan-nfc-review-stand`, and arbitrary `/store/*` paths return 308 to `/#review-stand`; `/dashboard/orders` is 404; the homepage, pricing, reviews, cities, categories, contact, sitemap, and route manifest contain no `/store` links or merchandise sales copy.
 - Targeted production browser check: 20/20 passed for desktop and mobile store-link removal, review-stand image and contact CTA, redirect landing section, and zero console/page errors. No horizontal overflow at 390px.
 - Forced reseed verified clean: new module tables are deleted first; integrity check found zero orphaned leads, offers, competitors, invitations, reports, notifications, integrations, or reviews.
-- Isolated production build after store removal: 109 routes total (58 pages and 51 API handlers); 47 pages were statically generated. Standalone runtime returns 200 for the homepage, business profile, city, category, reviews hub, pricing, invitation page, sitemap, robots, health, and route manifest; signed-out dashboards/admin return 307; all three demo accounts return 403 in production.
+- Isolated production build: 109 routes total (58 pages and 51 API handlers); 47 pages were statically generated. Standalone runtime returns 200 for the homepage, business profile, active city with ZIP/coordinates, category, search, pricing, sitemap, robots, and health; signed-out dashboards/admin return 307; demo login returns 403 in production. A pending production test city returned 404 and was absent from the city index and sitemap; after approval it returned 200 with ZIP `90211` and appeared once in both.
 
 ## Not configured / not tested here
 

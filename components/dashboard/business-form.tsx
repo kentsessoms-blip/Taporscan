@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircle, ExternalLink, Loader2, LocateFixed, MapPin, Plus, Save, Trash2 } from "lucide-react";
 import { ImageField } from "@/components/dashboard/image-field";
 import { GalleryField } from "@/components/dashboard/gallery-field";
 import { PlatformMark } from "@/components/platform-mark";
@@ -11,7 +11,15 @@ import type { Business, DirectoryEntry, HoursEntry, LinkEntry, ServiceEntry } fr
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export type BusinessOption = { id: string; name: string };
+export type BusinessOption = { id: string; name: string; stateCode?: string; status?: "PENDING" | "ACTIVE" | "REJECTED" };
+
+type CityRequestState = {
+  name: string;
+  state: string;
+  stateCode: string;
+  country: string;
+  countryCode: string;
+};
 
 type FormState = {
   name: string;
@@ -21,6 +29,8 @@ type FormState = {
   cityId: string;
   address: string;
   postalCode: string;
+  lat: string;
+  lng: string;
   phone: string;
   email: string;
   website: string;
@@ -51,6 +61,8 @@ function initial(business?: Business | null): FormState {
     cityId: business?.cityId ?? "",
     address: business?.address ?? "",
     postalCode: business?.postalCode ?? "",
+    lat: business?.lat ?? "",
+    lng: business?.lng ?? "",
     phone: business?.phone ?? "",
     email: business?.email ?? "",
     website: business?.website ?? "",
@@ -94,6 +106,15 @@ export function BusinessForm({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(() => initial(business));
+  const [cityMode, setCityMode] = useState<"existing" | "new">(cities.length ? "existing" : "new");
+  const [newCity, setNewCity] = useState<CityRequestState>({
+    name: "",
+    state: "",
+    stateCode: "",
+    country: "United States",
+    countryCode: "US",
+  });
+  const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -101,12 +122,49 @@ export function BusinessForm({
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  function setCity<K extends keyof CityRequestState>(key: K, value: CityRequestState[K]) {
+    setNewCity((current) => ({ ...current, [key]: value }));
+  }
+
+  function captureLocation() {
+    if (!navigator.geolocation) {
+      setGeoMessage("This browser does not support location capture. Enter latitude and longitude manually.");
+      return;
+    }
+    setGeoMessage("Requesting your current location…");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setForm((current) => ({
+          ...current,
+          lat: position.coords.latitude.toFixed(6),
+          lng: position.coords.longitude.toFixed(6),
+        }));
+        setGeoMessage("Location captured. Save the profile to store these coordinates.");
+      },
+      () => setGeoMessage("Location permission was not granted. Enter coordinates manually or use the ZIP code."),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setPending(true);
     setError(null);
+    const latitude = form.lat.trim() ? Number(form.lat) : undefined;
+    const longitude = form.lng.trim() ? Number(form.lng) : undefined;
     const payload = {
       ...form,
+      cityId: cityMode === "existing" ? form.cityId : undefined,
+      newCity: cityMode === "new"
+        ? {
+            ...newCity,
+            postalCode: form.postalCode || undefined,
+            lat: latitude,
+            lng: longitude,
+          }
+        : undefined,
+      lat: latitude,
+      lng: longitude,
       tagline: form.tagline || undefined,
       postalCode: form.postalCode || undefined,
       phone: form.phone || undefined,
@@ -141,11 +199,24 @@ export function BusinessForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json()) as { business?: { id: string }; error?: string };
+      const data = (await response.json()) as {
+        business?: { id: string };
+        city?: { name: string; status: string };
+        cityPending?: boolean;
+        error?: string;
+      };
       if (!response.ok) throw new Error(data.error ?? "Could not save the profile.");
       const id = data.business?.id ?? business?.id;
-      router.push(id ? `/dashboard?business=${id}` : "/dashboard");
-      router.refresh();
+      const pendingCity = data.cityPending || data.city?.status === "PENDING";
+      const destination = id ? `/dashboard?business=${id}${pendingCity ? "&city=pending" : ""}` : "/dashboard";
+      if (business) {
+        router.push(destination);
+        router.refresh();
+      } else {
+        // A full navigation avoids serving a cached dashboard that still has the
+        // previous listing selected after the first business is created.
+        window.location.assign(destination);
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save the profile.");
     } finally {
@@ -153,34 +224,84 @@ export function BusinessForm({
     }
   }
 
+  const selectedCity = cities.find((city) => city.id === form.cityId);
+
   return (
     <form onSubmit={submit} className="space-y-5">
       <Section title="The basics" description="What customers see first in search, on city pages, and at the top of your profile.">
         <div><Label htmlFor="name">Business name</Label><Input id="name" value={form.name} onChange={(e) => set("name", e.target.value)} required placeholder="Sunridge Solar" /></div>
         <div><Label htmlFor="tagline">Tagline</Label><Input id="tagline" value={form.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={220} placeholder="Local solar, installed by people who live here." /></div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="categoryId">Primary category</Label>
-            <select id="categoryId" value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
-              <option value="">Choose a category</option>
-              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <Label htmlFor="cityId">City</Label>
-            <select id="cityId" value={form.cityId} onChange={(e) => set("cityId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
-              <option value="">Choose a city</option>
-              {cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
-            </select>
-          </div>
+        <div>
+          <Label htmlFor="categoryId">Primary category</Label>
+          <select id="categoryId" value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
+            <option value="">Choose a category</option>
+            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select>
         </div>
         <div><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={(e) => set("description", e.target.value)} rows={5} required minLength={20} maxLength={8000} placeholder="What you do, who you serve, what makes your work different, and how customers can get started." /><p className="mt-1 text-[10px] text-muted">{form.description.length} characters · aim for 200–600</p></div>
       </Section>
 
-      <Section title="Contact and location" description="Public contact details. Keep them current; stale listings lose trust.">
+      <Section title="City and address" description="Choose your city. If it is not listed, request it and we will create a pending city page for admin review.">
+        <div className="flex gap-1 rounded-xl bg-surface p-1">
+          <button type="button" onClick={() => setCityMode("existing")} className={`flex-1 rounded-lg px-3 py-2 text-[11px] font-bold ${cityMode === "existing" ? "bg-card text-foreground shadow-sm" : "text-muted"}`}>Choose a city</button>
+          <button type="button" onClick={() => setCityMode("new")} className={`flex-1 rounded-lg px-3 py-2 text-[11px] font-bold ${cityMode === "new" ? "bg-card text-foreground shadow-sm" : "text-muted"}`}>Request a new city</button>
+        </div>
+
+        {cityMode === "existing" ? (
+          <div>
+            <Label htmlFor="cityId">City</Label>
+            <select id="cityId" value={form.cityId} onChange={(e) => set("cityId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
+              <option value="">Choose a city</option>
+              {cities.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name}{city.stateCode ? `, ${city.stateCode}` : ""}{city.status && city.status !== "ACTIVE" ? ` — ${city.status.toLowerCase()} approval` : ""}
+                </option>
+              ))}
+            </select>
+            {selectedCity && selectedCity.status !== "ACTIVE" ? (
+              <p className="mt-2 rounded-lg border border-warning/20 bg-warning/5 px-3 py-2 text-[11px] leading-5 text-foreground">
+                <strong className="font-bold">{selectedCity.name} is {selectedCity.status === "PENDING" ? "awaiting city approval." : "not approved."}</strong>{" "}
+                {selectedCity.status === "PENDING" ? "The city page will publish automatically after approval." : "Choose another city or request a corrected city."}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <div className="space-y-4 rounded-2xl border border-brand/15 bg-brand-50/40 p-4">
+            <div className="flex items-start gap-2 text-[11px] leading-5 text-brand-700 dark:text-brand">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+              <p><strong className="font-bold">New cities start as pending.</strong> An admin reviews the spelling and location before it appears in the directory. Your ZIP code and coordinates are attached to the request, and the city page publishes automatically after approval.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div><Label htmlFor="new-city-name">City name</Label><Input id="new-city-name" value={newCity.name} onChange={(e) => setCity("name", e.target.value)} required={cityMode === "new"} placeholder="San Anselmo" /></div>
+              <div><Label htmlFor="new-city-state">State / region</Label><Input id="new-city-state" value={newCity.state} onChange={(e) => setCity("state", e.target.value)} required={cityMode === "new"} placeholder="California" /></div>
+              <div><Label htmlFor="new-city-code">Region code</Label><Input id="new-city-code" value={newCity.stateCode} onChange={(e) => setCity("stateCode", e.target.value.toUpperCase())} required={cityMode === "new"} maxLength={4} placeholder="CA" /></div>
+              <div><Label htmlFor="new-city-country">Country</Label><Input id="new-city-country" value={newCity.country} onChange={(e) => setCity("country", e.target.value)} required={cityMode === "new"} placeholder="United States" /></div>
+              <div><Label htmlFor="new-city-country-code">Country code</Label><Input id="new-city-country-code" value={newCity.countryCode} onChange={(e) => setCity("countryCode", e.target.value.toUpperCase())} required={cityMode === "new"} maxLength={2} placeholder="US" /></div>
+            </div>
+          </div>
+        )}
+
         <div><Label htmlFor="address">Street address</Label><Input id="address" value={form.address} onChange={(e) => set("address", e.target.value)} required placeholder="1200 4th Street" /></div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label htmlFor="postalCode">ZIP code</Label><Input id="postalCode" value={form.postalCode} onChange={(e) => set("postalCode", e.target.value)} /></div>
+          <div><Label htmlFor="postalCode">ZIP / postal code</Label><Input id="postalCode" value={form.postalCode} onChange={(e) => set("postalCode", e.target.value)} placeholder="94901" /></div>
+          <div className="flex items-end">
+            <Button type="button" variant="outline" size="sm" onClick={captureLocation} className="w-full"><LocateFixed className="h-3.5 w-3.5" /> Use my current location</Button>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><Label htmlFor="lat">Latitude</Label><Input id="lat" inputMode="decimal" value={form.lat} onChange={(e) => set("lat", e.target.value)} placeholder="37.973500" /></div>
+          <div><Label htmlFor="lng">Longitude</Label><Input id="lng" inputMode="decimal" value={form.lng} onChange={(e) => set("lng", e.target.value)} placeholder="-122.531100" /></div>
+        </div>
+        {geoMessage ? <p className="text-[11px] leading-5 text-muted">{geoMessage}</p> : null}
+        {form.lat && form.lng ? (
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${form.lat},${form.lng}`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline">
+            Preview coordinates on a map <ExternalLink className="h-3 w-3" />
+          </a>
+        ) : null}
+      </Section>
+
+      <Section title="Contact and links" description="Public contact details. Keep them current; stale listings lose trust.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div><Label htmlFor="phone">Phone</Label><Input id="phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="(415) 555-0134" /></div>
           <div><Label htmlFor="email">Public email</Label><Input id="email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} /></div>
           <div><Label htmlFor="website">Website</Label><Input id="website" type="url" value={form.website} onChange={(e) => set("website", e.target.value)} placeholder="https://" /></div>
@@ -200,11 +321,11 @@ export function BusinessForm({
       <Section title="Hours" description="Customers use these to decide whether to call now or come by tomorrow.">
         <div className="space-y-2">
           {form.hours.map((entry, index) => (
-            <div key={entry.day} className="grid grid-cols-[90px_1fr_1fr_auto] items-center gap-2 sm:grid-cols-[110px_1fr_1fr_80px]">
+            <div key={entry.day} className="grid grid-cols-[32px_1fr_1fr] items-center gap-2 sm:grid-cols-[110px_1fr_1fr_80px]">
               <span className="text-xs font-semibold text-foreground">{entry.day.slice(0, 3)}</span>
               <input type="time" value={entry.open} disabled={entry.closed} onChange={(e) => set("hours", form.hours.map((item, i) => i === index ? { ...item, open: e.target.value } : item))} className="h-9 rounded-lg border border-line bg-card px-2 text-xs text-foreground disabled:opacity-40" />
               <input type="time" value={entry.close} disabled={entry.closed} onChange={(e) => set("hours", form.hours.map((item, i) => i === index ? { ...item, close: e.target.value } : item))} className="h-9 rounded-lg border border-line bg-card px-2 text-xs text-foreground disabled:opacity-40" />
-              <label className="flex items-center gap-1.5 text-[11px] font-semibold text-muted"><input type="checkbox" checked={entry.closed} onChange={(e) => set("hours", form.hours.map((item, i) => i === index ? { ...item, closed: e.target.checked } : item))} /> Closed</label>
+              <label className="col-span-3 flex items-center justify-end gap-1.5 text-[11px] font-semibold text-muted sm:col-span-1 sm:justify-start"><input type="checkbox" checked={entry.closed} onChange={(e) => set("hours", form.hours.map((item, i) => i === index ? { ...item, closed: e.target.checked } : item))} /> Closed</label>
             </div>
           ))}
         </div>

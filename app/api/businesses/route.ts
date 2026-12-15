@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { businessMembers, businesses, categories, cities } from "@/lib/db/schema";
+import { auditLogs, businessMembers, businesses, categories, cities } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { businessSchema } from "@/lib/validation";
 import { apiError, apiOk, handleApiError } from "@/lib/api";
+import { resolveCityRequest, type CityResolution } from "@/lib/cities";
 import { slugify } from "@/lib/utils";
 
 async function uniqueSlug(name: string) {
@@ -26,12 +27,49 @@ export async function POST(request: Request) {
     const user = await getCurrentUser();
     if (!user) return apiError("Sign in to add a business.", 401);
     const input = businessSchema.parse(await request.json());
-    const [[category], [city]] = await Promise.all([
-      db.select({ id: categories.id }).from(categories).where(eq(categories.id, input.categoryId)).limit(1),
-      db.select({ id: cities.id }).from(cities).where(eq(cities.id, input.cityId)).limit(1),
-    ]);
+    const [category] = await db
+      .select({ id: categories.id })
+      .from(categories)
+      .where(eq(categories.id, input.categoryId))
+      .limit(1);
     if (!category) return apiError("Choose a valid category.", 422);
-    if (!city) return apiError("Choose a valid city.", 422);
+
+    let cityId = input.cityId;
+    let cityResolution: CityResolution | null = null;
+    if (input.newCity) {
+      cityResolution = await resolveCityRequest({
+        ...input.newCity,
+        postalCode: input.newCity.postalCode ?? input.postalCode,
+        lat: input.newCity.lat ?? input.lat,
+        lng: input.newCity.lng ?? input.lng,
+      });
+      cityId = cityResolution.city.id;
+      if (cityResolution.created || cityResolution.reopened) {
+        await db.insert(auditLogs).values({
+          userId: user.id,
+          action: cityResolution.created ? "city.requested" : "city.reopened",
+          entity: "city",
+          entityId: cityId,
+          details: {
+            name: cityResolution.city.name,
+            stateCode: cityResolution.city.stateCode,
+            countryCode: cityResolution.city.countryCode,
+            postalCode: cityResolution.city.postalCode,
+            businessName: input.name,
+          },
+        });
+      }
+    } else if (cityId) {
+      const [city] = await db
+        .select({ id: cities.id, status: cities.status })
+        .from(cities)
+        .where(eq(cities.id, cityId))
+        .limit(1);
+      if (!city || city.status !== "ACTIVE") {
+        return apiError("Choose an approved city, or request your city for review.", 422);
+      }
+    }
+    if (!cityId) return apiError("Choose a city or request a new one.", 422);
 
     const [record] = await db
       .insert(businesses)
@@ -41,9 +79,11 @@ export async function POST(request: Request) {
         tagline: input.tagline,
         description: input.description,
         categoryId: input.categoryId,
-        cityId: input.cityId,
+        cityId,
         address: input.address,
         postalCode: input.postalCode,
+        lat: input.lat !== undefined ? input.lat.toFixed(6) : null,
+        lng: input.lng !== undefined ? input.lng.toFixed(6) : null,
         phone: input.phone,
         email: input.email,
         website: input.website,
@@ -75,7 +115,22 @@ export async function POST(request: Request) {
       role: "OWNER",
     });
     const [business] = await db.select().from(businesses).where(eq(businesses.id, record.id)).limit(1);
-    return apiOk({ business, message: "Business created. Add photos and verification to publish." }, 201);
+    const cityPending = cityResolution?.pending ?? false;
+    return apiOk({
+      business,
+      city: cityResolution
+        ? {
+            id: cityResolution.city.id,
+            name: cityResolution.city.name,
+            slug: cityResolution.city.slug,
+            status: cityResolution.city.status,
+          }
+        : undefined,
+      cityPending,
+      message: cityPending
+        ? `${input.newCity?.name ?? cityResolution?.city.name ?? "Your city"} was submitted for city approval. It will publish automatically when an admin approves it.`
+        : "Business created. Add photos and verification to publish.",
+    }, 201);
   } catch (error) {
     return handleApiError(error);
   }

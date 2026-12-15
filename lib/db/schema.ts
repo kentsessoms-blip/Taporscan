@@ -107,14 +107,21 @@ export const cities = mysqlTable(
     stateCode: varchar("state_code", { length: 4 }).notNull(),
     country: varchar("country", { length: 80 }).default("United States").notNull(),
     countryCode: varchar("country_code", { length: 2 }).default("US").notNull(),
+    postalCode: varchar("postal_code", { length: 20 }),
     description: text("description"),
     imageUrl: varchar("image_url", { length: 500 }),
     lat: decimal("lat", { precision: 9, scale: 6 }),
     lng: decimal("lng", { precision: 9, scale: 6 }),
+    status: mysqlEnum("status", ["PENDING", "ACTIVE", "REJECTED"])
+      .default("ACTIVE")
+      .notNull(),
     featured: boolean("featured").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [uniqueIndex("cities_slug_unique").on(table.slug)],
+  (table) => [
+    uniqueIndex("cities_slug_unique").on(table.slug),
+    index("cities_status_idx").on(table.status),
+  ],
 );
 
 export const businesses = mysqlTable(
@@ -131,6 +138,8 @@ export const businesses = mysqlTable(
     locationLabel: varchar("location_label", { length: 100 }),
     address: varchar("address", { length: 255 }).notNull(),
     postalCode: varchar("postal_code", { length: 20 }),
+    lat: decimal("lat", { precision: 9, scale: 6 }),
+    lng: decimal("lng", { precision: 9, scale: 6 }),
     phone: varchar("phone", { length: 40 }),
     email: varchar("email", { length: 190 }),
     website: varchar("website", { length: 255 }),
@@ -185,6 +194,7 @@ export const businesses = mysqlTable(
     index("businesses_city_idx").on(table.cityId),
     index("businesses_status_idx").on(table.status),
     index("businesses_rating_idx").on(table.ratingAvg),
+    index("businesses_geo_idx").on(table.lat, table.lng),
   ],
 );
 

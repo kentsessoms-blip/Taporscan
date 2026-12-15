@@ -6,6 +6,7 @@ import {
   Building2,
   CheckCircle2,
   Circle,
+  Clock3,
   ContactRound,
   Eye,
   MessageSquare,
@@ -13,10 +14,11 @@ import {
   ScanLine,
   Star,
   TrendingUp,
+  XCircle,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getDashboardContext } from "@/lib/dashboard";
-import { getDashboardData } from "@/lib/queries";
+import { getCityById, getDashboardData } from "@/lib/queries";
 import { PageHeader, StatCard } from "@/components/dashboard/page-header";
 import { TapScoreRing, StarRating } from "@/components/ratings";
 import { buttonClasses, Card } from "@/components/ui/primitives";
@@ -53,7 +55,7 @@ export default async function DashboardOverviewPage({ searchParams }: { searchPa
     );
   }
 
-  const data = await getDashboardData(business.id);
+  const [data, city] = await Promise.all([getDashboardData(business.id), getCityById(business.cityId)]);
   const hasCard = Boolean(data.card);
   const hasTag = data.tags.length > 0;
   const checklist = [
@@ -79,6 +81,18 @@ export default async function DashboardOverviewPage({ searchParams }: { searchPa
           </>
         }
       />
+
+      {city && city.status !== "ACTIVE" ? (
+        <div className={`mb-5 flex items-start gap-3 rounded-2xl border p-4 text-xs leading-5 ${city.status === "PENDING" ? "border-warning/20 bg-warning/5 text-foreground" : "border-danger/20 bg-danger/5 text-foreground"}`}>
+          {city.status === "PENDING" ? <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-warning" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />}
+          <div>
+            <strong className="font-bold">{city.name} is {city.status === "PENDING" ? "waiting for city approval." : "not approved."}</strong>{" "}
+            {city.status === "PENDING"
+              ? "Your profile will publish after an admin approves the city. The city page then goes live automatically."
+              : "Edit the profile to choose an approved city or request a corrected one."}
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card className="flex flex-col items-center gap-5 p-6 sm:flex-row sm:items-center">

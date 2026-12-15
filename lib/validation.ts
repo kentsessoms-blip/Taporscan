@@ -67,14 +67,48 @@ const directorySchema = z
   .max(12)
   .optional();
 
+const optionalCoordinate = (axis: "lat" | "lng") =>
+  z.preprocess(
+    (value) => (value === "" || value === null ? undefined : value),
+    z.coerce
+      .number()
+      .min(axis === "lat" ? -90 : -180, `Enter a valid ${axis === "lat" ? "latitude" : "longitude"}`)
+      .max(axis === "lat" ? 90 : 180, `Enter a valid ${axis === "lat" ? "latitude" : "longitude"}`)
+      .optional(),
+  );
+
+export const cityRequestSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter the city name").max(120),
+    state: z.string().trim().min(2, "Enter the state or region").max(80),
+    stateCode: z.string().trim().min(2, "Enter the state or region code").max(4).toUpperCase(),
+    country: z.string().trim().min(2).max(80).default("United States"),
+    countryCode: z.string().trim().length(2).toUpperCase().default("US"),
+    postalCode: z.string().trim().max(20).optional(),
+    lat: optionalCoordinate("lat"),
+    lng: optionalCoordinate("lng"),
+  })
+  .superRefine((value, context) => {
+    if ((value.lat === undefined) !== (value.lng === undefined)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["lat"],
+        message: "Enter both latitude and longitude, or leave both blank.",
+      });
+    }
+  });
+
 export const businessSchema = z.object({
   name: z.string().trim().min(2).max(160),
   tagline: z.string().trim().max(220).optional(),
   description: z.string().trim().min(20, "Tell customers about your business").max(8000),
   categoryId: z.string().min(1, "Choose a category"),
-  cityId: z.string().min(1, "Choose a city"),
+  cityId: z.string().trim().optional().transform((value) => value || undefined),
+  newCity: cityRequestSchema.optional(),
   address: z.string().trim().min(3).max(255),
   postalCode: z.string().trim().max(20).optional(),
+  lat: optionalCoordinate("lat"),
+  lng: optionalCoordinate("lng"),
   phone: z.string().trim().max(40).optional(),
   email: z.string().trim().email().max(190).optional(),
   website: optionalUrl,
@@ -94,6 +128,28 @@ export const businessSchema = z.object({
   yearsInBusiness: z.coerce.number().int().min(0).max(200).optional(),
   employees: z.string().trim().max(40).optional(),
   serviceArea: z.string().trim().max(255).optional(),
+}).superRefine((value, context) => {
+  if (!value.cityId && !value.newCity) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["cityId"],
+      message: "Choose a city or request a new one.",
+    });
+  }
+  if (value.cityId && value.newCity) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["cityId"],
+      message: "Choose an existing city or request a new one, not both.",
+    });
+  }
+  if ((value.lat === undefined) !== (value.lng === undefined)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["lat"],
+      message: "Enter both latitude and longitude, or leave both blank.",
+    });
+  }
 });
 
 export const reviewSchema = z.object({

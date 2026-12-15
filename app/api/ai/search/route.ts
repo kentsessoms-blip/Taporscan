@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { aiSearches, cities } from "@/lib/db/schema";
-import { eq, or } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { aiSearch, type AiCandidate } from "@/lib/ai";
 import { getCategories, searchBusinesses } from "@/lib/queries";
@@ -24,7 +24,12 @@ export async function POST(request: Request) {
       ? await db
           .select({ slug: cities.slug })
           .from(cities)
-          .where(or(eq(cities.slug, input.city.toLowerCase().replaceAll(" ", "-")), eq(cities.name, input.city)))
+          .where(
+            and(
+              eq(cities.status, "ACTIVE"),
+              or(eq(cities.slug, input.city.toLowerCase().replaceAll(" ", "-")), eq(cities.name, input.city)),
+            ),
+          )
           .limit(1)
       : [];
     const citySlug = matchedCity?.slug;

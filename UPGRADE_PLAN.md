@@ -116,3 +116,16 @@ Remaining: env example/docs/backups, tests, isolated production build/runtime, r
 - The $79 illuminated review stand remains in the homepage story and is available by inquiry through `/contact`.
 - Verification after removal: typecheck pass, 15/15 unit tests, isolated production build with 109 routes (58 pages, 51 API handlers), `/store` and all `/store/*` paths 308 to `/#review-stand`, `/dashboard/orders` 404, demo logins 403 in production.
 - Targeted production browser pass: 20/20 checks on desktop and mobile, including no store links, review-stand image and contact CTA, redirect landing section, no horizontal overflow at 390px, and zero console/page errors.
+
+## Automatic city creation + ZIP/geolocation — owner request
+
+- Migration `0005_sparkling_outlaw_kid.sql`: `cities.postalCode`, `cities.status` (`PENDING`/`ACTIVE`/`REJECTED`, default `ACTIVE`), `cities_status_idx`; `businesses.lat`, `businesses.lng`, `businesses_geo_idx`.
+- `lib/cities.ts`: normalized city requests, duplicate lookup by lowercased name + region code + country code, country-aware collision-safe slugs, rejected-request reopening, coordinate validation, haversine distance, and nearby-city sorting.
+- Business create/update APIs resolve an existing active city or auto-create a pending city, persist ZIP and coordinates, and record city request/reopen audit entries.
+- Public city page, city index, search, AI search, related businesses, featured listings, and sitemap only include active cities.
+- Business form: existing/new-city modes, ZIP, latitude/longitude, browser “Use my current location,” map preview, pending-city guidance, and a reliable full navigation after first business creation.
+- Dashboard overview/profile show pending/rejected city banners. Admin business publishing is blocked until the city is active.
+- Admin Cities tab: pending review badge, Approve & publish, Reject, Reopen, and inline editing for name/region/country/ZIP/coordinates/description.
+- City page: ZIP badge/stat, city-center coordinates and map link, distance-sorted nearby cities, Place JSON-LD. Business pages use business coordinates for map/directions and include ZIP in copyable addresses.
+- Seed cities now carry primary ZIP codes and coordinates.
+- Verification: typecheck pass; unit tests 20/20; browser workflow passed creation → pending 404/hidden → publish blocked 409 → approval 200/sitemap → business publish 200; rejection/reopening/approval UI passed; browser geolocation passed; authenticated mobile form 390px no overflow; isolated production build 109 routes and pending/approved production city state passed.

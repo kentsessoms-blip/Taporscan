@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select({ slug: businesses.slug, updatedAt: businesses.updatedAt })
       .from(businesses)
       .where(eq(businesses.status, "ACTIVE")),
-    db.select({ slug: cities.slug }).from(cities),
+    db.select({ slug: cities.slug }).from(cities).where(eq(cities.status, "ACTIVE")),
     db.select({ slug: categories.slug }).from(categories),
   ]);
   return [
