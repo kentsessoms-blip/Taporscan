@@ -810,6 +810,8 @@ export const googleBusinessConnections = mysqlTable(
     reviewCount: int("review_count").default(0).notNull(),
     averageRating: decimal("average_rating", { precision: 3, scale: 2 }),
     syncStartedAt: timestamp("sync_started_at"),
+    lastAttemptAt: timestamp("last_attempt_at", { fsp: 3 }),
+    syncCursorEnc: text("sync_cursor_enc"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
   },

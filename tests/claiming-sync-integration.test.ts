@@ -118,7 +118,11 @@ test("claiming and Google temporary-cache integration", { skip: !integration, ti
     ids.claims.push(freshClaim.id);
     const [expiredStored] = await db.select().from(s.claimRequests).where(eq(s.claimRequests.id, expiredClaim.id));
     assert.equal(expiredStored.status, "EXPIRED");
-    assert.equal((await getClaimForUser(concurrentBusinessId, otherUserId))?.status, "PENDING");
+    // Force the same timestamp for every claim for this business.
+    await db.update(s.claimRequests).set({ createdAt: new Date(now) }).where(eq(s.claimRequests.businessId, concurrentBusinessId));
+    const latest = await getClaimForUser(concurrentBusinessId, otherUserId);
+    assert.equal(latest?.status, "PENDING");
+    assert.equal(latest?.id, freshClaim.id);
 
     const review = (suffix: string, comment: string, rating = "FIVE") => ({ name: `accounts/123/locations/456/reviews/${suffix}`, reviewId: suffix, reviewer: { displayName: "Integration Reviewer", isAnonymous: false }, starRating: rating, comment, createTime: `2026-12-01T12:${suffix === "one" ? "00" : suffix === "two" ? "01" : "02"}:00Z`, updateTime: `2026-12-01T12:${suffix === "one" ? "00" : suffix === "two" ? "01" : "02"}:00Z` });
     let calls = 0;

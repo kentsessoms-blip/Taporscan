@@ -5,7 +5,7 @@ import { apiError, apiOk, handleApiError } from "@/lib/api";
 import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
-import { createGoogleOAuthState, googleAuthorizationUrl, googleOAuthConfigured } from "@/lib/google-provider";
+import { createGoogleOAuthState, googleAuthorizationUrl, googleOAuthConfigured, googleRedirectUri } from "@/lib/google-provider";
 
 export async function GET(request: Request) {
   try {
@@ -24,6 +24,6 @@ export async function GET(request: Request) {
     (await cookies()).set("tos_google_oauth", nonce, {
       httpOnly: true, secure, sameSite: "lax", path: "/api/integrations/google", maxAge: 600,
     });
-    return apiOk({ authorizationUrl: googleAuthorizationUrl(state), redirectUri: process.env.GOOGLE_OAUTH_REDIRECT_URI || `${(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/integrations/google/callback` });
+    return apiOk({ authorizationUrl: googleAuthorizationUrl(state), redirectUri: googleRedirectUri() });
   } catch (error) { return handleApiError(error); }
 }

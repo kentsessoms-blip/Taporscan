@@ -25,6 +25,7 @@ export async function POST(request: Request) {
 
     const result = await aiPromote({
       business,
+      actor: user.id,
       kind: input.kind,
       tone: input.tone,
       platform: input.platform,

@@ -148,7 +148,7 @@ For an approved new project, the documented default is **300 QPM** (queries per 
 | Disconnection | Deletes encrypted tokens and temporary copies; owner can reconnect explicitly. |
 | Source integrity | Google review text/ratings/replies are not rewritten; errors/partial results are labeled. |
 
-The cron uses a fixed-size batch rather than a background queue/worker architecture. If the deployment exceeds that batch or Google rate limits, monitor job results and adjust through a separately reviewed queue or worker design. Do not describe missed, rate-limited, or expired runs as successful synchronization. Log operational errors without exposing tokens or original one-time claim codes.
+The cron selects eight eligible businesses per run in order of oldest attempt. Errors move to the back of the queue. An encrypted cursor resumes unfinished pages. A changed Google location clears the earlier location’s cache. Do not describe missed, rate-limited, or expired runs as successful synchronization. Log operational errors without exposing tokens or original one-time claim codes.
 
 ## 5. Verification performed and remaining limitations
 

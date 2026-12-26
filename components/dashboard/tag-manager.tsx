@@ -18,7 +18,8 @@ export function TagManager({ businessId, tags, baseUrl }: { businessId: string; 
     event.preventDefault();
     setPending(true);
     setError(null);
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       const response = await fetch("/api/tags", {
         method: "POST",
@@ -32,7 +33,7 @@ export function TagManager({ businessId, tags, baseUrl }: { businessId: string; 
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not create the tag.");
-      event.currentTarget.reset();
+      formElement.reset();
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not create the tag.");

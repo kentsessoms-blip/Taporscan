@@ -14,7 +14,7 @@ export default async function DashboardTagsPage({ searchParams }: { searchParams
   const { selected: business } = await getDashboardContext(user, (await searchParams).business);
   if (!business) return <p className="py-10 text-center text-sm text-muted">Add a business to create tags.</p>;
   const data = await getDashboardData(business.id);
-  const base = absoluteUrl("/")?.replace(/\/$/, "") ?? "http://localhost:3000";
+  const base = absoluteUrl("/")?.replace(/\/$/, "");
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader

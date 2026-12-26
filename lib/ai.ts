@@ -1,3 +1,4 @@
+import { ecosystem, gatewayConfigured } from "@/lib/ecosystem";
 import type { Business } from "@/lib/db/schema";
 
 export type AiCandidate = {
@@ -20,7 +21,7 @@ export type AiSearchResult = {
 };
 
 export function aiConfigured() {
-  return Boolean(process.env.OPENAI_API_KEY);
+  return gatewayConfigured() || Boolean(process.env.OPENAI_API_KEY);
 }
 
 function baseUrl() {
@@ -33,8 +34,18 @@ function baseUrl() {
 
 async function chat(
   messages: { role: "system" | "user" | "assistant"; content: string }[],
-  options: { json?: boolean; maxTokens?: number } = {},
+  options: { json?: boolean; maxTokens?: number; actor?: string } = {},
 ) {
+  if (gatewayConfigured()) {
+    const safe = messages.map(m => ({
+      ...m,
+      content: m.content.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, "[email]")
+        .replace(/(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/g, "[phone]"),
+    }));
+    const { content } = await ecosystem("openrouter.chat", { messages: safe, json: !!options.json }, options.actor ?? "directory");
+    if (!content) throw new Error("AI returned no content");
+    return content;
+  }
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error("AI is not configured");
   const response = await fetch(`${baseUrl()}/chat/completions`, {
@@ -97,7 +108,7 @@ export function fallbackSearch(query: string, candidates: AiCandidate[]): AiSear
 export async function aiSearch(
   query: string,
   candidates: AiCandidate[],
-  context: { city?: string; category?: string } = {},
+  context: { city?: string; category?: string; actor?: string } = {},
 ): Promise<AiSearchResult> {
   if (!aiConfigured()) return fallbackSearch(query, candidates);
   const system = `You are the TapOrScan local business search assistant. You help people choose a trusted local business.
@@ -118,7 +129,7 @@ ${JSON.stringify(candidates)}`;
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      { json: true, maxTokens: 700 },
+      { json: true, maxTokens: 700, actor: context.actor },
     );
     const parsed = parseObject<{
       answer?: string;
@@ -126,13 +137,14 @@ ${JSON.stringify(candidates)}`;
       followUp?: string;
     }>(raw);
     const allowed = new Set(candidates.map((candidate) => candidate.id));
+    if (!Array.isArray(parsed.recommended)) return fallbackSearch(query, candidates);
     const recommended = (parsed.recommended ?? [])
       .filter((item) => item.id && allowed.has(item.id))
       .slice(0, 3)
       .map((item) => ({ id: String(item.id), reason: String(item.reason ?? "") }));
     return {
       answer: String(parsed.answer ?? fallbackSearch(query, candidates).answer),
-      recommended: recommended.length ? recommended : fallbackSearch(query, candidates).recommended,
+      recommended,
       followUp: String(parsed.followUp ?? "What matters most: price, timing, or proof of license?"),
       source: "ai",
     };
@@ -148,12 +160,14 @@ export async function aiPromote({
   tone,
   platform,
   context,
+  actor,
 }: {
   business: Pick<Business, "name" | "tagline" | "description" | "serviceArea">;
   kind: "post" | "reply" | "seo" | "caption";
   tone: "friendly" | "professional" | "bold";
   platform: string;
   context?: string;
+  actor?: string;
 }) {
   const prompts: Record<typeof kind, string> = {
     post: `Write a short promotional post for ${platform} announcing what ${business.name} does. Include a clear call to action and 3 relevant hashtags.`,
@@ -185,7 +199,7 @@ Extra context: ${context ?? "none"}`;
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      { maxTokens: 500 },
+      { maxTokens: 500, actor },
     );
     return { text: text.trim(), source: "ai" as const };
   } catch (error) {

@@ -78,14 +78,15 @@ export function ReviewHub({
       return true;
     });
   }, [platforms]);
-  const reviewText = useMemo(
-    () => draft.trim() || `I had a great experience with ${businessName}. I recommend them to neighbors looking for a trusted local business.`,
-    [businessName, draft],
-  );
+  const reviewText = draft.trim();
   const reviewPage = `/business/${businessSlug}#write-review`;
-  const absoluteReviewPage = absoluteUrl(reviewPage) ?? `http://localhost:3000${reviewPage}`;
+  const absoluteReviewPage = absoluteUrl(reviewPage);
 
   async function copyReview() {
+    if (!reviewText) {
+      toast({ title: "Write your review first", description: "Enter your own experience in the box before copying.", tone: "info" });
+      return;
+    }
     const ok = await copyText(reviewText);
     setCopied(ok);
     window.setTimeout(() => setCopied(false), 2500);
@@ -117,7 +118,7 @@ export function ReviewHub({
     if (!href) return;
     // Open synchronously so browsers do not treat this as a popup.
     window.open(href, "_blank", "noopener,noreferrer");
-    void copyText(reviewText).then((ok) => {
+    if (reviewText) void copyText(reviewText).then((ok) => {
       toast({
         title: ok ? `Review copied for ${platform.platform}` : `Opening ${platform.platform}`,
         description: ok

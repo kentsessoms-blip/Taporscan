@@ -1,3 +1,4 @@
+import { getSiteUrl } from "@/lib/utils";
 import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
@@ -30,14 +31,14 @@ export async function GET(request: Request) {
     if (!code || code.length > 4096) return apiError("Google did not return an authorization code. Start again.", 400);
     const businessId = await completeGoogleOAuthCallback(state, code, user, isBusinessOwner);
     await db.insert(auditLogs).values({ userId: user.id, action: "google.callback_success", entity: "business", entityId: businessId, details: { redirectUriMatched: true } });
-    const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin).replace(/\/$/, "");
+    const origin = getSiteUrl();
     return Response.redirect(`${origin}/dashboard/settings?business=${encodeURIComponent(businessId)}&google=connected`, 303);
   } catch (error) {
     const [business] = verified ? await db.select({ slug: businesses.slug }).from(businesses).where(eq(businesses.id, verified.businessId)).limit(1) : [];
     if (business) {
       const user = await getCurrentUser().catch(() => null);
       if (user) await db.insert(auditLogs).values({ userId: user.id, action: "google.callback_failed", entity: "business", entityId: verified!.businessId, details: { message: error instanceof Error ? error.message.slice(0, 200) : "OAuth failed" } }).catch(() => undefined);
-      const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin).replace(/\/$/, "");
+      const origin = getSiteUrl();
       return Response.redirect(`${origin}/dashboard/settings?business=${encodeURIComponent(verified!.businessId)}&google=error`, 303);
     }
     return handleApiError(error);

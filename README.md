@@ -1,5 +1,7 @@
 # TapOrScan
 
+See [TapOrScan.app deployment](PILOT.md) for the domain, Ecosystem access, Google setup and Stripe test steps.
+
 **All Your Business Reviews. One Powerful Platform.**
 
 **Get Found. Get Reviewed. Get Customers.**
@@ -224,6 +226,7 @@ All values live in `.env` (gitignored). `.env.example` is the safe template.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | MySQL connection string. Compose builds it from the `MYSQL_*` values. |
+| `TMG_GATEWAY_TAPORSCAN_TOKEN` | Shared services | Server secret matching the Ecosystem Command Center. TapOrScan has its own credential. Keep all provider keys in their existing stores. |
 | `AUTH_SECRET` | Yes | Long random secret used to sign session JWTs. Changing it logs everyone out. |
 | `COOKIE_SECURE` | Yes | `true` for HTTPS/production, `false` for plain HTTP local development. |
 | `NEXT_PUBLIC_SITE_URL` | Production | Public origin for canonical URLs, Open Graph, sitemap, Stripe returns, QR codes, and review-invite links. |
@@ -296,6 +299,8 @@ Google OAuth/sync is configured but disabled by default. Follow the sourced `GOO
 ```cron
 0 * * * * curl -fsS -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-domain.com/api/cron/google-reviews
 ```
+
+Connections are ordered by oldest attempt, including failures. Locked, demo and unselected accounts are skipped. Encrypted page tokens resume a partial import. Apply migration `0008_google_sync_rotation` before rolling out the updated server.
 
 The callback origin is `https://your-domain.com/api/integrations/google/callback` unless `GOOGLE_OAUTH_REDIRECT_URI` is explicitly set. The exact URI must be registered in Google Cloud. Requested scopes are `openid`, `email`, and Business Profile `business.manage`; the management scope is broader than read-only permission, but the implementation only uses read APIs and never alters Google reviews/replies/listing content. OAuth permission does not replace Google's Business Profile API approval.
 
@@ -398,7 +403,7 @@ To enable live payments:
    ```
 3. Add a webhook endpoint:
    - URL: `https://your-domain.com/api/stripe/webhook`
-   - Events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`
 4. Rebuild/restart after changing environment values.
 
 The webhook is idempotent through `stripe_events`. Subscription upgrades set the plan and status; cancellation behavior is guarded for included locations and legacy plans without a live subscription.

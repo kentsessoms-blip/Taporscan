@@ -4,7 +4,7 @@ import { auditLogs, businesses, payments } from "@/lib/db/schema";
 import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
 import { checkoutSchema } from "@/lib/validation";
 import { apiError, apiOk, handleApiError } from "@/lib/api";
-import { appUrl, getStripe, mockStripe, planPriceId } from "@/lib/stripe";
+import { getStripe, mockStripe, planPriceId, monthlyCents, subscriptionParams, validMonthlyPrice } from "@/lib/stripe";
 
 export async function POST(request: Request) {
   try {
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
         userId: user.id,
         businessId: business.id,
         kind: "SUBSCRIPTION",
-        amountCents: input.plan === "PRO" ? 3999 : 9999,
+        amountCents: monthlyCents(input.plan),
         currency: "usd",
         status: "paid",
         metadata: { plan: input.plan, mode: "mock" },
@@ -34,28 +34,27 @@ export async function POST(request: Request) {
     const stripe = getStripe();
     const priceId = planPriceId(input.plan);
     if (!stripe || !priceId) return apiError("Stripe subscription pricing is not configured.", 503);
+    if (!process.env.STRIPE_WEBHOOK_SECRET) return apiError("Stripe payment verification is not configured.", 503);
+    if (business.stripeSubscriptionId && ["active", "trialing"].includes(business.subscriptionStatus ?? "")) {
+      return apiError("This business already has an active subscription. Manage it from Billing.", 409);
+    }
+    const price = await stripe.prices.retrieve(priceId);
+    if (!validMonthlyPrice(input.plan, price)) return apiError("Payment paused. The Stripe price must match the monthly plan.", 503);
     let customerId = business.stripeCustomerId;
     if (!customerId) {
       const customer = await stripe.customers.create({ email: user.email, name: business.name, metadata: { businessId: business.id, userId: user.id } });
       customerId = customer.id;
       await db.update(businesses).set({ stripeCustomerId: customerId }).where(eq(businesses.id, business.id));
     }
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      customer: customerId,
-      line_items: [{ price: priceId, quantity: 1 }],
-      allow_promotion_codes: true,
-      success_url: `${appUrl()}/dashboard/billing?business=${business.id}&upgraded=1`,
-      cancel_url: `${appUrl()}/dashboard/billing?business=${business.id}&canceled=1`,
-      metadata: { kind: "subscription", businessId: business.id, plan: input.plan, userId: user.id },
-      subscription_data: { metadata: { businessId: business.id, plan: input.plan } },
-    });
+    const session = await stripe.checkout.sessions.create(subscriptionParams({
+      customerId, priceId, userId: user.id, businessId: business.id, plan: input.plan,
+    }));
     await db.insert(payments).values({
       userId: user.id,
       businessId: business.id,
       kind: "SUBSCRIPTION",
       stripeSessionId: session.id,
-      amountCents: input.plan === "PRO" ? 3999 : 9999,
+      amountCents: monthlyCents(input.plan),
       currency: "usd",
       status: "pending",
       metadata: { plan: input.plan },

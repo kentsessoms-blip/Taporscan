@@ -15,7 +15,8 @@ export async function POST(request: Request) {
     if (!limit.allowed) return apiError("AI search is temporarily rate-limited. Try keyword search.", 429);
     const input = aiSearchSchema.parse(await request.json());
 
-    const webPromise = webSearch([input.query, input.city, "local business"].filter(Boolean).join(" "));
+    const actor = clientIp(request);
+    const webPromise = webSearch([input.query, input.city, "local business"].filter(Boolean).join(" "), actor);
     const categories = await getCategories();
     const inferredCategory = input.category
       ? null
@@ -76,11 +77,12 @@ export async function POST(request: Request) {
       rating: Number(business.ratingAvg),
       reviewCount: business.reviewCount,
       verified: business.verified,
-      tagline: business.tagline,
-      services: (business.services ?? []).map((service) => service.name),
+      tagline: business.tagline?.slice(0, 180) ?? null,
+      services: (business.services ?? []).slice(0, 8).map((service) => service.name.slice(0, 60)),
     }));
 
     const answer = await aiSearch(input.query, candidates, {
+      actor,
       city: citySlug,
       category: input.category ?? inferredCategory ?? undefined,
     });

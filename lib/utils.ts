@@ -42,14 +42,29 @@ export function slugify(value: string) {
     .slice(0, 80);
 }
 
+// Client and server use the same public origin. Never print a loopback link
+// on a customer's stand, even if an old development setting is still present.
+export const LIVE_ORIGIN = "https://taporscan.app";
+
+export function siteOrigin(configured: string | undefined, production: boolean) {
+  const fallback = production ? LIVE_ORIGIN : "http://localhost:3000";
+  try {
+    const u = new URL(configured?.trim() || fallback);
+    if (u.username || u.password || u.pathname !== "/" || u.search || u.hash) return fallback;
+    const local = /^(localhost|127\..*|0\.0\.0\.0|\[::1\])$/i.test(u.hostname);
+    if (production && (local || u.protocol !== "https:")) return fallback;
+    return u.protocol === "https:" || (local && u.protocol === "http:") ? u.origin : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  return siteOrigin(process.env.NEXT_PUBLIC_SITE_URL, process.env.NODE_ENV === "production");
 }
 
 export function absoluteUrl(path: string) {
-  const base = getSiteUrl();
-  if (!base) return undefined;
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${getSiteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 export function truncate(value: string, length = 140) {

@@ -1,0 +1,21 @@
+# TapOrScan.app pilot
+
+## Deployment order
+
+1. Back up the existing database and uploads. Keep the existing AUTH_SECRET and INTEGRATION_ENCRYPTION_KEY. Set `NEXT_PUBLIC_SITE_URL=https://taporscan.app` at build time and runtime. Set `COOKIE_SECURE=true`, `DEMO_MODE=false`, `STRIPE_MOCK=false` and `SEED_ON_START=false`. For a new environment, generate independent random secrets and replace every development password.
+2. Apply `pnpm db:migrate` before serving the new code. Migration 0008 adds the last attempt time and encrypted Google review continuation field. With Docker Compose, the migrate service runs automatically. Build the new revision and check the deployment's `/api/health` for service `taporscan`, database `ok` and status `ok`.
+3. Register the apex and www addresses with the production host. Replace only the existing web redirect and parking entries in Namecheap with the host's verified target records. Preserve MX, SPF, DKIM and unrelated verification records. If self-hosting, use the server's actual public IP, set `SITE_ADDRESS=taporscan.app` and a valid ACME email, and configure www with a TLS redirect at the host.
+4. Check `https://taporscan.app/api/health`, sign-in and a review page over HTTPS. Confirm that shared links contain the correct domain before printing any tags.
+
+## Server connections
+
+- Store `TMG_GATEWAY_TAPORSCAN_TOKEN` in the hosting provider's server secrets. Use the same dedicated value in Ecosystem Command Center. When provisioning a replacement, update both together. Keep this off the client and out of Git. The gateway only accepts TapOrScan geocoding, Brave search, and OpenRouter chat. The application can continue local directory search during provider downtime. The default pilot limits are 60 calls per pseudonymous source per hour and 250 total calls per UTC day. These are soft limits.
+- In [Google Cloud](https://console.cloud.google.com/), confirm [Business Profile API approval](https://developers.google.com/my-business/content/prereqs). Enable Account Management, Business Information, and the My Business API for reviews. Register `https://taporscan.app/api/integrations/google/callback` on the web OAuth client. Supply `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `INTEGRATION_ENCRYPTION_KEY` and `CRON_SECRET`. Keep sync disabled until approved.
+- In Dashboard → Settings, connect the authorized Google owner or manager and select the verified location. Confirm the name and address, especially for businesses with multiple locations. Set `GOOGLE_REVIEW_SYNC_ENABLED=true` and restart. Run a manual sync to verify the private owner view. Schedule one hourly bearer-authenticated POST to `/api/cron/google-reviews`, or use `docker compose --profile google-reviews up -d --build` for the optional internal worker. Use only one scheduler. Review jobs rotate past failures and resume saved pages. The purge still runs when provider sync is disabled.
+- Use [Stripe test mode](https://docs.stripe.com/testing) first. Configure a licensed USD monthly price of 3999 cents with `STRIPE_PRICE_PRO`, the matching test `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET`. At `https://taporscan.app/api/stripe/webhook` subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated` and `customer.subscription.deleted`. Verify a test purchase, delivery retries and cancellation. Keep live charges off during the pilot.
+
+## JTR Truck Repair
+
+Use an isolated test database for synthetic reviews. The production listing needs an authorized owner and confirmation of the real Raleigh address, contact information and platform links. Leave any unconfirmed links blank. Create a tag pointing to **Review**, download its QR image and encode the same `/s/{code}` link on the NFC tag. Open both from a phone, confirm the correct review form, and compare scan counts and review activity in the owner dashboard. Keep synthetic reviews off public profiles.
+
+Run `pnpm typecheck` and `pnpm build`. To exercise all application and database tests, point `DATABASE_URL` at an empty local test database with “test” in its name, migrate, set a throwaway `AUTH_SECRET` and run `RUN_DATABASE_TESTS=true node --import tsx --test --test-concurrency=1 tests/*.test.ts`. The Google fixtures use simulated provider responses.

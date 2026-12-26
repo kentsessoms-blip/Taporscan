@@ -114,6 +114,28 @@ export function BusinessForm({
     country: "United States",
     countryCode: "US",
   });
+  const [checkingAddress, setCheckingAddress] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ query: string; message: string } | null>(null);
+  const city = cityMode === "new" ? newCity : cities.find(item => item.id === form.cityId);
+  const addressQuery = [form.address.trim(), city?.name, city?.stateCode, form.postalCode.trim()].filter(Boolean).join(", ");
+  async function checkAddress() {
+    setCheckingAddress(true);
+    setSuggestion(null);
+    try {
+      const response = await fetch("/api/addresses/check", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q: addressQuery }),
+      });
+      const data = await response.json();
+      const message = data.label ? `HERE suggests ${data.label}. Check the street and ZIP code before saving.`
+        : data.error || "No exact address match. Check the address or enter it manually.";
+      setSuggestion({ query: addressQuery, message });
+    } catch {
+      setSuggestion({ query: addressQuery, message: "Address lookup is currently unavailable. You can still save your address." });
+    } finally {
+      setCheckingAddress(false);
+    }
+  }
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -287,6 +309,12 @@ export function BusinessForm({
           <div className="flex items-end">
             <Button type="button" variant="outline" size="sm" onClick={captureLocation} className="w-full"><LocateFixed className="h-3.5 w-3.5" /> Use my current location</Button>
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" size="sm" disabled={checkingAddress || !city?.name || form.address.trim().length < 3} onClick={checkAddress}>
+            <MapPin className="h-3.5 w-3.5" /> {checkingAddress ? "Checking…" : "Check address with HERE"}
+          </Button>
+          <p role="status" className="text-xs text-muted">{suggestion?.query === addressQuery ? suggestion.message : "Optional. Sends only your business address for lookup."}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><Label htmlFor="lat">Latitude</Label><Input id="lat" inputMode="decimal" value={form.lat} onChange={(e) => set("lat", e.target.value)} placeholder="37.973500" /></div>

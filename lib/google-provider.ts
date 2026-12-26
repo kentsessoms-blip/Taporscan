@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/utils";
 import { z } from "zod";
 import { SignJWT, jwtVerify } from "jose";
 import { encryptionConfigured } from "@/lib/crypto";
@@ -20,7 +21,7 @@ export function googleReviewSyncEnabled() {
 }
 export function googleRedirectUri() {
   if (process.env.GOOGLE_OAUTH_REDIRECT_URI) return process.env.GOOGLE_OAUTH_REDIRECT_URI.replace(/\/$/, "");
-  return `${(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/integrations/google/callback`;
+  return absoluteUrl("/api/integrations/google/callback");
 }
 function oauthSecret() {
   const secret = process.env.AUTH_SECRET;
@@ -102,7 +103,9 @@ function googleError(status: number, payload: unknown) {
   }
   return `Google API request failed with status ${status}.`;
 }
-class GoogleRequestError extends Error {}
+export class GoogleRequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
 export async function googleRequest<T>(url: string, accessToken: string, init: RequestInit = {}, fetchImpl: typeof fetch = fetch): Promise<T> {
   if (!url.startsWith("https://")) throw new Error("Invalid Google API endpoint.");
   let lastError: unknown;
@@ -111,7 +114,7 @@ export async function googleRequest<T>(url: string, accessToken: string, init: R
       const response = await fetchImpl(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(20_000) });
       const payload = await response.json().catch(() => null);
       if (response.ok) return payload as T;
-      lastError = new GoogleRequestError(googleError(response.status, payload));
+      lastError = new GoogleRequestError(googleError(response.status, payload), response.status);
       if (response.status !== 429 && response.status < 500) throw lastError;
       if (attempt < 2) {
         const retryAfter = Number(response.headers.get("retry-after"));
@@ -140,7 +143,9 @@ export async function listGoogleAccounts(accessToken: string, fetchImpl: typeof 
   }
   throw new Error("Too many Google accounts. Ask an administrator to configure a single account.");
 }
-const locationsSchema = z.object({ locations: z.array(z.object({ name: z.string().regex(LOCATION_PATTERN), title: z.string().optional(), websiteUri: z.string().optional() })).default([]), nextPageToken: z.string().optional() });
+// Business Information v1 returns locations/{id}. Reviews v4 needs the
+// selected account prefixed to the location. Never accept a different parent.
+const locationsSchema = z.object({ locations: z.array(z.object({ name: z.string().regex(/^(?:accounts\/\d+\/)?locations\/[A-Za-z0-9_-]+$/), title: z.string().optional(), websiteUri: z.string().optional() })).default([]), nextPageToken: z.string().optional() });
 export async function listGoogleLocations(accessToken: string, accountResource: string, fetchImpl: typeof fetch = fetch) {
   if (!ACCOUNT_PATTERN.test(accountResource)) throw new Error("Select a valid Google account.");
   const locations: { resource: string; title: string; website: string | null }[] = [];
@@ -148,7 +153,11 @@ export async function listGoogleLocations(accessToken: string, accountResource: 
   for (let page = 0; page < 10; page += 1) {
     const query = new URLSearchParams({ pageSize: "100", readMask: "name,title,websiteUri", ...(pageToken ? { pageToken } : {}) });
     const data = locationsSchema.parse(await googleRequest(`${GOOGLE_LOCATIONS_URL}/${accountResource}/locations?${query}`, accessToken, {}, fetchImpl));
-    locations.push(...data.locations.map((location) => ({ resource: location.name, title: location.title ?? "Unnamed Google location", website: location.websiteUri ?? null })));
+    for (const location of data.locations) {
+      const resource = location.name.startsWith("locations/") ? `${accountResource}/${location.name}` : location.name;
+      if (!resource.startsWith(`${accountResource}/locations/`)) throw new Error("Google location belongs to a different account.");
+      locations.push({ resource, title: location.title ?? "Unnamed Google location", website: location.websiteUri ?? null });
+    }
     pageToken = data.nextPageToken;
     if (!pageToken) return locations;
     await new Promise((resolve) => setTimeout(resolve, 200));
@@ -174,17 +183,20 @@ export function parseGoogleReviewPage(payload: unknown): GoogleReviewPage {
   for (const review of parsed.reviews) if (!unique.has(review.name)) unique.set(review.name, review);
   return { ...parsed, reviews: Array.from(unique.values()) };
 }
-export async function listGoogleReviews(accessToken: string, locationResource: string, fetchImpl: typeof fetch = fetch, maxPages = 5) {
+export async function listGoogleReviews(accessToken: string, locationResource: string, fetchImpl: typeof fetch = fetch, maxPages = 5, resume?: string) {
   if (!LOCATION_PATTERN.test(locationResource)) throw new Error("Select an authorized Google location first.");
   const pages: GoogleReviewPage[] = [];
-  let pageToken: string | undefined;
+  let pageToken = resume;
   for (let page = 0; page < maxPages; page += 1) {
     const query = new URLSearchParams({ pageSize: "50", orderBy: "updateTime desc", ...(pageToken ? { pageToken } : {}) });
     const data = parseGoogleReviewPage(await googleRequest(`${GOOGLE_REVIEWS_URL}/${locationResource}/reviews?${query}`, accessToken, {}, fetchImpl));
+    if (data.reviews.some(review => !review.name.startsWith(`${locationResource}/reviews/`))) {
+      throw new Error("A Google review belongs to a different location.");
+    }
     pages.push(data);
     pageToken = data.nextPageToken;
     if (!pageToken) return { pages, complete: true };
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  return { pages, complete: false };
+  return { pages, complete: false, nextPageToken: pageToken };
 }

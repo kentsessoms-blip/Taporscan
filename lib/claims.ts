@@ -52,7 +52,9 @@ export async function getClaimForUser(businessId: string, userId: string) {
     .select()
     .from(claimRequests)
     .where(and(eq(claimRequests.businessId, businessId), eq(claimRequests.userId, userId)))
-    .orderBy(desc(claimRequests.createdAt))
+    // MySQL stores createdAt to the second. Prefer the active request when
+    // a cancellation and a replacement were recorded in the same second.
+    .orderBy(desc(claimRequests.createdAt), desc(inArray(claimRequests.status, ["PENDING", "VERIFIED"])), desc(claimRequests.id))
     .limit(1);
   return claim ?? null;
 }
