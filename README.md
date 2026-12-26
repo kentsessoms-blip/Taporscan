@@ -60,7 +60,7 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 
 - **Next.js 15** App Router, React 19, TypeScript
 - **Tailwind CSS 3** design system with premium white/royal-blue styling, light mode default and dark mode
-- **MySQL 8** with **Drizzle ORM** migrations (39 tables; latest migration `0007`)
+- **MySQL 8** with **Drizzle ORM** migrations (39 tables; latest migration `0008`)
 - **Custom auth**: bcrypt passwords, signed JWT session cookie (`jose`), role-based admin access, business-membership ownership checks
 - **Business ownership**: one-time hashed contact proof, per-business transactional locks, admin approval; ownership verification is separate from identity/license/insurance verification
 - **Google Business Profile**: OAuth 2.0, encrypted tokens, stable v4 read-only Reviews API, temporary policy-compliant performance copies, protected expiry cron
@@ -226,7 +226,7 @@ All values live in `.env` (gitignored). `.env.example` is the safe template.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | MySQL connection string. Compose builds it from the `MYSQL_*` values. |
-| `TMG_GATEWAY_TAPORSCAN_TOKEN` | Shared services | Server secret matching the Ecosystem Command Center. TapOrScan has its own credential. Keep all provider keys in their existing stores. |
+| `TMG_GATEWAY_TAPORSCAN_TOKEN` | Shared services | Dedicated server credential. Store its verification hash in the Ecosystem Command Center. Keep all provider keys in their existing stores. |
 | `AUTH_SECRET` | Yes | Long random secret used to sign session JWTs. Changing it logs everyone out. |
 | `COOKIE_SECURE` | Yes | `true` for HTTPS/production, `false` for plain HTTP local development. |
 | `NEXT_PUBLIC_SITE_URL` | Production | Public origin for canonical URLs, Open Graph, sitemap, Stripe returns, QR codes, and review-invite links. |
