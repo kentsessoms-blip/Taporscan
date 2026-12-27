@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
+import { catalog, normalizeCategory } from "./category-catalog";
 
 export type BusinessCardData = {
   business: s.Business;
@@ -240,12 +241,15 @@ export async function searchBusinesses(params: SearchParams) {
   ];
   if (params.q) {
     const term = `%${params.q}%`;
+    const phrase = normalizeCategory(params.q);
+    const alias = phrase && catalog.find(item => item.aliases.some(a => normalizeCategory(a) === phrase));
     conditions.push(
       or(
         like(s.businesses.name, term),
         like(s.businesses.tagline, term),
         like(s.businesses.description, term),
         like(s.categories.name, term),
+        alias ? eq(s.categories.slug, alias.slug) : undefined,
         like(s.cities.name, term),
       ) as SQL,
     );
@@ -381,7 +385,8 @@ export async function getCategoryStats(categoryId: string) {
       reviews: sql<number>`coalesce(sum(${s.businesses.reviewCount}), 0)`,
     })
     .from(s.businesses)
-    .where(and(eq(s.businesses.categoryId, categoryId), eq(s.businesses.status, "ACTIVE")));
+    .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
+    .where(and(eq(s.businesses.categoryId, categoryId), eq(s.businesses.status, "ACTIVE"), eq(s.cities.status, "ACTIVE")));
   return {
     businesses: Number(row?.businesses ?? 0),
     verified: Number(row?.verified ?? 0),
@@ -448,13 +453,14 @@ export async function getCategoriesWithCounts() {
   return db
     .select({
       category: s.categories,
-      count: sql<number>`count(${s.businesses.id})`,
+      count: sql<number>`count(${s.cities.id})`,
     })
     .from(s.categories)
     .leftJoin(
       s.businesses,
       and(eq(s.businesses.categoryId, s.categories.id), eq(s.businesses.status, "ACTIVE")),
     )
+    .leftJoin(s.cities, and(eq(s.businesses.cityId, s.cities.id), eq(s.cities.status, "ACTIVE")))
     .groupBy(s.categories.id)
     .orderBy(asc(s.categories.sortOrder), asc(s.categories.name));
 }

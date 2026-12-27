@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryOptions } from "@/components/category-options";
 import { useEffect, useState } from "react";
 import { MapPin, Mic, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
@@ -158,11 +159,7 @@ export function SearchBar({
             className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-4 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
           >
             <option value="">Category</option>
-            {categories.map((category) => (
-              <option key={category.slug} value={category.slug}>
-                {category.name}
-              </option>
-            ))}
+            <CategoryOptions categories={categories} mode="slug" />
           </select>
         </label>
         <Button type="submit" size="lg" className={cn("col-span-2 h-11 px-4", hero ? "lg:col-span-1" : "sm:col-span-1")}>

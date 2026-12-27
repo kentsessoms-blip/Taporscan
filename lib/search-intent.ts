@@ -1,45 +1,27 @@
-export type CategoryHint = {
-  slug: string;
-  name: string;
-};
+import { catalogEntry, normalizeCategory } from "./category-catalog";
 
-/**
- * Common ways people describe a job. The keys are category slugs used by the
- * seeded directory; custom categories still match by their name or slug.
- */
-const categoryKeywords: Record<string, string[]> = {
-  roofing: ["roof", "roofing", "shingle", "shingles", "gutter", "storm damage"],
-  plumbing: ["plumber", "plumbing", "pipe", "pipes", "drain", "faucet", "water heater", "clog", "sewer"],
-  "hvac-heating": ["hvac", "heating", "furnace", "air conditioning", "heat pump", "duct", "ac repair"],
-  "solar-energy": ["solar", "panel", "panels", "battery", "inverter", "ev charger", "energy audit"],
-  dental: ["dentist", "dental", "tooth", "teeth", "cavity", "hygienist", "orthodont"],
-  "coffee-cafes": ["coffee", "cafe", "espresso", "latte", "bakery", "roaster"],
-  "auto-repair": ["mechanic", "auto repair", "car repair", "brake", "tire", "oil change", "transmission"],
-  "garden-landscaping": ["landscap", "garden", "lawn", "tree service", "irrigation", "yard work"],
-  "bike-shops": ["bike", "bicycle", "tune-up", "cycling", "e-bike"],
-  "flowers-gifts": ["florist", "flower", "bouquet", "gift"],
-  "fitness-wellness": ["gym", "fitness", "physical therapy", "massage", "yoga", "wellness"],
-  restaurants: ["restaurant", "dinner", "lunch", "food", "eat", "dining"],
-};
+export type CategoryHint = { slug: string; name: string };
 
-export function inferCategorySlug(
-  query: string,
-  categories: CategoryHint[],
-): string | null {
-  const text = query.toLowerCase();
-  const bySlug = new Map(categories.map((category) => [category.slug, category]));
-
+/** Prefer the most specific complete phrase. A truck tire shop beats a tire
+ * shop, and "bar" must never select a pub for a barbershop request. */
+export function inferCategorySlug(query: string, categories: CategoryHint[]): string | null {
+  const text = " " + normalizeCategory(query) + " ";
+  let best = 0;
+  let slug: string | null = null;
   for (const category of categories) {
-    const name = category.name.toLowerCase();
-    const slugWords = category.slug.replaceAll("-", " ");
-    if (text.includes(name) || text.includes(slugWords)) return category.slug;
+    const entry = catalogEntry(category);
+    const phrases = [category.name, category.slug, ...(entry?.aliases ?? [])];
+    let score = 0;
+    for (const [index, raw] of phrases.entries()) {
+      const phrase = normalizeCategory(raw);
+      if (!phrase || !text.includes(" " + phrase + " ")) continue;
+      const points = phrase.split(" ").length * 100 + Math.min(phrase.length, 75) + (index < 2 ? 8 : 0);
+      score = Math.max(score, points);
+    }
+    if (score > best) {
+      best = score;
+      slug = category.slug;
+    }
   }
-
-  let best: { slug: string; score: number } | null = null;
-  for (const [slug, keywords] of Object.entries(categoryKeywords)) {
-    if (!bySlug.has(slug)) continue;
-    const score = keywords.reduce((total, keyword) => (text.includes(keyword) ? total + 1 : total), 0);
-    if (score > 0 && (!best || score > best.score)) best = { slug, score };
-  }
-  return best?.slug ?? null;
+  return slug;
 }

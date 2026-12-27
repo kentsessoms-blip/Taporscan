@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryOptions } from "@/components/category-options";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ExternalLink, Loader2, LocateFixed, MapPin, Plus, Save, Trash2 } from "lucide-react";
@@ -96,16 +97,18 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 export function BusinessForm({
+  initialCategoryId = "",
   business,
   categories,
   cities,
 }: {
+  initialCategoryId?: string;
   business?: Business | null;
   categories: BusinessOption[];
   cities: BusinessOption[];
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<FormState>(() => initial(business));
+  const [form, setForm] = useState<FormState>(() => ({ ...initial(business), categoryId: business?.categoryId ?? initialCategoryId }));
   const [cityMode, setCityMode] = useState<"existing" | "new">(cities.length ? "existing" : "new");
   const [newCity, setNewCity] = useState<CityRequestState>({
     name: "",
@@ -235,7 +238,7 @@ export function BusinessForm({
           <Label htmlFor="categoryId">Primary category</Label>
           <select id="categoryId" value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
             <option value="">Choose a category</option>
-            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            <CategoryOptions categories={categories} mode="id" />
           </select>
         </div>
         <div><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={(e) => set("description", e.target.value)} rows={5} required minLength={20} maxLength={8000} placeholder="What you do, who you serve, what makes your work different, and how customers can get started." /><p className="mt-1 text-[10px] text-muted">{form.description.length} characters · aim for 200–600</p></div>

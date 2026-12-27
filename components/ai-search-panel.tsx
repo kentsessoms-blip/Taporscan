@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryOptions } from "@/components/category-options";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Globe2, Loader2, MapPin, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
@@ -139,9 +140,7 @@ export function AiSearchPanel({
               aria-label="AI search category"
             >
               <option value="">Any category</option>
-              {categories.map((item) => (
-                <option key={item.slug} value={item.slug}>{item.name}</option>
-              ))}
+              <CategoryOptions categories={categories} mode="slug" />
             </select>
             <Button type="submit" disabled={loading} className="h-10 w-full shrink-0 sm:w-auto">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}

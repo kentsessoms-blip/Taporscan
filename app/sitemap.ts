@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { businesses, categories, cities } from "@/lib/db/schema";
 import { getSiteUrl } from "@/lib/utils";
@@ -32,7 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from(businesses)
       .where(eq(businesses.status, "ACTIVE")),
     db.select({ slug: cities.slug }).from(cities).where(eq(cities.status, "ACTIVE")),
-    db.select({ slug: categories.slug }).from(categories),
+    db.selectDistinct({ slug: categories.slug }).from(categories)
+      .innerJoin(businesses, eq(businesses.categoryId, categories.id))
+      .innerJoin(cities, eq(cities.id, businesses.cityId))
+      .where(and(eq(businesses.status, "ACTIVE"), eq(cities.status, "ACTIVE"))),
   ]);
   return [
     ...staticPaths.map((path) => ({

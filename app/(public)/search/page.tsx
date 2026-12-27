@@ -1,3 +1,4 @@
+import { CategoryOptions } from "@/components/category-options";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -108,7 +109,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <label htmlFor="filter-category" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Category</label>
         <select id="filter-category" name="category" defaultValue={category ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
           <option value="">All categories</option>
-          {categories.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
+          <CategoryOptions categories={categories} mode="slug" />
         </select>
       </div>
       <div>

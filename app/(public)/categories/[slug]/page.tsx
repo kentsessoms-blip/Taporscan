@@ -12,12 +12,12 @@ import {
   Star,
 } from "lucide-react";
 import { BusinessListCard } from "@/components/business-card";
+import { categoryGroup } from "@/lib/category-catalog";
 import { CategoryIcon } from "@/components/logo";
 import { SearchBar } from "@/components/search-bar";
 import { Badge, buttonClasses, Card, EmptyState, SectionHeading } from "@/components/ui/primitives";
 import {
   getBusinessesForCategory,
-  getCategories,
   getCategoriesWithCounts,
   getCategoryBySlug,
   getCategoryStats,
@@ -34,7 +34,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
   if (!category) return { title: "Category not found", robots: { index: false, follow: false } };
+  const stats = await getCategoryStats(category.id);
   return buildMetadata({
+    noIndex: stats.businesses === 0,
     title: `${category.name} businesses near you`,
     description:
       category.description ??
@@ -54,7 +56,10 @@ export default async function CategoryPage({ params }: PageProps) {
     getCities(),
     getCategoriesWithCounts(),
   ]);
-  const related = allCategories.filter((item) => item.category.id !== category.id).slice(0, 6);
+  const related = allCategories
+    .filter(item => item.category.id !== category.id && categoryGroup(item.category) === categoryGroup(category))
+    .sort((a, b) => Number(b.count) - Number(a.count) || a.category.name.localeCompare(b.category.name, "en"))
+    .slice(0, 6);
 
   return (
     <>
@@ -112,7 +117,7 @@ export default async function CategoryPage({ params }: PageProps) {
             <SectionHeading
               eyebrow="Compare locally"
               title={`${category.name} businesses`}
-              description={`${businesses.length} published ${businesses.length === 1 ? "profile" : "profiles"} in ${categoryCities.length} ${categoryCities.length === 1 ? "city" : "cities"}. Organic results are ordered by featured status, TapScore, and rating — not by who pays the most.`}
+              description={`${stats.businesses} published ${stats.businesses === 1 ? "profile" : "profiles"} in ${categoryCities.length} ${categoryCities.length === 1 ? "city" : "cities"}. Featured profiles appear first, then results are sorted by rating.`}
               action={
                 <Link href={`/search?category=${category.slug}`} className={buttonClasses({ variant: "outline", size: "sm" })}>
                   <Search className="h-3.5 w-3.5" /> Search this category
@@ -129,7 +134,7 @@ export default async function CategoryPage({ params }: PageProps) {
                   icon={<CategoryIcon name={category.icon} className="h-6 w-6" />}
                   title={`No ${category.name.toLowerCase()} profiles yet`}
                   description="This category is open for local businesses. Add a free profile and be the first trusted option."
-                  action={<Link href="/register" className={buttonClasses()}>Add your business</Link>}
+                  action={<Link href={`/dashboard/new?category=${encodeURIComponent(category.slug)}`} className={buttonClasses()}>Add your business</Link>}
                 />
               </div>
             )}
@@ -159,11 +164,11 @@ export default async function CategoryPage({ params }: PageProps) {
               <div className="mt-3 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted">Average rating</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-foreground"><Star className="h-3.5 w-3.5 fill-warning text-warning" /> {stats.avgRating.toFixed(1)}</span>
+                  <span className="inline-flex items-center gap-1 font-bold text-foreground"><Star className="h-3.5 w-3.5 fill-warning text-warning" /> {stats.reviews > 0 ? stats.avgRating.toFixed(1) : "—"}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted">Verification coverage</span>
-                  <span className="font-bold text-foreground">{stats.businesses ? Math.round((stats.verified / stats.businesses) * 100) : 0}%</span>
+                  <span className="font-bold text-foreground">{stats.businesses ? `${Math.round((stats.verified / stats.businesses) * 100)}%` : "—"}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted">Published reviews</span>
@@ -178,6 +183,7 @@ export default async function CategoryPage({ params }: PageProps) {
             <Card className="p-5">
               <h2 className="text-sm font-bold text-foreground">Related categories</h2>
               <div className="mt-3 space-y-1">
+                {!related.length && <Link href="/categories" className="text-sm text-brand">View all categories</Link>}
                 {related.map(({ category: item, count }) => (
                   <Link key={item.id} href={`/categories/${item.slug}`} className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs text-muted transition hover:bg-surface hover:text-foreground">
                     <CategoryIcon name={item.icon} className="h-3.5 w-3.5 text-brand" />
