@@ -1,5 +1,7 @@
 "use client";
 
+import { LocationField } from "@/components/location-field";
+import { cityLabel } from "@/lib/directory-location";
 import { CategoryOptions } from "@/components/category-options";
 import { useEffect, useState } from "react";
 import { MapPin, Mic, Search, Sparkles } from "lucide-react";
@@ -32,10 +34,11 @@ export function SearchBar({
 }: {
   categories: Pick<Category, "slug" | "name">[];
   cities: Pick<City, "slug" | "name" | "stateCode">[];
-  defaults?: { q?: string; city?: string; category?: string };
+  defaults?: { q?: string; city?: string; category?: string; where?: string; minRating?: string; verified?: boolean; sort?: string };
   variant?: "hero" | "compact";
   className?: string;
 }) {
+  const current = cities.find(c => c.slug === defaults?.city);
   const hero = variant === "hero";
   const [aiMode, setAiMode] = useState(hero);
   const [query, setQuery] = useState(defaults?.q ?? "");
@@ -106,13 +109,16 @@ export function SearchBar({
         </div>
       ) : null}
 
+      {defaults?.minRating && <input type="hidden" name="minRating" value={defaults.minRating} />}
+      {defaults?.verified && <input type="hidden" name="verified" value="1" />}
+      {defaults?.sort && <input type="hidden" name="sort" value={defaults.sort} />}
       {aiMode ? <input type="hidden" name="ai" value="1" /> : null}
 
       <div className={cn("grid grid-cols-2 gap-2", hero ? "lg:grid-cols-[1.5fr_0.9fr_0.9fr_auto]" : "sm:grid-cols-[1.5fr_1fr_1fr_auto]")}>
         <label className={cn("relative col-span-2 flex items-center", hero ? "lg:col-span-1" : "sm:col-span-1")}>
           <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-muted" />
           <input
-            name="q"
+            name="q" maxLength={500}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={aiMode ? "Describe what you need…" : "What do you need?"}
@@ -134,21 +140,10 @@ export function SearchBar({
             </button>
           ) : null}
         </label>
-        <label className="relative flex items-center border-line sm:border-l">
+        <label className="relative col-span-2 flex min-w-0 items-center border-line sm:col-span-1 sm:border-l">
           <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
-          <select
-            name="city"
-            defaultValue={defaults?.city ?? ""}
-            aria-label="City"
-            className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-4 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
-          >
-            <option value="">City</option>
-            {cities.map((city) => (
-              <option key={city.slug} value={city.slug}>
-                {city.name}, {city.stateCode}
-              </option>
-            ))}
-          </select>
+          <LocationField cities={cities} initial={defaults?.where ?? (current ? cityLabel(current) : defaults?.city)}
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-transparent pl-8 pr-2 text-[13px] font-medium text-foreground outline-none focus:ring-2 focus:ring-brand" />
         </label>
         <label className="relative flex items-center border-line sm:border-l">
           <Sparkles className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
@@ -171,8 +166,8 @@ export function SearchBar({
         <p className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[11px] text-muted">
           <Sparkles className="h-3 w-3 shrink-0 text-brand" />
           {aiMode
-            ? "TapOrScan AI reads the job, filters by city and category, and explains every recommendation."
-            : "Tip: describe the job in your own words. TapOrScan AI will translate it into the right category."}
+            ? "Search across all 50 states and DC. Enter a city, state or ZIP to narrow the results."
+            : "Try “truck repair in Raleigh, NC” or “barber near 10001”."}
         </p>
       ) : null}
     </form>

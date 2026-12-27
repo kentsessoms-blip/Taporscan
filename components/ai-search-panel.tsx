@@ -1,5 +1,7 @@
 "use client";
 
+import { LocationField } from "@/components/location-field";
+import { cityLabel } from "@/lib/directory-location";
 import { CategoryOptions } from "@/components/category-options";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -35,6 +37,7 @@ export function AiSearchPanel({
   initialQuery = "",
   initialCity = "",
   initialCategory = "",
+  minRating, verified,
   autoRun = false,
   className,
 }: {
@@ -44,10 +47,13 @@ export function AiSearchPanel({
   initialCity?: string;
   initialCategory?: string;
   autoRun?: boolean;
+  minRating?: number;
+  verified?: boolean;
   className?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
-  const [city, setCity] = useState(initialCity);
+  const initialChoice = cities.find(c => c.slug === initialCity);
+  const [city, setCity] = useState(initialChoice ? cityLabel(initialChoice) : initialCity);
   const [category, setCategory] = useState(initialCategory);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -60,11 +66,12 @@ export function AiSearchPanel({
       return;
     }
     setLoading(true);
+    setResult(null);
     try {
       const response = await fetch("/api/ai/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, city, category }),
+        body: JSON.stringify({ query, where: city, category, minRating, verified }),
       });
       const data = (await response.json()) as Result & { error?: string };
       if (!response.ok) throw new Error(data.error ?? "AI search failed");
@@ -106,7 +113,7 @@ export function AiSearchPanel({
               <Badge tone="brand">Beta</Badge>
             </div>
             <p className="mt-0.5 text-xs leading-5 text-muted">
-              Describe the job in your own words. We only recommend real, published profiles.
+              Search all 50 states and DC. Only published profiles qualify for recommendations.
             </p>
           </div>
         </div>
@@ -114,7 +121,7 @@ export function AiSearchPanel({
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-brand" />
             <textarea
-              value={query}
+              value={query} maxLength={500}
               onChange={(event) => setQuery(event.target.value)}
               rows={2}
               placeholder="e.g. My roof is leaking after the storm and I need someone who can inspect it this week"
@@ -122,17 +129,8 @@ export function AiSearchPanel({
             />
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <select
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              className={cn(inputClasses(), "h-10 min-w-0 text-xs")}
-              aria-label="AI search city"
-            >
-              <option value="">Any city</option>
-              {cities.map((item) => (
-                <option key={item.slug} value={item.slug}>{item.name}, {item.stateCode}</option>
-              ))}
-            </select>
+            <LocationField cities={cities} value={city} onChange={setCity} label="AI search city, state or ZIP code"
+              className={cn(inputClasses(), "h-10 min-w-0 text-xs")} />
             <select
               value={category}
               onChange={(event) => setCategory(event.target.value)}
@@ -174,7 +172,7 @@ export function AiSearchPanel({
                     {item.business.verified ? <ShieldCheck className="h-3.5 w-3.5 text-success" /> : null}
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    {item.category.name} · {item.city.name}
+                    {item.category.name} · {item.city.name}, {item.city.stateCode}
                   </p>
                   <p className="mt-1 text-xs leading-5 text-muted">{item.reason}</p>
                   <div className="mt-1 flex items-center gap-2 text-[10px] text-muted">

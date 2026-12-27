@@ -1,17 +1,15 @@
+import { locationLabel, locationQuery, mapsSearch, resolveDirectorySearch, US_STATES } from "@/lib/directory-location";
+import { NationwideResults } from "@/components/nationwide-results";
 import { CategoryOptions } from "@/components/category-options";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   MapPin,
-  Search as SearchIcon,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Star,
-  Store,
   X,
 } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
@@ -19,7 +17,7 @@ import { AiSearchPanel } from "@/components/ai-search-panel";
 import { BusinessListCard } from "@/components/business-card";
 import { ComparePicker } from "@/components/compare-picker";
 import { SearchBar } from "@/components/search-bar";
-import { buttonClasses, EmptyState, Badge } from "@/components/ui/primitives";
+import { buttonClasses, Badge } from "@/components/ui/primitives";
 import { getCategories, getCities, searchBusinesses } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -29,6 +27,8 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   q?: string;
   city?: string;
+  where?: string;
+  state?: string;
   category?: string;
   zip?: string;
   minRating?: string;
@@ -40,44 +40,51 @@ type SearchParams = Promise<{
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const params = await searchParams;
-  const q = params.q?.trim();
+  const q = normalize(params.q);
   return buildMetadata({
-    title: q ? `Search results for “${q}”` : "Search local businesses",
+    title: q ? `Search results for “${q}”` : "Nationwide business search",
     description: q
       ? `Compare verified local businesses for “${q}” on TapOrScan. See reviews, TapScores, and contact details.`
       : "Search verified local businesses by category, city, rating, and review quality. Use AI search to describe the job in plain language.",
     path: "/search",
-    noIndex: Boolean(q),
+    noIndex: Object.values(params).some(Boolean),
   });
 }
 
-function normalize(value: string | undefined) {
-  return value?.trim() || undefined;
+function normalize(value: unknown) {
+  const first = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" ? first.trim().slice(0,500) || undefined : undefined;
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const q = normalize(params.q);
-  const city = normalize(params.city);
+  const [categories, cities] = await Promise.all([getCategories(), getCities()]);
+  const { q, loc } = resolveDirectorySearch({
+    q: normalize(params.q), where: normalize(params.where), city: normalize(params.city),
+    state: normalize(params.state), zip: normalize(params.zip),
+  }, cities);
+  const where = locationLabel(loc);
   const category = normalize(params.category);
-  const zip = normalize(params.zip)?.slice(0, 5);
-  const ai = params.ai === "1";
-  const minRating = params.minRating ? Number(params.minRating) : undefined;
+  const categoryName = categories.find(item => item.slug === category)?.name;
+  const ai = params.ai === "1" && q.length >= 2 && !loc.error;
+  const stars = Number(normalize(params.minRating));
+  const minRating = [3,4,4.5].includes(stars) ? stars : undefined;
   const verified = params.verified === "1";
-  const sort = (params.sort as "relevance" | "rating" | "reviews" | "newest" | undefined) ?? "relevance";
-  const page = Math.max(1, Number(params.page) || 1);
-
-  const [categories, cities, results] = await Promise.all([
-    getCategories(),
-    getCities(),
-    searchBusinesses({ q, city, category, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
-  ]);
+  const sort = params.sort === "reviews" || params.sort === "rating" || params.sort === "newest" ? params.sort : "relevance";
+  const pageNo = Number(normalize(params.page));
+  const page = Number.isSafeInteger(pageNo) && pageNo > 0 && pageNo < 1000000 ? pageNo : 1;
+  const results = await searchBusinesses({
+    q, category, location: loc, minRating, verified, sort, page, perPage: 12, excludeDemo: true,
+  });
+  const service = [q, categoryName].filter((v,i,a) => v && a.indexOf(v) === i).join(" ").slice(0,500);
+  const maps = mapsSearch(locationQuery(service || "local businesses",loc));
+  const locationInput = loc.error ? normalize(params.where) || normalize(params.zip) || where : where;
+  const baseKey = JSON.stringify([q,where,category,ai,minRating,verified,sort,page,loc.error]);
 
   const activeFilters = [
     q ? { label: `“${q}”`, key: "q" } : null,
-    city ? { label: cities.find((item) => item.slug === city)?.name ?? city, key: "city" } : null,
+    where ? { label: where, key: "where" } : null,
     category ? { label: categories.find((item) => item.slug === category)?.name ?? category, key: "category" } : null,
-    zip ? { label: `ZIP ${zip}`, key: "zip" } : null,
     minRating ? { label: `${minRating}+ stars`, key: "minRating" } : null,
     verified ? { label: "Verified only", key: "verified" } : null,
   ].filter((item): item is { label: string; key: string } => Boolean(item));
@@ -86,9 +93,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     const next = new URLSearchParams();
     const values: Record<string, string | undefined> = {
       q,
-      city,
+      where,
       category,
-      zip,
       minRating: minRating ? String(minRating) : undefined,
       verified: verified ? "1" : undefined,
       sort: sort === "relevance" ? undefined : sort,
@@ -102,30 +108,37 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     return query ? `/search?${query}` : "/search";
   }
 
-  const filterForm = (
-    <form action="/search" method="get" className="space-y-4">
+  const filterForm = (prefix: string) => (
+    <form key={baseKey + prefix} action="/search" method="get" className="space-y-4">
+      {sort !== "relevance" && <input type="hidden" name="sort" value={sort} />}
       {q ? <input type="hidden" name="q" value={q} /> : null}
       <div>
-        <label htmlFor="filter-category" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Category</label>
-        <select id="filter-category" name="category" defaultValue={category ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
+        <label htmlFor={prefix + "-category"} className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Category</label>
+        <select id={prefix + "-category"} name="category" defaultValue={category ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
           <option value="">All categories</option>
           <CategoryOptions categories={categories} mode="slug" />
         </select>
       </div>
+      {loc.country === "US" ? <>
+        <label className="block text-xs font-semibold text-foreground">
+          State
+          <select name="state" defaultValue={loc.state ?? ""} className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground">
+            <option value="">All 50 states and DC</option>
+            {Object.entries(US_STATES).map(([code,name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </label>
+        <label className="block text-xs font-semibold text-foreground">
+          City
+          <input name="where" maxLength={120} defaultValue={loc.name ?? ""} placeholder="Any city" className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground" />
+        </label>
+        <label className="block text-xs font-semibold text-foreground">
+          ZIP code
+          <input name="zip" inputMode="numeric" maxLength={5} pattern="[0-9]{5}" defaultValue={loc.zip ?? ""} placeholder="Five digits" className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground" />
+        </label>
+      </> : <input name="city" type="hidden" value={loc.slug ?? ""} />}
       <div>
-        <label htmlFor="filter-zip" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">ZIP code</label>
-        <input id="filter-zip" name="zip" inputMode="numeric" maxLength={5} defaultValue={zip ?? ""} placeholder="e.g. 94901" className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50" />
-      </div>
-      <div>
-        <label htmlFor="filter-city" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">City</label>
-        <select id="filter-city" name="city" defaultValue={city ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
-          <option value="">All cities</option>
-          {cities.map((item) => <option key={item.id} value={item.slug}>{item.name}, {item.stateCode}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="filter-rating" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Minimum rating</label>
-        <select id="filter-rating" name="minRating" defaultValue={minRating ? String(minRating) : ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
+        <label htmlFor={prefix + "-rating"} className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Minimum rating</label>
+        <select id={prefix + "-rating"} name="minRating" defaultValue={minRating ? String(minRating) : ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
           <option value="">Any rating</option>
           <option value="4.5">4.5+ stars</option>
           <option value="4">4.0+ stars</option>
@@ -149,66 +162,72 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     <div className="container py-8 lg:py-12">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
-          {ai ? "AI business search" : "Directory search"}
+          {ai ? "AI business search" : "Business directory"} · {where || "Nationwide"}
         </p>
         <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          {q ? `Results for “${q}”` : "Find a local business you can trust."}
+          {q ? `Results for “${q}”` : where ? `Businesses in ${where}` : "Find a business anywhere in the U.S."}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           {ai
             ? "TapOrScan AI reads the job, recommends a shortlist with reasons, and still shows every matching profile below."
-            : "Filter by category, city, rating, and verification. Every result links to a full profile with reviews and a TapScore."}
+            : "Search all 50 states and Washington, DC. Enter a city, state or ZIP code, or leave the location blank to search nationwide."}
         </p>
       </div>
 
       <SearchBar
         categories={categories}
         cities={cities}
-        defaults={{ q, city, category }}
+        key={baseKey}
+        defaults={{ q, where: locationInput, category, minRating: minRating?.toString(), verified, sort }}
         variant="compact"
         className="mt-5"
       />
 
-      <div className="mt-5">
+      {loc.error && <p role="alert" className="mt-3 text-sm font-semibold text-foreground">{loc.error} <Link className="underline" href="/search">Reset search</Link></p>}
+      <details key={"ai-" + baseKey} open={ai} className="mt-4">
+        <summary className="mb-3 cursor-pointer text-sm font-semibold text-brand">Ask TapOrScan AI</summary>
         <AiSearchPanel
-          key={`${q ?? ""}-${city ?? ""}-${category ?? ""}-${ai ? "ai" : "keyword"}`}
+          key={baseKey}
           cities={cities}
           categories={categories}
           initialQuery={q ?? ""}
-          initialCity={city ?? ""}
+          initialCity={locationInput}
+          minRating={minRating}
+          verified={verified}
           initialCategory={category ?? ""}
           autoRun={ai}
         />
-      </div>
+      </details>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="space-y-4">
           <div className="hidden rounded-2xl border border-line bg-card p-5 shadow-card lg:block">
             <div className="mb-4 flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-brand" />
               <h2 className="text-sm font-bold text-foreground">Filters</h2>
             </div>
-            {filterForm}
+            {filterForm("desktop")}
           </div>
-          <ComparePicker rows={results.rows} />
+
           <details className="rounded-2xl border border-line bg-card p-4 shadow-card lg:hidden">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-foreground">
               <SlidersHorizontal className="h-4 w-4 text-brand" /> Filters
               {activeFilters.length ? <Badge tone="brand">{activeFilters.length}</Badge> : null}
             </summary>
-            <div className="mt-4">{filterForm}</div>
+            <div className="mt-4">{filterForm("mobile")}</div>
           </details>
-          <AdSlot compact />
+          {results.rows.length > 1 && <ComparePicker rows={results.rows} />}
+          <div className="hidden lg:block"><AdSlot compact /></div>
         </aside>
 
         <div>
           <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-bold text-foreground">
-                {results.total.toLocaleString()} {results.total === 1 ? "business" : "businesses"}
+                {results.total.toLocaleString()} TapOrScan {results.total === 1 ? "profile" : "profiles"}
                 {q ? ` matching “${q}”` : ""}
               </p>
-              <p className="mt-0.5 text-xs text-muted">Page {results.page} of {results.pages}</p>
+              <p className="mt-0.5 text-xs text-muted">{where || "Nationwide"}{results.pages > 1 ? ` · Page ${results.page} of ${results.pages}` : ""}</p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-[11px] font-semibold text-muted">Sort:</span>
@@ -249,24 +268,26 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
           {results.rows.length ? (
             <div className="mt-4 space-y-3">
-              {results.rows.map((row) => (
-                <BusinessListCard key={row.business.id} data={row} />
-              ))}
+              {results.rows.map(row => <BusinessListCard key={row.business.id} data={row} />)}
             </div>
-          ) : (
-            <div className="mt-4">
-              <EmptyState
-                icon={<SearchIcon className="h-6 w-6" />}
-                title="No businesses match those filters"
-                description="Try a broader category, a nearby city, or fewer filters. If you own a local business, you can add it for free."
-                action={
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <Link href="/search" className={buttonClasses({ variant: "outline" })}>Clear filters</Link>
-                    <Link href="/register" className={buttonClasses()}>Add your business</Link>
-                  </div>
-                }
-              />
+          ) : !loc.error && (
+            <div className="mt-4 rounded-2xl border border-line bg-card p-5">
+              <h2 className="font-display font-bold text-foreground">
+                {results.total ? "That page is out of range" : `No matching TapOrScan profiles ${where ? "in " + where : "nationwide"}`}
+              </h2>
+              <p className="mt-1 text-sm text-muted">Listings appear here when the business and city are approved.</p>
+              <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-brand">
+                {results.total > 0 && <Link href={href({page: undefined})}>First page</Link>}
+                {where && <Link href={href({where: undefined, page: undefined})}>Search nationwide</Link>}
+                <Link href={categoryName ? `/dashboard/new?category=${encodeURIComponent(category!)}` : "/dashboard/new"}>List your business</Link>
+                {!service && <a href={maps} target="_blank" rel="noopener noreferrer">Search Google Maps</a>}
+              </div>
             </div>
+          )}
+
+          {!loc.error && service.length >= 2 && loc.country === "US" && page === 1 && (
+            <NationwideResults key={baseKey} service={service} where={where} maps={maps}
+              auto={!ai && !results.total && !verified && !minRating} />
           )}
 
           {results.pages > 1 ? (
@@ -315,7 +336,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             {[
               { icon: ShieldCheck, title: "Verification is evidence-based", body: "Identity, license, and insurance are reviewed separately." },
               { icon: Star, title: "Reviews are not for sale", body: "Owners can reply, but they cannot edit or buy a better rating." },
-              { icon: MapPin, title: "Local, not a generic index", body: "City and category pages are built for the way neighbors search." },
+              { icon: MapPin, title: "Nationwide coverage", body: "Search all states or narrow your results to a city or ZIP code." },
             ].map((item) => (
               <div key={item.title} className="flex gap-2.5">
                 <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />

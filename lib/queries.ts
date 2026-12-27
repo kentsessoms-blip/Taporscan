@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
+import type { SearchLocation } from "./directory-location";
 import { catalog, normalizeCategory } from "./category-catalog";
 
 export type BusinessCardData = {
@@ -31,6 +32,8 @@ export type SearchParams = {
   city?: string;
   category?: string;
   postalCode?: string;
+  location?: SearchLocation;
+  excludeDemo?: boolean;
   minRating?: number;
   verified?: boolean;
   sort?: "relevance" | "rating" | "reviews" | "newest";
@@ -254,6 +257,14 @@ export async function searchBusinesses(params: SearchParams) {
       ) as SQL,
     );
   }
+  const loc = params.location;
+  if (loc?.error) conditions.push(sql`1 = 0`);
+  if (loc?.country) conditions.push(eq(s.cities.countryCode, loc.country));
+  if (loc?.slug) conditions.push(eq(s.cities.slug, loc.slug));
+  else if (loc?.name) conditions.push(eq(s.cities.name, loc.name));
+  if (loc?.state) conditions.push(eq(s.cities.stateCode, loc.state));
+  if (loc?.zip) conditions.push(eq(s.businesses.postalCode, loc.zip));
+  if (params.excludeDemo) conditions.push(eq(s.businesses.isDemo, false));
   if (params.city) conditions.push(eq(s.cities.slug, params.city));
   if (params.category) conditions.push(eq(s.categories.slug, params.category));
   if (params.postalCode) conditions.push(like(s.businesses.postalCode, `${params.postalCode}%`));
@@ -266,6 +277,7 @@ export async function searchBusinesses(params: SearchParams) {
   else if (params.sort === "newest") order.push(desc(s.businesses.createdAt));
   else order.push(desc(s.businesses.featured), desc(s.businesses.tapScore), desc(s.businesses.ratingAvg));
 
+  order.push(asc(s.businesses.id));
   const [rows, countRow] = await Promise.all([
     businessJoin()
       .where(and(...conditions))
