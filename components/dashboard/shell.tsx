@@ -113,7 +113,7 @@ export function DashboardShell({
   businesses,
   children,
 }: {
-  user: { name: string; email: string; role: string };
+  user: { name: string; email: string; role: string; memberId: string };
   businesses: ShellBusiness[];
   children: React.ReactNode;
 }) {
@@ -201,6 +201,7 @@ export function DashboardShell({
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-bold text-foreground">{user.name}</p>
             <p className="truncate text-[10px] text-muted">{user.email}</p>
+            <p className="break-all text-[10px] text-muted" title={user.memberId}>Member ID: {user.memberId}</p>
           </div>
           <button type="button" onClick={logout} aria-label="Sign out" className="rounded-lg p-1.5 text-muted hover:bg-card hover:text-danger"><LogOut className="h-3.5 w-3.5" /></button>
         </div>

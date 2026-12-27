@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const png = await QRCode.toBuffer(url, {
       type: "png",
       width: 1024,
-      margin: 2,
+      margin: 4,
       errorCorrectionLevel: "H",
       color: { dark: "#0B1220", light: "#FFFFFF" },
     });

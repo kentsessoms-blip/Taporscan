@@ -8,6 +8,7 @@ import { getDigitalCardBySlug, getScanTagByCode } from "@/lib/queries";
 import { buttonClasses } from "@/components/ui/primitives";
 import { buildMetadata } from "@/lib/seo";
 import { eq, sql } from "drizzle-orm";
+import { resolveDeviceState } from "@/lib/tap-credentials";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,21 @@ export default async function ScanTagPage({ params }: { params: Promise<{ code: 
       </div>
     );
   }
-  const { tag, business } = data;
-  if (!tag.active) {
+  const { tag, business, activationState } = data;
+  const deviceState = resolveDeviceState(tag.active, activationState);
+  if (deviceState === "pending" || deviceState === "lost") {
+    return (
+      <div className="container flex min-h-[70vh] items-center justify-center py-16">
+        <div className="max-w-md text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-warning/10 text-warning"><ScanLine className="h-7 w-7" /></span>
+          <h1 className="mt-5 font-display text-2xl font-extrabold text-foreground">{deviceState === "pending" ? "Tag awaiting activation" : "Tag retired"}</h1>
+          <p className="mt-2 text-sm leading-6 text-muted">{deviceState === "pending" ? "If this is your tag, sign in to your business dashboard and activate it using the separate private activation code. Do not share that code." : "This tag is no longer valid."}</p>
+          {deviceState === "pending" ? <Link href="/dashboard/tags" className={buttonClasses({ className: "mt-5" })}>Manage my tags <ArrowRight className="h-4 w-4" /></Link> : null}
+        </div>
+      </div>
+    );
+  }
+  if (deviceState === "paused") {
     return (
       <div className="container flex min-h-[70vh] items-center justify-center py-16">
         <div className="max-w-md text-center">

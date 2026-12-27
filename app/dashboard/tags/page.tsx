@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { getDashboardContext } from "@/lib/dashboard";
-import { getDashboardData } from "@/lib/queries";
+import { listManagedTags } from "@/lib/tag-lifecycle";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { TagManager } from "@/components/dashboard/tag-manager";
 import { absoluteUrl } from "@/lib/utils";
@@ -13,7 +13,7 @@ export default async function DashboardTagsPage({ searchParams }: { searchParams
   const user = await requireUser("/dashboard/tags");
   const { selected: business } = await getDashboardContext(user, (await searchParams).business);
   if (!business) return <p className="py-10 text-center text-sm text-muted">Add a business to create tags.</p>;
-  const data = await getDashboardData(business.id);
+  const tags = await listManagedTags(business.id);
   const base = absoluteUrl("/")?.replace(/\/$/, "");
   return (
     <div className="mx-auto max-w-5xl">
@@ -22,7 +22,7 @@ export default async function DashboardTagsPage({ searchParams }: { searchParams
         title="QR & NFC tags"
         description="Create a tag for the counter, the van, a receipt, or a conference badge. Every scan is counted and every destination can change without reprinting."
       />
-      <TagManager businessId={business.id} tags={data.tags} baseUrl={base} />
+      <TagManager businessId={business.id} tags={tags} baseUrl={base} />
     </div>
   );
 }

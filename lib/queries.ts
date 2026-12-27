@@ -630,9 +630,10 @@ export async function getDigitalCardBySlug(slug: string) {
 
 export async function getScanTagByCode(code: string) {
   const rows = await db
-    .select({ tag: s.scanTags, business: s.businesses })
+    .select({ tag: s.scanTags, business: s.businesses, activationState: s.scanTagActivations.state })
     .from(s.scanTags)
     .innerJoin(s.businesses, eq(s.scanTags.businessId, s.businesses.id))
+    .leftJoin(s.scanTagActivations, eq(s.scanTags.id, s.scanTagActivations.tagId))
     .where(eq(s.scanTags.code, code))
     .limit(1);
   return rows[0] ?? null;

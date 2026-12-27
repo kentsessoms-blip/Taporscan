@@ -64,6 +64,13 @@
       "when": 1798245193592,
       "tag": "0008_google_sync_rotation",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1798393626453,
+      "tag": "0009_tap_member_identity",
+      "breakpoints": true
     }
   ]
 }

@@ -81,6 +81,17 @@ export const users = mysqlTable(
   (table) => [uniqueIndex("users_email_unique").on(table.email)],
 );
 
+// Brand-scoped, opaque identity. Never expose the internal account key as a member ID.
+export const tapMemberIds = mysqlTable(
+  "tap_member_ids",
+  {
+    userId: varchar("user_id", { length: 32 }).primaryKey(),
+    memberId: varchar("member_id", { length: 35 }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("tap_member_ids_member_unique").on(table.memberId)],
+);
+
 export const categories = mysqlTable(
   "categories",
   {
@@ -557,6 +568,20 @@ export const scanTags = mysqlTable(
     uniqueIndex("scan_tags_code_unique").on(table.code),
     index("scan_tags_business_idx").on(table.businessId),
   ],
+);
+
+// Kept separate from public tag rows to prevent accidental secret serialization.
+// Missing lifecycle rows represent existing, already-issued legacy tags.
+export const scanTagActivations = mysqlTable(
+  "scan_tag_activations",
+  {
+    tagId: varchar("tag_id", { length: 32 }).primaryKey(),
+    state: mysqlEnum("state", ["PENDING", "CLAIMED", "LOST"]).notNull(),
+    secretHash: varchar("secret_hash", { length: 64 }),
+    claimedBy: varchar("claimed_by", { length: 32 }),
+    claimedAt: timestamp("claimed_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
 );
 
 export const scanEvents = mysqlTable(
