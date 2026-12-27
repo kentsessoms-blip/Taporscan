@@ -60,7 +60,7 @@ const NAV = [
     items: [
       { href: "/dashboard/ai-tools", label: "AI tools", icon: Sparkles },
       { href: "/dashboard/visibility", label: "Visibility history", icon: ScanLine },
-      { href: "/dashboard/competitors", label: "Competitors", icon: Swords },
+      { href: "/dashboard/competitors", label: "Competitors & mentions", icon: Swords },
       { href: "/dashboard/card", label: "Digital card", icon: ContactRound },
       { href: "/dashboard/tags", label: "QR & NFC", icon: QrCode },
       { href: "/dashboard/locations", label: "Locations", icon: Building2 },
