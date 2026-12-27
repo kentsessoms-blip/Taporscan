@@ -99,6 +99,12 @@ This section separates tested behavior from code that needs external credentials
 
 External review platforms are never scraped, invented, or auto-posted without their authorization. TapOrScan publishes first-party reviews and helps a customer copy their words to platforms through the customer's own account.
 
+## Category and city review drafts
+
+The shared category icon allowlist supports 35 Lucide symbols, including 20 new travel, rental, retail, home, healthcare, and trade icons. Use the admin Taxonomy page to add categories; icon names must match the allowlist in `lib/category-icons.ts`. Unsupported names retain the building fallback.
+
+[The complete category mapping](docs/CATEGORY_ICON_MAPPING.md) and its [JSON review configuration](docs/category-icon-mapping.json) cover 12 seeded categories plus 20 proposed additions. They are review artifacts, not an automatic seed or API import. No categories or cities were added by this change. [The city expansion plan](docs/CITY_EXPANSION_PLAN.md) proposes 234 reviewed additions to the existing eight Marin County towns, in three approval cohorts, and requires separate approval before implementation.
+
 ---
 
 ## Quick start with Docker

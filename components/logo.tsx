@@ -1,22 +1,7 @@
+import * as React from "react";
 import Link from "next/link";
-import {
-  Activity,
-  Bike,
-  Building2,
-  Car,
-  Coffee,
-  Flower2,
-  Home,
-  Scissors,
-  ShoppingBag,
-  Sparkles,
-  Stethoscope,
-  Sun,
-  Utensils,
-  Wind,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { Building2 } from "lucide-react";
+import { categoryIconMap } from "@/lib/category-icons";
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
@@ -77,24 +62,6 @@ export function Logo({
   );
 }
 
-const iconMap: Record<string, LucideIcon> = {
-  Activity,
-  Bike,
-  Building2,
-  Car,
-  Coffee,
-  Flower2,
-  Home,
-  Scissors,
-  ShoppingBag,
-  Sparkles,
-  Stethoscope,
-  Sun,
-  Utensils,
-  Wind,
-  Wrench,
-};
-
 export function CategoryIcon({
   name,
   className,
@@ -102,6 +69,6 @@ export function CategoryIcon({
   name?: string | null;
   className?: string;
 }) {
-  const Icon = iconMap[name ?? "Building2"] ?? Building2;
+  const Icon = categoryIconMap[name ?? "Building2"] ?? Building2;
   return <Icon className={cn("h-5 w-5", className)} />;
 }

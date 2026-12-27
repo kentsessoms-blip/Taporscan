@@ -28,6 +28,8 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 - Reviews include star rating, title, body, job type, photos, visit date, verified-visit marker, helpful votes, report action, and owner response. One review per logged-in user per business.
 - City, category, and index pages are server-rendered with unique copy, stats, and internal links.
 - City records include country, country code, ZIP/postal code, latitude, and longitude so administrators can publish nationwide and international pages.
+- The shared category icon allowlist supports 35 verified Lucide symbols, including 20 additional travel, rental, retail, home, healthcare, and trade icons. Existing category assignments remain unchanged; unsupported names continue to use the Building2 fallback.
+- `docs/category-icon-mapping.json` is a review configuration only: it does not create categories. The mapping covers the 12 seeded categories plus 20 proposed additions; the accompanying city expansion plan is not implemented by this change.
 - A business that registers in an unlisted city creates a normalized `PENDING` city request, reuses an exact existing city instead of creating a duplicate, and links the business to it. Pending cities are absent from public city pages, the city index, search, and the sitemap until approved.
 - Approving a city publishes its public page, city index entry, search eligibility, and sitemap URL automatically. Rejection keeps it hidden; reopening restores pending review.
 - Digital card page includes public vCard with photo, title, contact details, social links, save-contact download, review link, and QR code.

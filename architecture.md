@@ -51,6 +51,12 @@ The business row carries denormalized `ratingAvg`, `reviewCount`, `tapScore`, `r
 
 Public business, city, and category pages are server components with `generateMetadata`, canonical URLs from `NEXT_PUBLIC_SITE_URL`, JSON-LD, and real 404s. `sitemap.ts` and `robots.ts` are generated from the database. Listing pages support server-side filtering through search params. Authenticated dashboards are dynamic and `noindex`.
 
+## Category icons and taxonomy review
+
+`lib/category-icons.ts` owns a shared allowlist of 35 explicitly imported Lucide icons, consumed by `CategoryIcon`. The original 15 symbols remain supported, and 20 additional symbols cover travel, rentals, retail, home goods, healthcare, and trades. Unknown database icon names render the Building2 fallback without modifying stored data. No new dependency or database migration is needed.
+
+`docs/CATEGORY_ICON_MAPPING.md` and its JSON counterpart are review-only configuration artifacts. They contain 12 existing categories and 20 proposed additions; they are not imported by the seed script, an API route, or application startup. The city expansion plan remains a proposal until explicitly approved and implemented. The managed demo taxonomy and city data are not changed.
+
 ## Design system
 
 The reference is a clean, white, blue-accented directory with compact cards and clear trust signals. The implementation keeps that clarity but uses a stronger typographic hierarchy and a consistent 8px spacing scale.

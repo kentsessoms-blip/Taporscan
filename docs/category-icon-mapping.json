@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "status": "review-only",
+  "note": "Draft configuration for review. Not imported by the application or seed script. No categories are created by including this file. Supported icons are defined in lib/category-icons.ts; unsupported names fall back to Building2.",
+  "categories": [
+    {
+      "state": "seeded",
+      "slug": "solar-energy",
+      "name": "Solar & Energy",
+      "description": "Solar installers, battery storage, EV chargers, and energy audits for homes and small businesses.",
+      "icon": "Sun",
+      "featured": true,
+      "sortOrder": 1
+    },
+    {
+      "state": "seeded",
+      "slug": "dental",
+      "name": "Dental",
+      "description": "General dentistry, hygiene, orthodontics, and emergency dental care.",
+      "icon": "Stethoscope",
+      "featured": true,
+      "sortOrder": 2
+    },
+    {
+      "state": "seeded",
+      "slug": "coffee-cafes",
+      "name": "Coffee & Cafes",
+      "description": "Independent coffee shops, roasters, bakeries, and places to meet a neighbor.",
+      "icon": "Coffee",
+      "featured": true,
+      "sortOrder": 3
+    },
+    {
+      "state": "seeded",
+      "slug": "auto-repair",
+      "name": "Auto Repair",
+      "description": "Mechanics, body shops, tire shops, and maintenance specialists.",
+      "icon": "Car",
+      "featured": true,
+      "sortOrder": 4
+    },
+    {
+      "state": "seeded",
+      "slug": "hvac-heating",
+      "name": "HVAC & Heating",
+      "description": "Heating, ventilation, air conditioning, and indoor air quality.",
+      "icon": "Wind",
+      "featured": true,
+      "sortOrder": 5
+    },
+    {
+      "state": "seeded",
+      "slug": "roofing",
+      "name": "Roofing",
+      "description": "Roof repair, replacement, storm damage, and gutter services.",
+      "icon": "Home",
+      "featured": true,
+      "sortOrder": 6
+    },
+    {
+      "state": "seeded",
+      "slug": "garden-landscaping",
+      "name": "Garden & Landscaping",
+      "description": "Landscape design, maintenance, native gardens, and outdoor care.",
+      "icon": "Flower2",
+      "featured": true,
+      "sortOrder": 7
+    },
+    {
+      "state": "seeded",
+      "slug": "plumbing",
+      "name": "Plumbing",
+      "description": "Plumbers for leaks, water heaters, drains, and repiping.",
+      "icon": "Wrench",
+      "featured": true,
+      "sortOrder": 8
+    },
+    {
+      "state": "seeded",
+      "slug": "bike-shops",
+      "name": "Bike Shops",
+      "description": "Bike sales, repairs, fittings, and e-bike service.",
+      "icon": "Bike",
+      "featured": true,
+      "sortOrder": 9
+    },
+    {
+      "state": "seeded",
+      "slug": "flowers-gifts",
+      "name": "Flowers & Gifts",
+      "description": "Florists, gift shops, and thoughtful local makers.",
+      "icon": "Flower2",
+      "featured": true,
+      "sortOrder": 10
+    },
+    {
+      "state": "seeded",
+      "slug": "fitness-wellness",
+      "name": "Fitness & Wellness",
+      "description": "Physical therapy, studios, trainers, and everyday wellness.",
+      "icon": "Activity",
+      "featured": true,
+      "sortOrder": 11
+    },
+    {
+      "state": "seeded",
+      "slug": "restaurants",
+      "name": "Restaurants",
+      "description": "Neighborhood restaurants, takeout, and special-occasion dining.",
+      "icon": "Utensils",
+      "featured": true,
+      "sortOrder": 12
+    },
+    {
+      "state": "proposed",
+      "slug": "beauty-salons-barbers",
+      "name": "Beauty Salons & Barbers",
+      "description": "Hair salons, barbers, beauty studios, and local styling services.",
+      "icon": "Scissors",
+      "featured": false,
+      "sortOrder": 13
+    },
+    {
+      "state": "proposed",
+      "slug": "nail-spa",
+      "name": "Nail & Spa",
+      "description": "Nail studios, day spas, massage, and personal-care treatments.",
+      "icon": "Sparkles",
+      "featured": false,
+      "sortOrder": 14
+    },
+    {
+      "state": "proposed",
+      "slug": "hotels-guest-houses",
+      "name": "Hotels & Guest Houses",
+      "description": "Hotels, inns, lodges, and guest houses for overnight stays.",
+      "icon": "BedDouble",
+      "featured": false,
+      "sortOrder": 15
+    },
+    {
+      "state": "proposed",
+      "slug": "vacation-rentals",
+      "name": "Vacation Rentals",
+      "description": "Vacation homes, short-term rentals, and managed lodging properties.",
+      "icon": "House",
+      "featured": false,
+      "sortOrder": 16
+    },
+    {
+      "state": "proposed",
+      "slug": "tour-operators",
+      "name": "Tour Operators",
+      "description": "Guided tours, sightseeing operators, and destination experiences.",
+      "icon": "Plane",
+      "featured": false,
+      "sortOrder": 17
+    },
+    {
+      "state": "proposed",
+      "slug": "water-sports-boat-charters",
+      "name": "Water Sports & Boat Charters",
+      "description": "Boat charters, kayak outfitters, surf rentals, and water-sport operators.",
+      "icon": "Ship",
+      "featured": false,
+      "sortOrder": 18
+    },
+    {
+      "state": "proposed",
+      "slug": "fishing-charters",
+      "name": "Fishing Charters",
+      "description": "Guided fishing trips, charter captains, and fishing outfitters.",
+      "icon": "Fish",
+      "featured": false,
+      "sortOrder": 19
+    },
+    {
+      "state": "proposed",
+      "slug": "car-rental",
+      "name": "Car Rental",
+      "description": "Car-rental agencies, vehicle hires, and short-term transport providers.",
+      "icon": "KeyRound",
+      "featured": false,
+      "sortOrder": 20
+    },
+    {
+      "state": "proposed",
+      "slug": "taxi-transport",
+      "name": "Taxi & Transport",
+      "description": "Taxis, rideshare drivers, airport transfers, and local transport services.",
+      "icon": "CarTaxiFront",
+      "featured": false,
+      "sortOrder": 21
+    },
+    {
+      "state": "proposed",
+      "slug": "grocery-convenience",
+      "name": "Grocery & Convenience",
+      "description": "Grocery stores, convenience shops, markets, and neighborhood food retailers.",
+      "icon": "ShoppingCart",
+      "featured": false,
+      "sortOrder": 22
+    },
+    {
+      "state": "proposed",
+      "slug": "pharmacies",
+      "name": "Pharmacies",
+      "description": "Community pharmacies, prescription services, and pharmacy consultations.",
+      "icon": "Pill",
+      "featured": false,
+      "sortOrder": 23
+    },
+    {
+      "state": "proposed",
+      "slug": "doctors-clinics",
+      "name": "Doctors & Clinics",
+      "description": "Medical clinics, primary-care offices, and local physician practices.",
+      "icon": "Stethoscope",
+      "featured": false,
+      "sortOrder": 24
+    },
+    {
+      "state": "proposed",
+      "slug": "hardware-building-supplies",
+      "name": "Hardware & Building Supplies",
+      "description": "Hardware stores, lumber yards, and building-material suppliers.",
+      "icon": "Hammer",
+      "featured": false,
+      "sortOrder": 25
+    },
+    {
+      "state": "proposed",
+      "slug": "electricians",
+      "name": "Electricians",
+      "description": "Electrical installation, wiring, repairs, and licensed electrical contractors.",
+      "icon": "Zap",
+      "featured": false,
+      "sortOrder": 26
+    },
+    {
+      "state": "proposed",
+      "slug": "marine-boat-repair",
+      "name": "Marine & Boat Repair",
+      "description": "Boat repair, marine mechanics, hull maintenance, and nautical equipment service.",
+      "icon": "Wrench",
+      "featured": false,
+      "sortOrder": 27
+    },
+    {
+      "state": "proposed",
+      "slug": "clothing-boutiques",
+      "name": "Clothing & Boutiques",
+      "description": "Independent boutiques, fashion retailers, and local clothing stores.",
+      "icon": "Shirt",
+      "featured": false,
+      "sortOrder": 28
+    },
+    {
+      "state": "proposed",
+      "slug": "jewelry-watches",
+      "name": "Jewelry & Watches",
+      "description": "Jewelry boutiques, watch retailers, repairs, and custom jewelry makers.",
+      "icon": "Gem",
+      "featured": false,
+      "sortOrder": 29
+    },
+    {
+      "state": "proposed",
+      "slug": "furniture-home-goods",
+      "name": "Furniture & Home Goods",
+      "description": "Furniture stores, home decor retailers, and independent home-goods shops.",
+      "icon": "Sofa",
+      "featured": false,
+      "sortOrder": 30
+    },
+    {
+      "state": "proposed",
+      "slug": "real-estate-property-management",
+      "name": "Real Estate & Property Management",
+      "description": "Real-estate agencies, brokers, and local property-management services.",
+      "icon": "Landmark",
+      "featured": false,
+      "sortOrder": 31
+    },
+    {
+      "state": "proposed",
+      "slug": "bakeries-pastries",
+      "name": "Bakeries & Pastries",
+      "description": "Bakeries, pastry shops, cake makers, and neighborhood bread specialists.",
+      "icon": "Cake",
+      "featured": false,
+      "sortOrder": 32
+    }
+  ]
+}
