@@ -1,7 +1,5 @@
 # TapOrScan
 
-See [TapOrScan.app deployment](PILOT.md) for the domain, Ecosystem access, Google setup and Stripe test steps.
-
 **All Your Business Reviews. One Powerful Platform.**
 
 **Get Found. Get Reviewed. Get Customers.**
@@ -37,7 +35,6 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 | Public directory | Premium homepage, keyword and AI search, free visibility scan, category/city indexes, business profiles, review HQ, trust/legal pages, sitemap, robots, branded 404 |
 | International directory | City records carry `country`, `countryCode`, ZIP/postal code, latitude, and longitude. A business can request a new city during registration; new cities stay `PENDING` for admin review and publish automatically when approved. City pages, metadata, LocalBusiness JSON-LD, nearby-city distances, and admin forms use the location fields. |
 | Business profiles | Photos, gallery, description, hours, services, contact details, platform links, review HQ, verification badge, review distribution, TapScore breakdown, location siblings |
-| Business claiming | Published-business claim CTA, one-time business email/SMS/DNS TXT proof, hashed codes, expiry and attempt limits, durable concurrent-claim protection, claimant tracker, admin evidence review/approval/rejection, transactional one-owner assignment and BASIC verification badge |
 | Reviews | Ratings, written reviews, photos, helpful votes, abuse reports, owner responses, verified-visit markers, moderation, public review hub |
 | Review HQ | One review editor; copy-once sharing to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, Trustpilot, BBB, YellowPages, Angi, Foursquare; platform click tracking |
 | Review invitations | Unique invitation tokens, public `/review/[token]` landing pages, email delivery through Resend, SMS through Twilio, copy-link fallback, delivery status, completion tracking, owner alerts |
@@ -46,8 +43,7 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 | Multiple locations | Business Pro/legacy plans can create child locations that inherit brand details, have their own profile/reviews/SEO page, and are labeled as included with the primary subscription |
 | Promotions | Coupon CRUD, active/expiry windows, redemption caps, copyable public codes on profiles |
 | Monthly reports | Generated metrics snapshot, owner email delivery, dashboard history, protected cron endpoint |
-| Integrations | Manual listing links, API readiness reporting, encrypted credential storage, notification log, and configured Google Business Profile read-only OAuth/v4 review synchronization |
-| Google reviews | Owner-approved listing authorization, signed OAuth state/nonce, AES-256-GCM tokens, verified account/location selection, bounded v4 pagination and retries, encrypted owner-scoped temporary copies with a 29-day expiry, hourly protected purge job. No permanent/public/SEO/TapScore review import; live sync requires external API approval and credentials. |
+| Integrations | Manual listing links for supported platforms, API readiness reporting, AES-256-GCM credential storage framework, notification delivery log |
 | Team access | Owner/staff roles, add existing TapOrScan accounts, role changes, last-owner protection |
 | Admin operations | Existing admin console plus a dedicated operations view for leads, invitations, platform links, notification failures, and report queue |
 | Digital presence | Public digital card, vCard download, QR codes, `/s/[code]` scan redirects, NFC-ready URLs |
@@ -60,10 +56,8 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 
 - **Next.js 15** App Router, React 19, TypeScript
 - **Tailwind CSS 3** design system with premium white/royal-blue styling, light mode default and dark mode
-- **MySQL 8** with **Drizzle ORM** migrations (39 tables; latest migration `0008`)
+- **MySQL 8** with **Drizzle ORM** migrations (35 tables)
 - **Custom auth**: bcrypt passwords, signed JWT session cookie (`jose`), role-based admin access, business-membership ownership checks
-- **Business ownership**: one-time hashed contact proof, per-business transactional locks, admin approval; ownership verification is separate from identity/license/insurance verification
-- **Google Business Profile**: OAuth 2.0, encrypted tokens, stable v4 read-only Reviews API, temporary policy-compliant performance copies, protected expiry cron
 - **Stripe** subscriptions and advertising checkout with signed webhooks
 - **Resend** email and **Twilio** SMS adapters for invitations, lead alerts, review alerts, and monthly reports
 - **OpenAI-compatible** chat completions for AI search and promotion copy, with a deterministic local fallback
@@ -93,16 +87,14 @@ This section separates tested behavior from code that needs external credentials
 | Automatic city onboarding | Verified end to end: a business registered in a new city; the city was created `PENDING`, its page returned 404, and it was absent from `/cities` and the sitemap. Publishing the business was blocked. Admin approval published the city page and sitemap entry automatically; the business then published successfully. Admin create/rename duplicate checks return 409. |
 | City rejection and reopening | Verified with the admin Reject and Reopen buttons: a rejected city stayed hidden, reopening restored `PENDING`, and the Approve & publish button made the page live. |
 | ZIP and geolocation | Verified ZIP, latitude, and longitude persistence; city pages show the primary ZIP, city-center coordinates, a map link, and distance-sorted nearby cities. Browser geolocation filled the coordinates in the business form. |
-| Business claiming and verification | Clean production E2E: signed-out protection, real browser claimant/admin login, published-contact proof, hashed DNS code, refresh-only transient token display, wrong-proof feedback and attempts, safe onboarding without ownership, required manual evidence notes, admin approval, one owner assignment, BASIC badge/verification/audit records, duplicate/cancel/reject protection, expiry and fresh-proof recovery. Concurrent six-round isolated DB tests confirm no double ownership. Real public DNS and email/SMS delivery were not executed because external domains/providers were not configured. |
-| Google synchronization and privacy | Google OAuth/API contracts and encrypted temporary-cache lifecycle are covered by mocked provider/database tests. Production E2E confirms honest unconfigured/disconnected states, ownership checks, demo protection, fail-closed connect/sync/account endpoints, bearer-protected cron, expiry purge when disabled, and visible 30-day/no-permanent-import disclosures. No real Google credentials or Business Profile API approval are supplied here, so live Google review synchronization remains pending operator activation. |
-| Tests | 38 tests total: 37 pass and 1 opt-in database suite skips in the normal run; all 38 pass with RUN_DATABASE_TESTS=true on an isolated schema, including ownership/concurrency coverage. Clean production browser/API acceptance passed 76/76 checks with zero residual fixture users, businesses, claims, or locks. Browser proof/cron/auth screenshots were reviewed at desktop and 390px mobile widths with no horizontal overflow; the headless clipboard boundary was stubbed to verify the exact value passed by the UI, not a real OS clipboard. |
-| Production build and runtime | Clean standalone build: 118 route entries (57 page files and 61 API handlers), 53 statically generated pages. The new claim/admin/Google routes are present. Authenticated production acceptance verifies real browser login and role changes, claim proof/approval/ownership, tracker/settings rendering, responsive layouts, and no unexpected browser errors. |
+| Browser UI flow | 11/11 checks passed across invitations, lead editing, offers, competitors, reports, team access, platform links, and mobile overflow; a post-removal production pass added 20/20 checks; the automatic-city pass added desktop creation, pending banners, admin approval, rejection/reopening, geolocation, and authenticated mobile checks with zero console errors |
+| Unit tests | 20/20 passing, including city normalization, country-aware slugs, coordinate validation, zero-degree coordinates, distance sorting, duplicate-key handling, TapScore, and search-intent coverage |
+| Production build and runtime | 109 routes compiled (58 pages and 51 API handlers); standalone server returned 200 for public pages and city ZIP/coordinates, 404 for a pending city, 200 for that city after approval with a matching sitemap entry, 307 for signed-out dashboards/admin, and 403 for demo logins |
 | Stripe mock checkout | Verified in local development; only enabled when `STRIPE_MOCK=true` |
 | Live Stripe checkout/webhooks | Not executed here because live keys are not configured; production fails closed when keys/prices are missing |
 | Resend/Twilio delivery | Adapters implemented; not executed here because provider credentials are not configured |
 | Google Places/Yelp live listing checks | Not configured; the scanner reports "API not connected" rather than guessing |
-| Google Business Profile review sync | OAuth and stable v4 read-only sync implemented and tested with mocked contracts, but not run live because Google Cloud credentials and Business Profile API approval are not configured. Set the variables in `.env.example`, follow `GOOGLE_REVIEW_SYNC_REPORT.md`, and enable only after approval/API activation. |
-| Other platform review API sync | Not implemented for Facebook/Yelp/Tripadvisor/Trustpilot. Manual listing links work; each API requires its own approval and OAuth credentials. |
+| Platform review API sync | Not implemented. Manual listing links work; Google/Facebook/Yelp/Tripadvisor/Trustpilot APIs require developer approval and OAuth credentials. |
 | Docker Compose build/runtime | Files are included but Docker is unavailable in this sandbox; validate on the target VPS with `docker compose up -d --build` |
 
 External review platforms are never scraped, invented, or auto-posted without their authorization. TapOrScan publishes first-party reviews and helps a customer copy their words to platforms through the customer's own account.
@@ -226,7 +218,6 @@ All values live in `.env` (gitignored). `.env.example` is the safe template.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | MySQL connection string. Compose builds it from the `MYSQL_*` values. |
-| `TMG_GATEWAY_TAPORSCAN_TOKEN` | Shared services | Dedicated server credential. Store its verification hash in the Ecosystem Command Center. Keep all provider keys in their existing stores. |
 | `AUTH_SECRET` | Yes | Long random secret used to sign session JWTs. Changing it logs everyone out. |
 | `COOKIE_SECURE` | Yes | `true` for HTTPS/production, `false` for plain HTTP local development. |
 | `NEXT_PUBLIC_SITE_URL` | Production | Public origin for canonical URLs, Open Graph, sitemap, Stripe returns, QR codes, and review-invite links. |
@@ -248,11 +239,7 @@ All values live in `.env` (gitignored). `.env.example` is the safe template.
 | `TWILIO_AUTH_TOKEN` | Optional SMS | Twilio auth token. |
 | `TWILIO_FROM_NUMBER` | Optional SMS | E.164 sender number. |
 | `INTEGRATION_ENCRYPTION_KEY` | Before storing API tokens | 32-byte base64 key for AES-256-GCM. Generate with `openssl rand -base64 32`. |
-| `GOOGLE_CLIENT_ID` | Google OAuth | Google Cloud OAuth client ID for an approved Business Profile API project. |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth | Google Cloud OAuth client secret. Never expose it in browser code. |
-| `GOOGLE_OAUTH_REDIRECT_URI` | Optional Google override | Exact callback URI; otherwise `${NEXT_PUBLIC_SITE_URL}/api/integrations/google/callback`. |
-| `GOOGLE_REVIEW_SYNC_ENABLED` | No; default `false` | Set `true` only after OAuth, encryption, API approval, and API enablement are active. Expiry purge still runs when false. |
-| `CRON_SECRET` | Monthly reports and Google sync | Bearer secret for `/api/cron/monthly-reports` and `/api/cron/google-reviews`. |
+| `CRON_SECRET` | Monthly reports | Bearer secret for `/api/cron/monthly-reports`. |
 | `DEMO_MODE` | Demo installs only | `true` permits demo account login in production. Keep `false` on real installations. |
 | `SEED_ON_START` | Docker | Seeds demo data only when the database is empty. Use `true` for a demo install; keep `false` for production. |
 | `MYSQL_*` | Docker | Database name, user, user password, and root password. |
@@ -267,13 +254,7 @@ SMS uses Twilio Messages. Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TW
 
 ### Integration credential encryption
 
-`INTEGRATION_ENCRYPTION_KEY` is required before platform API tokens or Google OAuth tokens can be stored. It is used with AES-256-GCM and a per-record IV. Generate exactly 32 random bytes as base64 with `openssl rand -base64 32`. Manual listing links do not require a token. Keep this key in the server environment and back it up securely; changing it without a credential migration makes saved encrypted tokens unreadable.
-
-### Business claiming
-
-Publish and verify the business's own contact details before using claiming. An owner signs in, opens the public profile's **Own this business?** link, and selects business email, business SMS, or website DNS TXT proof. The server sends/holds the challenge at the published recipient only. Codes expire after 30 minutes, permit five attempts, and are stored as one-way hashes. DNS verification reads the public TXT record only; it never fetches the owner's website or follows redirects.
-
-The original DNS value is displayed only in the session that generated/refreshed it. A reload intentionally hides it, and **Refresh DNS code** rotates it. A verified request is still pending administrator approval at `/admin/claims`; the claimant follows it at `/dashboard/claims`. Approval creates exactly one owner and a BASIC verification badge. Claims cannot be submitted for demo or already-managed listings. When email/SMS providers are absent, delivery is marked failed and the claimant is directed to support/manual review or the DNS method. Ownership proof is not identity, license, or insurance verification.
+`INTEGRATION_ENCRYPTION_KEY` is required before platform API tokens can be stored. It is used with AES-256-GCM and a per-record IV. Manual listing links do not require a token, but the framework is ready for authorized OAuth connections.
 
 ### Monthly report cron
 
@@ -291,20 +272,6 @@ Example crontab entry for the first day of each month at 08:00:
 ```cron
 0 8 1 * * curl -fsS -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-domain.com/api/cron/monthly-reports
 ```
-
-### Google review expiry and synchronization cron
-
-Google OAuth/sync is configured but disabled by default. Follow the sourced `GOOGLE_REVIEW_SYNC_REPORT.md` before adding credentials or enabling it. The protected endpoint always purges expired temporary copies, and processes at most eight eligible connections per run when enabled. Run it hourly on the VPS, even before live sync is enabled:
-
-```cron
-0 * * * * curl -fsS -X POST -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-domain.com/api/cron/google-reviews
-```
-
-Connections are ordered by oldest attempt, including failures. Locked, demo and unselected accounts are skipped. Encrypted page tokens resume a partial import. Apply migration `0008_google_sync_rotation` before rolling out the updated server.
-
-The callback origin is `https://your-domain.com/api/integrations/google/callback` unless `GOOGLE_OAUTH_REDIRECT_URI` is explicitly set. The exact URI must be registered in Google Cloud. Requested scopes are `openid`, `email`, and Business Profile `business.manage`; the management scope is broader than read-only permission, but the implementation only uses read APIs and never alters Google reviews/replies/listing content. OAuth permission does not replace Google's Business Profile API approval.
-
-**Google policy boundary:** do not permanently ingest Google API reviews into first-party reviews, public profiles, review counts, TapScore, or SEO. The implemented owner-only encrypted temporary view expires after 29 days, is limited to 250 reviews per sync, preserves Google attribution, and remains separate from first-party review/rating totals. Disconnect deletes encrypted tokens and temporary copies. Google is not a partner or endorser of TapOrScan.
 
 ### Demo safety
 
@@ -327,8 +294,6 @@ The callback origin is `https://your-domain.com/api/integrations/google/callback
 - Put the VPS behind a firewall allowing only SSH, HTTP, and HTTPS.
 - Keep provider credentials in the server environment, never in browser code.
 - Rotate `INTEGRATION_ENCRYPTION_KEY` only with a migration plan; existing encrypted tokens cannot be decrypted without the old key.
-- Keep `GOOGLE_REVIEW_SYNC_ENABLED=false` until approval is active. Keep the Google cron running for expiry purge, and inspect sync errors in owner Settings.
-- Claim proof recipients are restricted to published business contacts. Never ask an applicant to send their one-time code to an administrator; manual evidence review must be documented and independent.
 
 ---
 
@@ -403,7 +368,7 @@ To enable live payments:
    ```
 3. Add a webhook endpoint:
    - URL: `https://your-domain.com/api/stripe/webhook`
-   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`
 4. Rebuild/restart after changing environment values.
 
 The webhook is idempotent through `stripe_events`. Subscription upgrades set the plan and status; cancellation behavior is guarded for included locations and legacy plans without a live subscription.
@@ -464,11 +429,11 @@ Public scans are limited to 6 per hour per IP and saved in `visibility_scans`. S
 
 ### Review headquarters boundaries
 
-TapOrScan publishes first-party reviews and can copy a customer's review text so they can paste it into another platform. It does **not** auto-submit reviews to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, Trustpilot, or ChatGPT. Those platforms require the reviewer to post through their own authorized account/API. External ratings/counts are owner-supplied metadata unless a supported connection is configured. Google's authorized API view is temporary and private, not a permanent import or public TapOrScan review record.
+TapOrScan publishes first-party reviews and can copy a customer's review text so they can paste it into another platform. It does **not** auto-submit reviews to Google, Facebook, Yelp, Bing, Yahoo, Tripadvisor, Trustpilot, or ChatGPT. Those platforms require the reviewer to post through their own authorized account/API. External platform ratings and review counts in the owner dashboard are owner-supplied directory-link metadata unless a supported platform connection is added later; they are not imported review records.
 
 ### Integration settings
 
-`/dashboard/settings` links manual platform listings and reports provider readiness. Google Business Profile OAuth and v4 review synchronization are implemented behind external approval/configuration; Facebook Pages, Yelp, Tripadvisor, and Trustpilot API sync remain unimplemented. The UI labels the latter as API approval required and never pretends a manual link is an API sync. A Google connection does not change Google's source-of-truth ratings or TapScore.
+`/dashboard/settings` links manual platform listings for supported platforms and reports provider readiness. Google Business Profile, Facebook Pages, Yelp, Tripadvisor, and Trustpilot require developer approval and OAuth credentials; the UI labels these as API approval required and does not pretend a manual link is an API sync. The encrypted credential framework is ready for those connections.
 
 ---
 
@@ -505,13 +470,7 @@ pnpm typecheck
 pnpm build
 ```
 
-`pnpm test` runs **38 tests** covering city/search/TapScore behavior, claim proof and Google API contracts, with the ownership/concurrency database suite opt-in. To run the integration suite, provide a test `DATABASE_URL` and schema and explicitly enable it:
-
-```bash
-RUN_DATABASE_TESTS=true pnpm test
-```
-
-The database integration tests create temporary users, businesses, claims, and Google fixtures; they must run against an isolated test database, never production. Cleanup removes those fixture records. The final clean production acceptance run passed 76 checks, including real browser login, claim proof, admin approval, one-owner assignment, cancellation/rejection/expiry recovery, Google fail-closed states, protected cron, and mobile layout checks. No real Google credentials/API approval were used. See `GOOGLE_REVIEW_SYNC_REPORT.md` for the policy boundary and activation checklist.
+The repository includes unit tests for city normalization, country-aware slugs, coordinate validation, distance sorting, TapScore, search-intent inference, and web-search configuration. API and browser flow checks for the new modules are described in the verified-status table above and were run against the local dev server.
 
 ---
 
@@ -559,13 +518,9 @@ app/
   api/                      REST API routes and cron endpoints
 components/                 shared UI, dashboard and admin components
 lib/
-  db/schema.ts              39-table Drizzle schema
+  db/schema.ts              35-table Drizzle schema
   db/index.ts               lazy MySQL pool and Drizzle client
   auth.ts                   bcrypt/JWT sessions, roles, ownership
-  claim-proof.ts            contact normalization, hashed one-time codes, DNS-only proof
-  claims.ts                 claim eligibility, durable locks, transactions, admin decisions
-  google-provider.ts        OAuth state, encrypted provider contracts, accounts/locations/v4
-  google-sync.ts            token refresh, bounded synchronization, encrypted expiry cache
   queries.ts                public/dashboard/admin data access
   tapscore.ts               ranking formula
   ai.ts                     AI search and promotion service with fallback
@@ -608,14 +563,6 @@ Caddyfile                   HTTPS reverse proxy
 | `GET/POST/PATCH/DELETE` | `/api/team` | Team permissions |
 | `GET/POST/DELETE` | `/api/integrations` | Manual platform links and readiness |
 | `GET/POST/PATCH` | `/api/reports` | Generate/list/send monthly reports |
-| `GET/POST` | `/api/claims` | Ownership eligibility/status and proof creation |
-| `GET/POST` | `/api/claims/[id]` | Claimant status, verify, rotate, or cancel |
-| `GET/PATCH` | `/api/admin/claims` and `/api/admin/claims/[id]` | Admin claim queue and approve/reject decisions |
-| `GET` | `/api/integrations/google/connect` | Start authorized Google OAuth |
-| `GET` | `/api/integrations/google/callback` | Validate OAuth state/nonce and save encrypted tokens |
-| `GET/POST` | `/api/integrations/google` | Owner connection state and authorized sync/disconnect |
-| `GET` | `/api/integrations/google/accounts` | Discover accessible verified Google accounts/locations |
-| `POST` | `/api/cron/google-reviews` | Protected temporary-copy expiry purge and optional sync |
 | `POST` | `/api/cron/monthly-reports` | Protected monthly report job |
 | `POST` | `/api/ai/search` | AI business search |
 | `POST` | `/api/ai/promote` | Generate promotion copy |
@@ -657,10 +604,6 @@ Admin mutations live under `/api/admin/*` and require the `ADMIN` role. Owner ro
 | Uploads disappear after rebuild | `UPLOAD_DIR` not mounted | Keep the `uploads:/data/uploads` volume mapping |
 | Images 404 in production | `public/` missing from image | Rebuild with the included Dockerfile |
 | Caddy cannot get a certificate | DNS not pointing at VPS or ports 80/443 closed | Fix DNS/firewall; check `docker compose logs caddy` |
-| Google connect returns 503 / settings says configuration required | OAuth client ID/secret, encryption key, or public origin is missing | Set the Google variables, register the exact callback, rebuild, and verify encryption readiness |
-| Google API returns 403 or quota 0 QPM | Business Profile API access is not approved/enabled | Complete Basic Access approval and enable the required APIs; OAuth alone is insufficient |
-| Claim code delivery failed | Email/SMS provider is absent or rejected delivery | Leave the request unverified; use published-domain DNS proof or an independently documented manual admin review |
-| Claim cannot be approved after expiry | Pending proof expired | Request a fresh proof/rotation; expired proof is never automatically approved |
 
 ---
 

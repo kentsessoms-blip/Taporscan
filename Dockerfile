@@ -18,8 +18,7 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_SITE_URL=https://taporscan.app
-ENV NODE_ENV=production NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
+ENV NODE_ENV=production
 RUN pnpm build
 
 FROM base AS runner

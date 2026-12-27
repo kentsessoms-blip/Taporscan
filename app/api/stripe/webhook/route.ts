@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { adCampaigns, businesses, orderItems, orders, payments, products, stripeEvents } from "@/lib/db/schema";
 import { getStripe, planFromPriceId } from "@/lib/stripe";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   try {
     event = stripe.webhooks.constructEvent(payload, signature, secret);
   } catch (error) {
-    return Response.json({ error: "Invalid Stripe signature." }, { status: 400 });
+    return Response.json({ error: `Invalid signature: ${error instanceof Error ? error.message : "unknown"}` }, { status: 400 });
   }
 
   const [existing] = await db.select({ id: stripeEvents.id }).from(stripeEvents).where(eq(stripeEvents.id, event.id)).limit(1);
@@ -26,9 +26,8 @@ export async function POST(request: Request) {
   await db.insert(stripeEvents).values({ id: event.id, type: event.type });
 
   try {
-    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
-      if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return Response.json({ received: true, pending: true });
       const meta = session.metadata ?? {};
       if (meta.kind === "merch" && meta.orderId) {
         await db.update(orders).set({ status: "PAID" }).where(eq(orders.id, meta.orderId));
@@ -45,19 +44,10 @@ export async function POST(request: Request) {
       }
       if (meta.kind === "subscription" && meta.businessId) {
         const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-        if (!subscriptionId || session.mode !== "subscription" || (meta.plan !== "PRO" && meta.plan !== "BUSINESS")) {
-          return Response.json({ received: true, ignored: true });
-        }
-        const [payment] = await db.select().from(payments).where(and(
-          eq(payments.stripeSessionId, session.id), eq(payments.businessId, meta.businessId),
-          eq(payments.kind, "SUBSCRIPTION"),
-        )).limit(1);
-        if (!payment) throw new Error("The subscription checkout record is missing.");
-        if (payment.metadata?.plan !== meta.plan || payment.status === "paid") return Response.json({ received: true, ignored: true });
         await db
           .update(businesses)
           .set({
-            plan: meta.plan,
+            plan: meta.plan === "BUSINESS" ? "BUSINESS" : "PRO",
             subscriptionStatus: "active",
             stripeSubscriptionId: subscriptionId,
             stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id,
@@ -84,17 +74,16 @@ export async function POST(request: Request) {
       if (businessId) {
         const priceId = subscription.items.data[0]?.price.id;
         const plan = planFromPriceId(priceId);
-        if (!plan && event.type !== "customer.subscription.deleted") return Response.json({ received: true, ignored: true });
         const active = subscription.status === "active" || subscription.status === "trialing";
         await db
           .update(businesses)
           .set({
             subscriptionStatus: subscription.status,
-            plan: event.type === "customer.subscription.deleted" || !active ? "FREE" : plan ?? "FREE",
+            plan: event.type === "customer.subscription.deleted" || !active ? "FREE" : plan ?? "PRO",
             stripeSubscriptionId: subscription.id,
             stripeCustomerId: typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
           })
-          .where(and(eq(businesses.id, businessId), eq(businesses.stripeSubscriptionId, subscription.id)));
+          .where(eq(businesses.id, businessId));
       }
     }
 

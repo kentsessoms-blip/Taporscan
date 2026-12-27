@@ -27,7 +27,6 @@ const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/businesses", label: "Businesses", icon: Building2 },
   { href: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
-  { href: "/admin/claims", label: "Ownership claims", icon: ShieldCheck },
   { href: "/admin/reviews", label: "Reviews & reports", icon: MessageSquare },
   { href: "/admin/operations", label: "Operations", icon: Activity },
   { href: "/admin/users", label: "Users", icon: Users },

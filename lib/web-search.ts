@@ -1,6 +1,3 @@
-import { ecosystem, gatewayConfigured } from "@/lib/ecosystem";
-import { getSiteUrl } from "@/lib/utils";
-
 export type WebSource = {
   title: string;
   url: string;
@@ -25,7 +22,9 @@ function domainFor(url: string) {
 
 function cleanResults(items: { title?: string; url?: string; snippet?: string }[]) {
   const seen = new Set<string>();
-  const siteHost = domainFor(getSiteUrl());
+  const siteHost = process.env.NEXT_PUBLIC_SITE_URL
+    ? domainFor(process.env.NEXT_PUBLIC_SITE_URL)
+    : "";
   return items
     .filter((item): item is { title: string; url: string; snippet?: string } => Boolean(item.title && item.url && /^https?:\/\//i.test(item.url)))
     .filter((item) => {
@@ -43,8 +42,7 @@ function cleanResults(items: { title?: string; url?: string; snippet?: string }[
     }));
 }
 
-async function braveSearch(query: string, actor = "directory"): Promise<WebSource[]> {
-  if (gatewayConfigured()) return cleanResults((await ecosystem("brave.search", { q: query }, actor)).results);
+async function braveSearch(query: string): Promise<WebSource[]> {
   const params = new URLSearchParams({ q: query, count: "5", safesearch: "moderate" });
   const response = await fetch(`https://api.search.brave.com/res/v1/web/search?${params.toString()}`, {
     headers: {
@@ -101,10 +99,10 @@ async function tavilySearch(query: string): Promise<WebSource[]> {
  * Live web search is optional. Without a provider key the AI search continues
  * to use the TapOrScan directory and labels web context as unavailable.
  */
-export async function webSearch(query: string, actor = "directory"): Promise<WebSearchResult> {
+export async function webSearch(query: string): Promise<WebSearchResult> {
   const requested = (process.env.WEB_SEARCH_PROVIDER ?? "").toLowerCase();
   const providers = [
-    { key: "brave", available: gatewayConfigured() || Boolean(process.env.BRAVE_SEARCH_API_KEY), run: (q: string) => braveSearch(q, actor) },
+    { key: "brave", available: Boolean(process.env.BRAVE_SEARCH_API_KEY), run: braveSearch },
     { key: "serper", available: Boolean(process.env.SERPER_API_KEY), run: serperSearch },
     { key: "tavily", available: Boolean(process.env.TAVILY_API_KEY), run: tavilySearch },
   ];

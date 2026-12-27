@@ -46,7 +46,7 @@ export default async function DigitalCardPage({ params }: PageProps) {
   const data = await getDigitalCardBySlug(slug);
   if (!data) notFound();
   const { card, business, category, city } = data;
-  const cardUrl = absoluteUrl(`/card/${card.slug}`);
+  const cardUrl = absoluteUrl(`/card/${card.slug}`) ?? `http://localhost:3000/card/${card.slug}`;
   const qr = await QRCode.toDataURL(cardUrl, {
     width: 240,
     margin: 1,

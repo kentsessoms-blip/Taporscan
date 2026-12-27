@@ -1,6 +1,5 @@
 import { and, eq, like, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { uniqueListing, type Listing } from "@/lib/listing-match";
 import * as s from "@/lib/db/schema";
 
 export type PlatformStatus = "FOUND" | "LINKED" | "NOT_FOUND" | "CHECK_REQUIRED" | "NOT_CONFIGURED";
@@ -144,7 +143,7 @@ export async function auditWebsite(rawUrl: string): Promise<WebsiteAudit> {
       redirect: "follow",
       signal: AbortSignal.timeout(12_000),
       headers: {
-        "User-Agent": "TapOrScanVisibilityScanner/1.0 (+https://taporscan.app)",
+        "User-Agent": "TapOrScanVisibilityScanner/1.0 (+https://taporscan.ai)",
         Accept: "text/html,application/xhtml+xml",
       },
     });
@@ -214,7 +213,6 @@ export async function auditWebsite(rawUrl: string): Promise<WebsiteAudit> {
 type GooglePlace = {
   displayName?: { text?: string };
   formattedAddress?: string;
-  addressComponents?: { types: string[]; longText?: string; shortText?: string }[];
   rating?: number;
   userRatingCount?: number;
   googleMapsUri?: string;
@@ -222,7 +220,7 @@ type GooglePlace = {
   nationalPhoneNumber?: string;
 };
 
-async function scanGooglePlaces(name: string, city: string, state: string, target: Listing): Promise<{ result: PlatformResult | null; configured: boolean }> {
+async function scanGooglePlaces(name: string, city: string, state: string): Promise<{ result: PlatformResult | null; configured: boolean }> {
   const key = process.env.GOOGLE_PLACES_API_KEY;
   if (!key) return { result: null, configured: false };
   try {
@@ -231,23 +229,16 @@ async function scanGooglePlaces(name: string, city: string, state: string, targe
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "places.displayName,places.addressComponents,places.formattedAddress,places.rating,places.userRatingCount,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber",
+        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber",
       },
-      body: JSON.stringify({ pageSize: 10, textQuery: [name, city, state].filter(Boolean).join(" ") }),
+      body: JSON.stringify({ textQuery: [name, city, state].filter(Boolean).join(" ") }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) {
       return { result: { platform: "Google", status: "CHECK_REQUIRED", detail: `Google Places returned HTTP ${response.status}. Check the API key and billing.`, source: "google_places" }, configured: true };
     }
     const data = (await response.json()) as { places?: GooglePlace[] };
-    const place = uniqueListing(target, data.places ?? [], item => {
-      const component = (type: string) => item.addressComponents?.find(part => part.types.includes(type));
-      const region = component("administrative_area_level_1");
-      return { name: item.displayName?.text, website: item.websiteUri, phone: item.nationalPhoneNumber,
-        city: component("locality")?.longText ?? component("postal_town")?.longText, state: region?.longText,
-        stateCode: region?.shortText, street: item.formattedAddress };
-    });
-    if (!place && data.places?.length) return { configured: true, result: { platform: "Google", status: "CHECK_REQUIRED", detail: "Confirm the exact business address or phone before using its Google rating.", source: "google_places" } };
+    const place = data.places?.[0];
     if (!place) return { result: { platform: "Google", status: "NOT_FOUND", detail: "No Google Business Profile match found for this name and location.", source: "google_places" }, configured: true };
     return {
       result: {
@@ -275,14 +266,14 @@ type YelpBusiness = {
   review_count?: number;
   url?: string;
   phone?: string;
-  location?: { display_address?: string[]; address1?: string; city?: string; state?: string };
+  location?: { display_address?: string[] };
 };
 
-async function scanYelp(name: string, city: string, state: string, target: Listing): Promise<{ result: PlatformResult | null; configured: boolean }> {
+async function scanYelp(name: string, city: string, state: string): Promise<{ result: PlatformResult | null; configured: boolean }> {
   const key = process.env.YELP_API_KEY;
   if (!key) return { result: null, configured: false };
   try {
-    const params = new URLSearchParams({ term: name, location: [city, state].filter(Boolean).join(", "), limit: "10" });
+    const params = new URLSearchParams({ term: name, location: [city, state].filter(Boolean).join(", "), limit: "1" });
     const response = await fetch(`https://api.yelp.com/v3/businesses/search?${params.toString()}`, {
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(15_000),
@@ -291,11 +282,7 @@ async function scanYelp(name: string, city: string, state: string, target: Listi
       return { result: { platform: "Yelp", status: "CHECK_REQUIRED", detail: `Yelp returned HTTP ${response.status}. Check the API key.`, source: "yelp" }, configured: true };
     }
     const data = (await response.json()) as { businesses?: YelpBusiness[] };
-    const business = uniqueListing(target, data.businesses ?? [], item => ({
-      name: item.name, phone: item.phone, city: item.location?.city, stateCode: item.location?.state,
-      street: item.location?.address1 ?? item.location?.display_address?.[0],
-    }));
-    if (!business && data.businesses?.length) return { configured: true, result: { platform: "Yelp", status: "CHECK_REQUIRED", detail: "Confirm the exact business address or phone before using its Yelp rating.", source: "yelp" } };
+    const business = data.businesses?.[0];
     if (!business) return { result: { platform: "Yelp", status: "NOT_FOUND", detail: "No Yelp listing found for this name and location.", source: "yelp" }, configured: true };
     return {
       result: {
@@ -316,24 +303,18 @@ async function scanYelp(name: string, city: string, state: string, target: Listi
   }
 }
 
-async function findTapProfile(name: string, website: string | null, city: string | null, state: string | null) {
+async function findTapProfile(name: string, website: string | null) {
   const domain = website ? (() => { try { return new URL(website).hostname.replace(/^www\./, ""); } catch { return null; } })() : null;
   const conditions = [like(s.businesses.name, `%${name}%`)];
   if (domain) conditions.push(like(s.businesses.website, `%${domain}%`));
-  const rows = await db
+  const [row] = await db
     .select({ business: s.businesses, category: s.categories, city: s.cities })
     .from(s.businesses)
     .innerJoin(s.categories, eq(s.businesses.categoryId, s.categories.id))
     .innerJoin(s.cities, eq(s.businesses.cityId, s.cities.id))
-    .where(and(eq(s.businesses.status, "ACTIVE"), eq(s.businesses.isDemo, false), or(...conditions),
-      city ? eq(s.cities.name, city) : undefined,
-      state ? or(eq(s.cities.state, state), eq(s.cities.stateCode, state)) : undefined))
-    .limit(26);
-  if (rows.length > 25) return null;
-  return uniqueListing({ name, website, city, state }, rows, row => ({
-    name: row.business.name, website: row.business.website, city: row.city.name,
-    state: row.city.state, stateCode: row.city.stateCode,
-  }), true);
+    .where(and(eq(s.businesses.status, "ACTIVE"), or(...conditions)))
+    .limit(1);
+  return row ?? null;
 }
 
 export async function runVisibilityScan(input: {
@@ -346,12 +327,7 @@ export async function runVisibilityScan(input: {
   const website = input.website ? normalizeWebsite(input.website) : null;
   const city = input.city?.trim() || null;
   const state = input.state?.trim() || null;
-  const profile = await findTapProfile(businessName, website, city, state);
-  const target = {
-    name: businessName, city: profile?.city.name ?? city, state: profile?.city.stateCode ?? state,
-    website: website || profile?.business.website, phone: profile?.business.phone, street: profile?.business.address,
-  };
-  const [websiteAudit, google, yelp] = await Promise.all([
+  const [websiteAudit, google, yelp, profile] = await Promise.all([
     website ? auditWebsite(website) : Promise.resolve({
       requestedUrl: "",
       finalUrl: null,
@@ -370,8 +346,9 @@ export async function runVisibilityScan(input: {
       issues: [{ severity: "high" as const, title: "No website provided", detail: "Add a website to get a full SEO and listing audit." }],
       score: 0,
     }),
-    scanGooglePlaces(businessName, target.city ?? "", target.state ?? "", target),
-    scanYelp(businessName, target.city ?? "", target.state ?? "", target),
+    scanGooglePlaces(businessName, city ?? "", state ?? ""),
+    scanYelp(businessName, city ?? "", state ?? ""),
+    findTapProfile(businessName, website),
   ]);
 
   const directoryPlatforms = new Set((profile?.business.directoryLinks ?? []).map((link) => link.platform.toLowerCase()));
@@ -404,7 +381,7 @@ export async function runVisibilityScan(input: {
         detail: "Linked from your website. Confirm the listing is claimed and current.",
         source: "website",
       });
-    } else if ((platform === "Google" && !google.configured) || (platform === "Yelp" && !yelp.configured)) {
+    } else if ((platform === "Google" || platform === "Yelp") && !google.configured && !yelp.configured) {
       platforms.push({
         platform,
         status: "NOT_CONFIGURED",

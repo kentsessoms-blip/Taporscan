@@ -383,7 +383,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-surface p-3 text-[11px] text-muted">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-success" />
-                Reviews come from TapOrScan customers. Google reviews stay on Google and may be viewed through an authorized owner connection; review text is not permanently imported or republished.
+                Reviews come from customers and may be imported from Google, Yelp, Facebook, or Bing. We label the source and do not edit the text.
                 <Link href="/how-reviews-work" className="font-semibold text-brand hover:underline">How reviews work</Link>
               </div>
             </Card>
@@ -396,13 +396,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                 </div>
                 <Link href="/dashboard" className={buttonClasses({ size: "sm" })}>Open dashboard <ArrowRight className="h-4 w-4" /></Link>
               </div>
-            ) : !business.isDemo && !business.claimedAt ? (
-              <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-brand/20 bg-card p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
-                <div><p className="text-sm font-bold text-foreground">Own this business?</p><p className="mt-1 text-xs leading-5 text-muted">Claim this listing by verifying its published business contact. Ownership review and approval follow proof verification.</p></div>
-                <Link href={`/claim/${business.slug}`} className={buttonClasses({ size: "sm", variant: "outline" })}><ShieldCheck className="h-4 w-4" /> Claim this business <ArrowRight className="h-4 w-4" /></Link>
-              </div>
-            ) : null}
-            {!isOwner ? (
+            ) : (
               <div id="write-review" className="mt-4 scroll-mt-24">
                 <ReviewForm
                   businessId={business.id}
@@ -414,7 +408,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                   isLoggedIn={Boolean(user)}
                 />
               </div>
-            ) : null}
+            )}
 
             <div className="mt-4 space-y-3">
               {reviews.map((review) => (

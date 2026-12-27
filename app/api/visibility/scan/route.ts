@@ -9,6 +9,15 @@ import { apiError, apiOk, clientIp, handleApiError, rateLimit } from "@/lib/api"
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+function hostname(value: string | null | undefined) {
+  if (!value) return "";
+  try {
+    return new URL(value.startsWith("http") ? value : `https://${value}`).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return value.toLowerCase().replace(/^www\./, "").replace(/\/.*$/, "");
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const limit = rateLimit(`visibility-scan:${clientIp(request)}`, 6, 60 * 60 * 1000);
@@ -24,7 +33,12 @@ export async function POST(request: Request) {
     let businessId: string | null = null;
     if (user) {
       const rows = await getBusinessesForUser(user.id);
-      const match = rows.find(({ business }) => business.slug === report.profile.slug);
+      const scanHost = hostname(report.website);
+      const normalizedName = report.businessName.trim().toLowerCase();
+      const match = rows.find(({ business }) => {
+        if (scanHost && hostname(business.website) === scanHost) return true;
+        return business.name.trim().toLowerCase() === normalizedName;
+      });
       businessId = match?.business.id ?? null;
     }
 

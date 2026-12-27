@@ -16,7 +16,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const [tag] = await db.select().from(scanTags).where(eq(scanTags.id, id)).limit(1);
     if (!tag) return apiError("Tag not found.", 404);
     if (user.role !== "ADMIN" && !(await isBusinessOwner(user.id, tag.businessId))) return apiError("You do not have access to this tag.", 403);
-    const url = absoluteUrl(`/s/${tag.code}`);
+    const url = absoluteUrl(`/s/${tag.code}`) ?? `http://localhost:3000/s/${tag.code}`;
     const png = await QRCode.toBuffer(url, {
       type: "png",
       width: 1024,

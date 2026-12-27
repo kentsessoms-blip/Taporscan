@@ -24,7 +24,7 @@ export default async function DashboardBillingPage({ searchParams }: { searchPar
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader eyebrow="Plan and payments" title="Billing" description="Subscriptions renew monthly through Stripe. Advertising is billed separately. The free plan never expires." />
-      {params.upgraded ? <div className="mb-5 rounded-2xl border border-success/20 bg-success/5 p-4 text-xs font-semibold text-success">{business.plan !== "FREE" ? "Plan upgraded. Your new features are active now." : "Checkout received. Waiting for Stripe to confirm payment."}</div> : null}
+      {params.upgraded ? <div className="mb-5 rounded-2xl border border-success/20 bg-success/5 p-4 text-xs font-semibold text-success">Plan upgraded. Your new features are active now.</div> : null}
       {params.canceled ? <div className="mb-5 rounded-2xl border border-warning/20 bg-warning/5 p-4 text-xs font-semibold text-foreground">Checkout canceled. Nothing was charged.</div> : null}
       {mockStripe() ? <div className="mb-5 rounded-2xl border border-brand/15 bg-brand-50/60 p-4 text-xs leading-5 text-brand-700 dark:bg-brand/10 dark:text-brand"><strong className="font-bold">Stripe test mode.</strong> Payments are simulated locally. Set <code>STRIPE_SECRET_KEY</code>, price IDs, and <code>STRIPE_MOCK=false</code> to use real checkout.</div> : null}
 
