@@ -15,8 +15,8 @@ import {
 } from "drizzle-orm";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
-import type { SearchLocation } from "./directory-location";
-import { catalog, normalizeCategory } from "./category-catalog";
+import { postalKey, type SearchLocation } from "./directory-location";
+import { keywordCategorySlugs } from "./search-intent";
 
 export type BusinessCardData = {
   business: s.Business;
@@ -245,8 +245,7 @@ export async function searchBusinesses(params: SearchParams) {
   ];
   if (params.q) {
     const term = `%${params.q}%`;
-    const phrase = normalizeCategory(params.q);
-    const aliases = catalog.filter(item => item.aliases.some(a => normalizeCategory(a) === phrase)).map(c => c.slug);
+    const aliases = keywordCategorySlugs(params.q);
     conditions.push(
       or(
         like(s.businesses.name, term),
@@ -260,11 +259,16 @@ export async function searchBusinesses(params: SearchParams) {
   }
   const loc = params.location;
   if (loc?.error) conditions.push(sql`1 = 0`);
-  if (loc?.country) conditions.push(eq(s.cities.countryCode, loc.country));
+  if (loc?.country && loc.country !== "ALL") conditions.push(eq(s.cities.countryCode, loc.country));
   if (loc?.slug) conditions.push(eq(s.cities.slug, loc.slug));
   else if (loc?.name) conditions.push(eq(s.cities.name, loc.name));
-  if (loc?.state) conditions.push(eq(s.cities.stateCode, loc.state));
-  if (loc?.zip) conditions.push(eq(s.businesses.postalCode, loc.zip));
+  if (loc?.state) conditions.push(or(eq(s.cities.stateCode, loc.state), eq(s.cities.state, loc.state))!);
+  if (loc?.zip) {
+    const postal = sql`upper(replace(replace(${s.businesses.postalCode}, ' ', ''), '-', ''))`;
+    conditions.push(loc.country === "US"
+      ? sql`left(${postal}, 5) = ${postalKey(loc.zip)}`
+      : sql`${postal} = ${postalKey(loc.zip)}`);
+  }
   if (params.excludeDemo) conditions.push(eq(s.businesses.isDemo, false));
   if (params.city) conditions.push(eq(s.cities.slug, params.city));
   if (params.category) conditions.push(eq(s.categories.slug, params.category));

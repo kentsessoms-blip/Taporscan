@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
 import { CategoryIcon } from "@/components/logo";
 import { ServiceIcon } from "@/components/service-icon";
-import { catalogEntry, groupedCategories, matchesCategory } from "@/lib/category-catalog";
+import { groupedCategories, matchesCategory } from "@/lib/category-catalog";
 
 const colors = [
   "bg-blue-50 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
@@ -43,7 +43,7 @@ export function CategoryBrowser({ items }: { items: DirectoryItem[] }) {
           <Search aria-hidden className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted" />
           <input
             type="search" value={query} onChange={e => setQuery(e.target.value)}
-            aria-label="Find a category or service" placeholder="Try a barber, diesel mechanic or ferry"
+            aria-label="Find a category or service" placeholder="Try a barber, dentist or repair shop"
             className="h-[52px] w-full rounded-xl border border-line bg-card py-3.5 pl-12 pr-4 text-base text-foreground shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
           />
         </div>
@@ -76,7 +76,7 @@ export function CategoryBrowser({ items }: { items: DirectoryItem[] }) {
           const examples = [...group.items].sort((a,b) => b.count - a.count).slice(0,3);
           return (
             <details key={group.name + ":" + query.trim() + ":" + listedOnly}
-              open={searching || listedOnly || groups.length === 1}
+              open={items.length <= 30 || searching || listedOnly || groups.length === 1}
               className="group rounded-2xl border border-line bg-card shadow-card open:border-brand/40">
               <summary className="flex cursor-pointer list-none items-start gap-3 rounded-2xl p-4 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint}`}>
@@ -97,7 +97,7 @@ export function CategoryBrowser({ items }: { items: DirectoryItem[] }) {
                     <Link prefetch={false} className="flex flex-1 items-center gap-2.5 py-3 font-medium text-foreground hover:text-brand hover:underline"
                       href={`/categories/${item.slug}`}>
                       <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${tint}`}>
-                        <ServiceIcon slug={catalogEntry(item)?.slug ?? item.slug} />
+                        <ServiceIcon slug={item.slug} name={item.name} icon={item.icon} />
                       </span>
                       {item.name}
                     </Link>

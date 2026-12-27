@@ -22,7 +22,7 @@ export default async function ReviewLocations({ params }: { params: Promise<{ sl
     business.status === "ACTIVE" && city.status === "ACTIVE"
   )].map(({ business,city }) => ({
     label: business.locationLabel || city.name + ", " + city.stateCode,
-    address: [business.address, city.name, city.stateCode, business.postalCode].filter(Boolean).join(", "),
+    address: [business.address, city.name, city.stateCode, business.postalCode, city.country].filter(Boolean).join(", "),
     slug: business.slug,
   }));
   if (options.length === 1) redirect("/business/" + encodeURIComponent(root.business.slug) + "#write-review");

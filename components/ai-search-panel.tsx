@@ -1,5 +1,6 @@
 "use client";
 
+import { CountryField } from "@/components/country-field";
 import { LocationField } from "@/components/location-field";
 import { cityLabel } from "@/lib/directory-location";
 import { CategoryOptions } from "@/components/category-options";
@@ -36,6 +37,7 @@ export function AiSearchPanel({
   categories,
   initialQuery = "",
   initialCity = "",
+  initialCountry = "ALL",
   initialCategory = "",
   minRating, verified,
   autoRun = false,
@@ -45,12 +47,14 @@ export function AiSearchPanel({
   categories: Pick<Category, "slug" | "name">[];
   initialQuery?: string;
   initialCity?: string;
+  initialCountry?: string;
   initialCategory?: string;
   autoRun?: boolean;
   minRating?: number;
   verified?: boolean;
   className?: string;
 }) {
+  const [country, setCountry] = useState(initialCountry);
   const [query, setQuery] = useState(initialQuery);
   const initialChoice = cities.find(c => c.slug === initialCity);
   const [city, setCity] = useState(initialChoice ? cityLabel(initialChoice) : initialCity);
@@ -71,7 +75,7 @@ export function AiSearchPanel({
       const response = await fetch("/api/ai/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, where: city, category, minRating, verified }),
+        body: JSON.stringify({ query, country, where: city, category, minRating, verified }),
       });
       const data = (await response.json()) as Result & { error?: string };
       if (!response.ok) throw new Error(data.error ?? "AI search failed");
@@ -113,7 +117,7 @@ export function AiSearchPanel({
               <Badge tone="brand">Beta</Badge>
             </div>
             <p className="mt-0.5 text-xs leading-5 text-muted">
-              Search all 50 states and DC. Only published profiles qualify for recommendations.
+              Search worldwide or select a country. Only published profiles qualify for recommendations.
             </p>
           </div>
         </div>
@@ -128,8 +132,9 @@ export function AiSearchPanel({
               className={cn(inputClasses(), "h-auto min-h-[76px] resize-none py-3 pl-10")}
             />
           </div>
+          <CountryField value={country} onChange={code => { setCountry(code); setCity(""); setResult(null); }} />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <LocationField cities={cities} value={city} onChange={setCity} label="AI search city, state or ZIP code"
+            <LocationField country={country} cities={cities} value={city} onChange={setCity} label="AI search city, region or postal code"
               className={cn(inputClasses(), "h-10 min-w-0 text-xs")} />
             <select
               value={category}
@@ -172,7 +177,7 @@ export function AiSearchPanel({
                     {item.business.verified ? <ShieldCheck className="h-3.5 w-3.5 text-success" /> : null}
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    {item.category.name} · {item.city.name}, {item.city.stateCode}
+                    {item.category.name} · {cityLabel(item.city)}
                   </p>
                   <p className="mt-1 text-xs leading-5 text-muted">{item.reason}</p>
                   <div className="mt-1 flex items-center gap-2 text-[10px] text-muted">

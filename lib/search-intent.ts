@@ -1,9 +1,8 @@
-import { catalogEntry, normalizeCategory } from "./category-catalog";
+import { catalog, catalogEntry, normalizeCategory } from "./category-catalog";
 
 export type CategoryHint = { slug: string; name: string };
 
-/** Prefer the most specific complete phrase. A truck tire shop beats a tire
- * shop, and "bar" must never select a pub for a barbershop request. */
+/** Prefer the most specific complete phrase. Match "bar" only as a whole word. */
 export function inferCategorySlug(query: string, categories: CategoryHint[]): string | null {
   const text = " " + normalizeCategory(query) + " ";
   let best = 0;
@@ -19,12 +18,34 @@ export function inferCategorySlug(query: string, categories: CategoryHint[]): st
       const points = phrase.split(" ").length * 100 + Math.min(phrase.length, 75) + (index < 2 ? 8 : 0);
       score = Math.max(score, points);
     }
-    // Prefer a dedicated service when a broader parent shares its alias.
-    if (score && entry && entry.sortOrder > 210) score += 1;
     if (score > best || (score === best && score > 0 && slug && category.slug < slug)) {
       best = score;
       slug = category.slug;
     }
   }
   return slug;
+}
+
+// Treat common search modifiers as optional when looking for a service.
+// Keep the original text for business-name matches. Do not broaden a query
+// like "Acme Auto Repair" into every mechanic in the directory.
+export function servicePhrase(input: string) {
+  return normalizeCategory(input)
+    .replace(/^(?:(?:please|find|show|me|i|need|want|a|an|the|great|good|best|local|nearby|top|rated|recommended|reliable|affordable) )+/, "")
+    .replace(/ (?:near me|nearby|open now)$/, "");
+}
+
+const keywordIndex = new Map<string, Set<string>>();
+for (const item of catalog) {
+  for (const term of [item.name, item.slug, ...item.aliases]) {
+    const key = normalizeCategory(term);
+    const matches = keywordIndex.get(key) ?? new Set<string>();
+    matches.add(item.slug);
+    keywordIndex.set(key, matches);
+  }
+}
+
+export function keywordCategorySlugs(query: string) {
+  const exact = keywordIndex.get(normalizeCategory(query));
+  return Array.from(exact ?? keywordIndex.get(servicePhrase(query)) ?? []);
 }

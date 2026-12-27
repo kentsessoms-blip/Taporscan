@@ -79,9 +79,9 @@ const optionalCoordinate = (axis: "lat" | "lng") =>
 
 export const cityRequestSchema = z
   .object({
-    name: z.string().trim().min(2, "Enter the city name").max(120),
+    name: z.string().trim().min(1, "Enter the city name").max(120),
     state: z.string().trim().min(2, "Enter the state or region").max(80),
-    stateCode: z.string().trim().min(2, "Enter the state or region code").max(4).toUpperCase(),
+    stateCode: z.string().trim().min(1, "Enter the state or region code").max(4).toUpperCase(),
     country: z.string().trim().min(2).max(80).default("United States"),
     countryCode: z.string().trim().length(2).toUpperCase().default("US"),
     postalCode: z.string().trim().max(20).optional(),

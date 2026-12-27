@@ -73,7 +73,7 @@ export function BusinessCard({
           {category.name}
           <span className="text-muted/60">·</span>
           <span className="inline-flex items-center gap-0.5 text-muted">
-            <MapPin className="h-3 w-3" /> {city.name}
+            <MapPin className="h-3 w-3" /> {[city.name, city.stateCode, city.countryCode].filter(Boolean).join(", ")}
           </span>
         </div>
         <h3 className={cn("mt-1.5 font-display font-bold text-foreground", compact ? "text-base" : "text-lg")}>
@@ -138,7 +138,7 @@ export function BusinessListCard({ data }: { data: BusinessCardData }) {
         <p className="mt-0.5 line-clamp-1 text-sm text-muted">{business.tagline}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
           <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" /> {business.address}, {city.name}
+            <MapPin className="h-3.5 w-3.5" /> {[business.address, city.name, city.stateCode, city.countryCode].filter(Boolean).join(", ")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <StarRating rating={rating} size="xs" showValue />

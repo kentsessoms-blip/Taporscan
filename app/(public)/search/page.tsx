@@ -1,4 +1,5 @@
-import { locationLabel, locationQuery, mapsSearch, resolveDirectorySearch, US_STATES } from "@/lib/directory-location";
+import { countryName } from "@/lib/countries";
+import { locationInput as placeInput, locationLabel, locationQuery, mapsSearch, resolveDirectorySearch, US_STATES } from "@/lib/directory-location";
 import { NationwideResults } from "@/components/nationwide-results";
 import { CategoryOptions } from "@/components/category-options";
 import type { Metadata } from "next";
@@ -28,6 +29,7 @@ type SearchParams = Promise<{
   q?: string;
   city?: string;
   where?: string;
+  country?: string;
   state?: string;
   category?: string;
   zip?: string;
@@ -42,7 +44,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const params = await searchParams;
   const q = normalize(params.q);
   return buildMetadata({
-    title: q ? `Search results for “${q}”` : "Nationwide business search",
+    title: q ? `Search results for “${q}”` : "Worldwide business search",
     description: q
       ? `Compare verified local businesses for “${q}” on TapOrScan. See reviews, TapScores, and contact details.`
       : "Search verified local businesses by category, city, rating, and review quality. Use AI search to describe the job in plain language.",
@@ -61,9 +63,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const [categories, cities] = await Promise.all([getCategories(), getCities()]);
   const { q, loc } = resolveDirectorySearch({
     q: normalize(params.q), where: normalize(params.where), city: normalize(params.city),
-    state: normalize(params.state), zip: normalize(params.zip),
+    country: normalize(params.country) ?? "ALL", state: normalize(params.state), zip: normalize(params.zip),
   }, cities);
-  const where = locationLabel(loc);
+  const where = placeInput(loc);
+  const area = locationLabel(loc) || countryName(loc.country);
+  const scoped = !!where || loc.country !== "ALL";
   const category = normalize(params.category);
   const categoryName = categories.find(item => item.slug === category)?.name;
   const ai = params.ai === "1" && q.length >= 2 && !loc.error;
@@ -79,11 +83,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const service = [q, categoryName].filter((v,i,a) => v && a.indexOf(v) === i).join(" ").slice(0,500);
   const maps = mapsSearch(locationQuery(service || "local businesses",loc));
   const locationInput = loc.error ? normalize(params.where) || normalize(params.zip) || where : where;
-  const baseKey = JSON.stringify([q,where,category,ai,minRating,verified,sort,page,loc.error]);
+  const baseKey = JSON.stringify([q,where,loc.country,category,ai,minRating,verified,sort,page,loc.error]);
 
   const activeFilters = [
     q ? { label: `“${q}”`, key: "q" } : null,
-    where ? { label: where, key: "where" } : null,
+    scoped ? { label: area, key: "where" } : null,
     category ? { label: categories.find((item) => item.slug === category)?.name ?? category, key: "category" } : null,
     minRating ? { label: `${minRating}+ stars`, key: "minRating" } : null,
     verified ? { label: "Verified only", key: "verified" } : null,
@@ -94,6 +98,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     const values: Record<string, string | undefined> = {
       q,
       where,
+      country: loc.country,
       category,
       minRating: minRating ? String(minRating) : undefined,
       verified: verified ? "1" : undefined,
@@ -110,6 +115,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
   const filterForm = (prefix: string) => (
     <form key={baseKey + prefix} action="/search" method="get" className="space-y-4">
+      <input type="hidden" name="country" value={loc.country} />
       {sort !== "relevance" && <input type="hidden" name="sort" value={sort} />}
       {q ? <input type="hidden" name="q" value={q} /> : null}
       <div>
@@ -119,7 +125,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <CategoryOptions categories={categories} mode="slug" />
         </select>
       </div>
-      {loc.country === "US" ? <>
+      {loc.country === "US" ? (
         <label className="block text-xs font-semibold text-foreground">
           State
           <select name="state" defaultValue={loc.state ?? ""} className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground">
@@ -127,15 +133,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             {Object.entries(US_STATES).map(([code,name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </label>
+      ) : (
+        <label className="block text-xs font-semibold text-foreground">
+          State, province or region
+          <input name="state" maxLength={80} defaultValue={loc.state ?? ""} placeholder="Any region" className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground" />
+        </label>
+      )}
         <label className="block text-xs font-semibold text-foreground">
           City
           <input name="where" maxLength={120} defaultValue={loc.name ?? ""} placeholder="Any city" className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground" />
         </label>
         <label className="block text-xs font-semibold text-foreground">
-          ZIP code
-          <input name="zip" inputMode="numeric" maxLength={5} pattern="[0-9]{5}" defaultValue={loc.zip ?? ""} placeholder="Five digits" className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground" />
+          {loc.country === "US" ? "ZIP code" : "Postal code"}
+          <input name="zip" maxLength={20} defaultValue={loc.zip ?? ""} placeholder={loc.country === "US" ? "ZIP or ZIP+4" : "Any postal code"} className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground" />
         </label>
-      </> : <input name="city" type="hidden" value={loc.slug ?? ""} />}
       <div>
         <label htmlFor={prefix + "-rating"} className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Minimum rating</label>
         <select id={prefix + "-rating"} name="minRating" defaultValue={minRating ? String(minRating) : ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
@@ -162,15 +173,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     <div className="container py-8 lg:py-12">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
-          {ai ? "AI business search" : "Business directory"} · {where || "Nationwide"}
+          {ai ? "AI business search" : "Business directory"} · {area}
         </p>
         <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          {q ? `Results for “${q}”` : where ? `Businesses in ${where}` : "Find a business anywhere in the U.S."}
+          {q ? `Results for “${q}”` : scoped ? `Businesses in ${area}` : "Find businesses worldwide"}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           {ai
             ? "TapOrScan AI reads the job, recommends a shortlist with reasons, and still shows every matching profile below."
-            : "Search all 50 states and Washington, DC. Enter a city, state or ZIP code, or leave the location blank to search nationwide."}
+            : "Search worldwide, choose a country for nationwide results, or add a city, region or postal code."}
         </p>
       </div>
 
@@ -178,7 +189,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         categories={categories}
         cities={cities}
         key={baseKey}
-        defaults={{ q, where: locationInput, category, minRating: minRating?.toString(), verified, sort }}
+        defaults={{ q, country: loc.country, where: locationInput, category, minRating: minRating?.toString(), verified, sort }}
         variant="compact"
         className="mt-5"
       />
@@ -191,6 +202,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           cities={cities}
           categories={categories}
           initialQuery={q ?? ""}
+          initialCountry={loc.country}
           initialCity={locationInput}
           minRating={minRating}
           verified={verified}
@@ -227,7 +239,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                 {results.total.toLocaleString()} TapOrScan {results.total === 1 ? "profile" : "profiles"}
                 {q ? ` matching “${q}”` : ""}
               </p>
-              <p className="mt-0.5 text-xs text-muted">{where || "Nationwide"}{results.pages > 1 ? ` · Page ${results.page} of ${results.pages}` : ""}</p>
+              <p className="mt-0.5 text-xs text-muted">{area}{results.pages > 1 ? ` · Page ${results.page} of ${results.pages}` : ""}</p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-[11px] font-semibold text-muted">Sort:</span>
@@ -256,7 +268,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
               {activeFilters.map((filter) => (
                 <Link
                   key={filter.key}
-                  href={href({ [filter.key]: undefined, page: undefined })}
+                  href={href(filter.key === "where" ? { where: undefined, country: "ALL", page: undefined } : { [filter.key]: undefined, page: undefined })}
                   className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition hover:bg-brand-100 dark:text-brand"
                 >
                   {filter.label} <X className="h-3 w-3" />
@@ -273,20 +285,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           ) : !loc.error && (
             <div className="mt-4 rounded-2xl border border-line bg-card p-5">
               <h2 className="font-display font-bold text-foreground">
-                {results.total ? "That page is out of range" : `No matching TapOrScan profiles ${where ? "in " + where : "nationwide"}`}
+                {results.total ? "That page is out of range" : `No matching TapOrScan profiles ${scoped ? "in " + area : "worldwide"}`}
               </h2>
               <p className="mt-1 text-sm text-muted">Listings appear here when the business and city are approved.</p>
               <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-brand">
                 {results.total > 0 && <Link href={href({page: undefined})}>First page</Link>}
-                {where && <Link href={href({where: undefined, page: undefined})}>Search nationwide</Link>}
+                {where && loc.country !== "ALL" && <Link href={href({where: undefined, page: undefined})}>Search nationwide</Link>}
+                {scoped && <Link href={href({where: undefined, country: "ALL", page: undefined})}>Search worldwide</Link>}
                 <Link href={categoryName ? `/dashboard/new?category=${encodeURIComponent(category!)}` : "/dashboard/new"}>List your business</Link>
                 {!service && <a href={maps} target="_blank" rel="noopener noreferrer">Search Google Maps</a>}
               </div>
             </div>
           )}
 
-          {!loc.error && service.length >= 2 && loc.country === "US" && page === 1 && (
-            <NationwideResults key={baseKey} service={service} where={where} maps={maps}
+          {!loc.error && service.length >= 2 && page === 1 && (
+            <NationwideResults key={baseKey} service={service} area={area} country={loc.country} where={where} maps={maps}
               auto={!ai && !results.total && !verified && !minRating} />
           )}
 
@@ -336,7 +349,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             {[
               { icon: ShieldCheck, title: "Verification is evidence-based", body: "Identity, license, and insurance are reviewed separately." },
               { icon: Star, title: "Reviews are not for sale", body: "Owners can reply, but they cannot edit or buy a better rating." },
-              { icon: MapPin, title: "Nationwide coverage", body: "Search all states or narrow your results to a city or ZIP code." },
+              { icon: MapPin, title: "Worldwide search", body: "Search across borders or narrow results to one country, region or city." },
             ].map((item) => (
               <div key={item.title} className="flex gap-2.5">
                 <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />

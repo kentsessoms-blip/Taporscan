@@ -4,7 +4,7 @@ import { getDb } from "../lib/db";
 import { categories } from "../lib/db/schema";
 import { newId } from "../lib/ids";
 
-/** Add catalog rows only. The demo data reset is never part of migration. */
+/** Install the 12 baseline and 15 launch categories only. The demo data reset is never part of migration. */
 export async function installCategories(db: ReturnType<typeof getDb>) {
   const list = () => db.select({ id: categories.id, slug: categories.slug, name: categories.name }).from(categories);
   const initial = await list();

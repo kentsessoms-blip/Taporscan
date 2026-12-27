@@ -81,7 +81,7 @@ export default async function HomePage() {
         <div className="container relative grid items-center gap-8 py-9 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div className="max-w-2xl animate-fade-up">
             <Badge tone="brand" className="normal-case tracking-normal">
-              <Sparkles className="h-3.5 w-3.5" /> AI search + review headquarters
+              <Sparkles className="h-3.5 w-3.5" /> Worldwide business reviews
             </Badge>
             <h1 className="mt-4 text-balance font-display text-[38px] font-extrabold leading-[1.04] tracking-[-0.045em] text-foreground sm:mt-5 sm:text-5xl lg:text-[62px]">
               All your business reviews.{" "}
@@ -106,7 +106,7 @@ export default async function HomePage() {
             </p>
 
             <div className="mt-5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
-              <Sparkles className="h-3.5 w-3.5" /> AI business search — reviews, services, and local businesses
+              <Sparkles className="h-3.5 w-3.5" /> Find local businesses worldwide
             </div>
             <SearchBar
               categories={categories.map((item) => item.category)}
@@ -885,7 +885,7 @@ export default async function HomePage() {
                   <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-brand/5 transition group-hover:bg-brand/10" />
                   <MapPin className="h-5 w-5 text-brand" />
                   <p className="mt-3 font-display text-lg font-bold text-foreground">{city.name}</p>
-                  <p className="text-xs text-muted">{city.state}</p>
+                  <p className="text-xs text-muted">{[...new Set([city.state, city.country])].filter(Boolean).join(", ")}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-brand">
                     Explore <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                   </span>

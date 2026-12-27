@@ -2,6 +2,7 @@
 
 import { matchesCategory } from "@/lib/category-catalog";
 import { CategoryOptions } from "@/components/category-options";
+import { countries, countryName } from "@/lib/countries";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ExternalLink, Loader2, LocateFixed, MapPin, Plus, Save, Trash2 } from "lucide-react";
@@ -13,7 +14,7 @@ import type { Business, DirectoryEntry, HoursEntry, LinkEntry, ServiceEntry } fr
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export type BusinessOption = { id: string; name: string; stateCode?: string; status?: "PENDING" | "ACTIVE" | "REJECTED" };
+export type BusinessOption = { id: string; name: string; stateCode?: string; countryCode?: string; status?: "PENDING" | "ACTIVE" | "REJECTED" };
 
 type CityRequestState = {
   name: string;
@@ -117,8 +118,8 @@ export function BusinessForm({
     name: "",
     state: "",
     stateCode: "",
-    country: "United States",
-    countryCode: "US",
+    country: "",
+    countryCode: "",
   });
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -147,7 +148,7 @@ export function BusinessForm({
         }));
         setGeoMessage("Location captured. Save the profile to store these coordinates.");
       },
-      () => setGeoMessage("Location permission was not granted. Enter coordinates manually or use the ZIP code."),
+      () => setGeoMessage("Location permission was not granted. Enter coordinates manually or use the postal code."),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
   }
@@ -164,6 +165,8 @@ export function BusinessForm({
       newCity: cityMode === "new"
         ? {
             ...newCity,
+            state: newCity.state.trim() || newCity.country,
+            stateCode: newCity.stateCode.trim() || newCity.countryCode,
             postalCode: form.postalCode || undefined,
             lat: latitude,
             lng: longitude,
@@ -262,7 +265,7 @@ export function BusinessForm({
               <option value="">Choose a city</option>
               {cities.map((city) => (
                 <option key={city.id} value={city.id}>
-                  {city.name}{city.stateCode ? `, ${city.stateCode}` : ""}{city.status && city.status !== "ACTIVE" ? ` — ${city.status.toLowerCase()} approval` : ""}
+                  {[city.name, city.stateCode, city.countryCode].filter(Boolean).join(", ")}{city.status && city.status !== "ACTIVE" ? ` — ${city.status.toLowerCase()} approval` : ""}
                 </option>
               ))}
             </select>
@@ -277,21 +280,30 @@ export function BusinessForm({
           <div className="space-y-4 rounded-2xl border border-brand/15 bg-brand-50/40 p-4">
             <div className="flex items-start gap-2 text-[11px] leading-5 text-brand-700 dark:text-brand">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-              <p><strong className="font-bold">New cities start as pending.</strong> An admin reviews the spelling and location before it appears in the directory. Your ZIP code and coordinates are attached to the request, and the city page publishes automatically after approval.</p>
+              <p><strong className="font-bold">New cities start as pending.</strong> An admin reviews the spelling and location before it appears in the directory. Your postal code and coordinates are attached to the request, and the city page publishes automatically after approval.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><Label htmlFor="new-city-name">City name</Label><Input id="new-city-name" value={newCity.name} onChange={(e) => setCity("name", e.target.value)} required={cityMode === "new"} placeholder="San Anselmo" /></div>
-              <div><Label htmlFor="new-city-state">State / region</Label><Input id="new-city-state" value={newCity.state} onChange={(e) => setCity("state", e.target.value)} required={cityMode === "new"} placeholder="California" /></div>
-              <div><Label htmlFor="new-city-code">Region code</Label><Input id="new-city-code" value={newCity.stateCode} onChange={(e) => setCity("stateCode", e.target.value.toUpperCase())} required={cityMode === "new"} maxLength={4} placeholder="CA" /></div>
-              <div><Label htmlFor="new-city-country">Country</Label><Input id="new-city-country" value={newCity.country} onChange={(e) => setCity("country", e.target.value)} required={cityMode === "new"} placeholder="United States" /></div>
-              <div><Label htmlFor="new-city-country-code">Country code</Label><Input id="new-city-country-code" value={newCity.countryCode} onChange={(e) => setCity("countryCode", e.target.value.toUpperCase())} required={cityMode === "new"} maxLength={2} placeholder="US" /></div>
+              <div><Label htmlFor="new-city-country">Country or territory</Label>
+                <select id="new-city-country" required value={newCity.countryCode}
+                  onChange={event => {
+                    const code = event.currentTarget.value;
+                    setNewCity(current => ({ ...current, countryCode: code, country: code ? countryName(code) : "", state: "", stateCode: "" }));
+                  }}
+                  className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm">
+                  <option value="">Choose a country</option>
+                  {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                </select>
+              </div>
+              <div><Label htmlFor="new-city-name">City or town</Label><Input id="new-city-name" value={newCity.name} onChange={(e) => setCity("name", e.target.value)} required /></div>
+              <div><Label htmlFor="new-city-state">State, province or region</Label><Input id="new-city-state" value={newCity.state} onChange={(e) => setCity("state", e.target.value)} required={newCity.countryCode === "US"} placeholder="Where applicable" /></div>
+              <div><Label htmlFor="new-city-code">Region code</Label><Input id="new-city-code" value={newCity.stateCode} onChange={(e) => setCity("stateCode", e.target.value.toUpperCase())} required={newCity.countryCode === "US" || Boolean(newCity.state.trim())} maxLength={4} placeholder="Where applicable" /></div>
             </div>
           </div>
         )}
 
         <div><Label htmlFor="address">Street address</Label><Input id="address" value={form.address} onChange={(e) => set("address", e.target.value)} required placeholder="1200 4th Street" /></div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label htmlFor="postalCode">ZIP / postal code</Label><Input id="postalCode" value={form.postalCode} onChange={(e) => set("postalCode", e.target.value)} placeholder="94901" /></div>
+          <div><Label htmlFor="postalCode">ZIP / postal code</Label><Input id="postalCode" value={form.postalCode} onChange={(e) => set("postalCode", e.target.value)} placeholder="Postal code, if applicable" /></div>
           <div className="flex items-end">
             <Button type="button" variant="outline" size="sm" onClick={captureLocation} className="w-full"><LocateFixed className="h-3.5 w-3.5" /> Use my current location</Button>
           </div>

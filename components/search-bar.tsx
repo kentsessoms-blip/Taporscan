@@ -1,5 +1,6 @@
 "use client";
 
+import { CountryField } from "@/components/country-field";
 import { LocationField } from "@/components/location-field";
 import { cityLabel } from "@/lib/directory-location";
 import { CategoryOptions } from "@/components/category-options";
@@ -34,13 +35,14 @@ export function SearchBar({
 }: {
   categories: Pick<Category, "slug" | "name">[];
   cities: Pick<City, "slug" | "name" | "stateCode">[];
-  defaults?: { q?: string; city?: string; category?: string; where?: string; minRating?: string; verified?: boolean; sort?: string };
+  defaults?: { country?: string; q?: string; city?: string; category?: string; where?: string; minRating?: string; verified?: boolean; sort?: string };
   variant?: "hero" | "compact";
   className?: string;
 }) {
   const current = cities.find(c => c.slug === defaults?.city);
   const hero = variant === "hero";
   const [aiMode, setAiMode] = useState(hero);
+  const [country, setCountry] = useState(defaults?.country ?? "ALL");
   const [query, setQuery] = useState(defaults?.q ?? "");
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
@@ -55,7 +57,7 @@ export function SearchBar({
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) return;
     const recognition = new Recognition();
-    recognition.lang = "en-US";
+    recognition.lang = navigator.language || "en-US";
     recognition.interimResults = false;
     recognition.continuous = false;
     recognition.onresult = (event) => {
@@ -109,6 +111,10 @@ export function SearchBar({
         </div>
       ) : null}
 
+      <div className="flex flex-wrap items-center gap-2 px-1 pb-2">
+        <CountryField value={country} onChange={setCountry} />
+        <span className="text-xs text-muted">Leave the location blank to search the entire {country === "ALL" ? "directory" : "country"}.</span>
+      </div>
       {defaults?.minRating && <input type="hidden" name="minRating" value={defaults.minRating} />}
       {defaults?.verified && <input type="hidden" name="verified" value="1" />}
       {defaults?.sort && <input type="hidden" name="sort" value={defaults.sort} />}
@@ -142,7 +148,7 @@ export function SearchBar({
         </label>
         <label className="relative col-span-2 flex min-w-0 items-center border-line sm:col-span-1 sm:border-l">
           <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
-          <LocationField cities={cities} initial={defaults?.where ?? (current ? cityLabel(current) : defaults?.city)}
+          <LocationField key={country} country={country} cities={cities} initial={country === (defaults?.country ?? "ALL") ? defaults?.where ?? (current ? cityLabel(current) : defaults?.city) : ""}
             className="h-11 w-full min-w-0 rounded-xl border-0 bg-transparent pl-8 pr-2 text-[13px] font-medium text-foreground outline-none focus:ring-2 focus:ring-brand" />
         </label>
         <label className="relative flex items-center border-line sm:border-l">
@@ -166,8 +172,8 @@ export function SearchBar({
         <p className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[11px] text-muted">
           <Sparkles className="h-3 w-3 shrink-0 text-brand" />
           {aiMode
-            ? "Search across all 50 states and DC. Enter a city, state or ZIP to narrow the results."
-            : "Try “truck repair in Raleigh, NC” or “barber near 10001”."}
+            ? "Find businesses worldwide or narrow your search by country and city."
+            : "Try “barber in Toronto, Canada” or “coffee in Raleigh, NC”."}
         </p>
       ) : null}
     </form>

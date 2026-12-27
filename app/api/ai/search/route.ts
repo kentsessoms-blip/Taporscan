@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { aiSearches } from "@/lib/db/schema";
 import { z } from "zod";
+import { countryName } from "@/lib/countries";
 import { locationLabel, locationQuery, resolveDirectorySearch } from "@/lib/directory-location";
 import { getCurrentUser } from "@/lib/auth";
 import { aiSearch, type AiCandidate } from "@/lib/ai";
@@ -15,9 +16,10 @@ export async function POST(request: Request) {
     const limit = rateLimit(`ai-search:${clientIp(request)}`, 30, 60 * 60 * 1000);
     if (!limit.allowed) return apiError("AI search is temporarily rate-limited. Try keyword search.", 429);
     const input = aiSearchSchema.extend({
+      country: z.string().trim().max(3).default("ALL"),
       where: z.string().trim().max(120).optional(),
-      state: z.string().trim().max(32).optional(),
-      zip: z.string().trim().max(10).optional(),
+      state: z.string().trim().max(80).optional(),
+      zip: z.string().trim().max(20).optional(),
       minRating: z.number().min(0).max(5).optional(),
       verified: z.boolean().optional(),
     }).parse(await request.json());
@@ -42,12 +44,12 @@ export async function POST(request: Request) {
         if (!seen.has(row.business.id)) rows.push(row);
       }
     }
-    const area = locationLabel(loc) || "the United States";
+    const area = locationLabel(loc) || countryName(loc.country);
     const candidates: AiCandidate[] = rows.map(({ business, category, city }) => ({
       id: business.id,
       name: business.name,
       category: category.name,
-      city: [city.name,city.stateCode].join(", "),
+      city: [city.name,city.stateCode,city.countryCode].filter(Boolean).join(", "),
       rating: Number(business.ratingAvg),
       reviewCount: business.reviewCount,
       verified: business.verified,
@@ -58,7 +60,7 @@ export async function POST(request: Request) {
     const answer = rows.length ? await aiSearch(service, candidates, {
       city: area, category: inferredCategory ?? undefined,
     }) : {
-      answer: `No published TapOrScan profiles matched in ${area}. This does not mean there are no businesses there.`,
+      answer: `No published TapOrScan profiles matched your search (${area}). This does not mean there are no businesses there.`,
       recommended: [], followUp: "Try another service or a wider area.", source: "fallback",
     };
     const byId = new Map(rows.map((row) => [row.business.id, row]));
@@ -69,7 +71,7 @@ export async function POST(request: Request) {
         const { id, name, slug, verified, ratingAvg, reviewCount, serviceArea } = row.business;
         return {
           business: { id, name, slug, verified, ratingAvg, reviewCount, serviceArea },
-          category: { name: row.category.name }, city: { name: row.city.name, stateCode: row.city.stateCode }, reason: item.reason,
+          category: { name: row.category.name }, city: { name: row.city.name, stateCode: row.city.stateCode, countryCode: row.city.countryCode }, reason: item.reason,
         };
       })
       .filter((item): item is NonNullable<typeof item> => Boolean(item));

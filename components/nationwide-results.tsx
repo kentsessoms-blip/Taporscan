@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, MapPin, Globe2 } from "lucide-react";
 import type { Discovery } from "@/lib/nationwide-discovery";
 
-export function NationwideResults({ service, where, maps, auto }: {
-  service: string; where: string; maps: string; auto: boolean;
+export function NationwideResults({ service, where, maps, auto, country, area }: {
+  country: string; area: string; service: string; where: string; maps: string; auto: boolean;
 }) {
   const [run, setRun] = useState(auto);
   const [data, setData] = useState<Discovery | null>(null);
@@ -16,7 +16,7 @@ export function NationwideResults({ service, where, maps, auto }: {
       try {
         const res = await fetch("/api/search/nationwide", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ service, where }), signal: controller.signal,
+          body: JSON.stringify({ service, where, country }), signal: controller.signal,
         });
         if (!res.ok) throw new Error();
         const result = await res.json() as Discovery;
@@ -26,13 +26,13 @@ export function NationwideResults({ service, where, maps, auto }: {
       }
     }, 150);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [service,where,run]);
+  }, [service,where,country,run]);
 
   return (
     <section className="mt-4 rounded-2xl border border-brand/25 bg-card p-5" aria-label="Outside results">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
-          <Globe2 className="h-5 w-5 shrink-0 text-brand" /> Beyond TapOrScan · {where || "United States"}
+          <Globe2 className="h-5 w-5 shrink-0 text-brand" /> Beyond TapOrScan · {area}
         </h2>
         <a href={maps} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-brand">
           Search Google Maps <ArrowUpRight className="h-4 w-4" aria-hidden />

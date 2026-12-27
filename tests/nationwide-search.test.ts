@@ -11,7 +11,7 @@ test("every state and DC work by full name or abbreviation without preloaded cit
       assert.deepEqual(parseLocation("Example, " + state), { country: "US", state: code, name: "Example" });
     }
   }
-  assert.deepEqual(resolveDirectorySearch({ q:"diesel mechanic" }).loc, { country:"US" });
+  assert.deepEqual(resolveDirectorySearch({ q:"hair salon" }).loc, { country:"ALL" });
 });
 
 test("a location remains a filter even when that city has no profiles", () => {
