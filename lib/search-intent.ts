@@ -11,6 +11,7 @@ export function inferCategorySlug(query: string, categories: CategoryHint[]): st
   for (const category of categories) {
     const entry = catalogEntry(category);
     const phrases = [category.name, category.slug, ...(entry?.aliases ?? [])];
+    if (text.trim() && [category.name,category.slug].some(raw => normalizeCategory(raw) === text.trim())) return category.slug;
     let score = 0;
     for (const [index, raw] of phrases.entries()) {
       const phrase = normalizeCategory(raw);
@@ -18,7 +19,9 @@ export function inferCategorySlug(query: string, categories: CategoryHint[]): st
       const points = phrase.split(" ").length * 100 + Math.min(phrase.length, 75) + (index < 2 ? 8 : 0);
       score = Math.max(score, points);
     }
-    if (score > best) {
+    // Prefer a dedicated service when a broader parent shares its alias.
+    if (score && entry && entry.sortOrder > 210) score += 1;
+    if (score > best || (score === best && score > 0 && slug && category.slug < slug)) {
       best = score;
       slug = category.slug;
     }

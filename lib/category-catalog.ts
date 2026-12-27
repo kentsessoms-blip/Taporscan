@@ -1,3 +1,5 @@
+import { specialties } from "./specialty-categories";
+
 // Stable slugs are shared by directory pages, search, registration and the installer.
 // Groups and aliases are display metadata. No changes to existing foreign keys.
 export type CatalogEntry = {
@@ -263,6 +265,7 @@ export const catalog: CatalogEntry[] = [
   {slug: "libraries-museums", name: "Libraries & Museums", group: "Community & Everyday Services", icon: "Sparkles", description: "Public libraries, galleries and local museums.", sortOrder: 208, aliases: ["library", "museum", "art gallery"]},
   {slug: "public-services", name: "Public Services", group: "Community & Everyday Services", icon: "Sparkles", description: "Local government offices, public agencies and civic services.", sortOrder: 209, aliases: ["government office", "town hall", "public service"]},
   {slug: "postal-services", name: "Postal Services", group: "Community & Everyday Services", icon: "Sparkles", description: "Post offices, mailboxes and postal counters.", sortOrder: 210, aliases: ["post office", "postal service", "mailbox"]},
+  ...specialties,
 ];
 
 export function normalizeCategory(text: string) {

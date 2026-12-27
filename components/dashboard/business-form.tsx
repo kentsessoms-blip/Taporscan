@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesCategory } from "@/lib/category-catalog";
 import { CategoryOptions } from "@/components/category-options";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -108,6 +109,8 @@ export function BusinessForm({
   cities: BusinessOption[];
 }) {
   const router = useRouter();
+  const [categoryQuery, setCategoryQuery] = useState("");
+  const matching = categories.filter(item => matchesCategory(item, categoryQuery));
   const [form, setForm] = useState<FormState>(() => ({ ...initial(business), categoryId: business?.categoryId ?? initialCategoryId }));
   const [cityMode, setCityMode] = useState<"existing" | "new">(cities.length ? "existing" : "new");
   const [newCity, setNewCity] = useState<CityRequestState>({
@@ -236,9 +239,11 @@ export function BusinessForm({
         <div><Label htmlFor="tagline">Tagline</Label><Input id="tagline" value={form.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={220} placeholder="Local solar, installed by people who live here." /></div>
         <div>
           <Label htmlFor="categoryId">Primary category</Label>
+          <input type="search" aria-label="Find a primary category" placeholder="Filter by service, e.g. boat repair" value={categoryQuery} onChange={event => setCategoryQuery(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground" />
+          {categoryQuery && <p role="status" className="mt-1 text-xs text-muted">{matching.length} matches. Select a category below to change your listing.</p>}
           <select id="categoryId" value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
             <option value="">Choose a category</option>
-            <CategoryOptions categories={categories} mode="id" />
+            <CategoryOptions categories={categoryQuery ? categories.filter(item => item.id === form.categoryId || matching.includes(item)) : categories} mode="id" />
           </select>
         </div>
         <div><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={(e) => set("description", e.target.value)} rows={5} required minLength={20} maxLength={8000} placeholder="What you do, who you serve, what makes your work different, and how customers can get started." /><p className="mt-1 text-[10px] text-muted">{form.description.length} characters · aim for 200–600</p></div>

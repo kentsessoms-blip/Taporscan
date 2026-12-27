@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   gte,
+  inArray,
   isNull,
   like,
   lte,
@@ -245,14 +246,14 @@ export async function searchBusinesses(params: SearchParams) {
   if (params.q) {
     const term = `%${params.q}%`;
     const phrase = normalizeCategory(params.q);
-    const alias = phrase && catalog.find(item => item.aliases.some(a => normalizeCategory(a) === phrase));
+    const aliases = catalog.filter(item => item.aliases.some(a => normalizeCategory(a) === phrase)).map(c => c.slug);
     conditions.push(
       or(
         like(s.businesses.name, term),
         like(s.businesses.tagline, term),
         like(s.businesses.description, term),
         like(s.categories.name, term),
-        alias ? eq(s.categories.slug, alias.slug) : undefined,
+        aliases.length ? inArray(s.categories.slug, aliases) : undefined,
         like(s.cities.name, term),
       ) as SQL,
     );

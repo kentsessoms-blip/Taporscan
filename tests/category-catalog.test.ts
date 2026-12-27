@@ -8,7 +8,7 @@ const originals = ["solar-energy", "dental", "coffee-cafes", "auto-repair", "hva
   "garden-landscaping", "plumbing", "bike-shops", "flowers-gifts", "fitness-wellness", "restaurants"];
 
 test("all category names and URLs are distinct and meet storage limits", () => {
-  assert.equal(catalog.length, 210);
+  assert.equal(catalog.length, 500);
   assert.equal(new Set(catalog.map(item => item.slug)).size, catalog.length);
   assert.equal(new Set(catalog.map(item => normalizeCategory(item.name))).size, catalog.length);
   assert.equal(new Set(catalog.map(item => item.sortOrder)).size, catalog.length);
@@ -20,17 +20,17 @@ test("all category names and URLs are distinct and meet storage limits", () => {
 });
 
 test("a clean install includes all groups and preserves original slugs and order", () => {
-  assert.equal(missingCategories([]).length, 210);
+  assert.equal(missingCategories([]).length, 500);
   assert.deepEqual(catalog.filter(item => item.sortOrder <= 12).sort((a,b) => a.sortOrder-b.sortOrder).map(x => x.slug), originals);
   const groups = groupedCategories(catalog);
-  assert.equal(groups.length, 21);
+  assert.equal(groups.length, 50);
   assert.ok(groups.every(group => group.items.length === 10));
 });
 
 test("an upgrade adds only new services and repeat installs are empty", () => {
   const existing = catalog.filter(item => originals.includes(item.slug));
   const additions = missingCategories(existing);
-  assert.equal(additions.length, 198);
+  assert.equal(additions.length, 488);
   assert.equal(missingCategories([...existing, ...additions]).length, 0);
   assert.ok(!missingCategories([{ name:"Old custom name", slug:"barbershops" }]).some(x => x.slug === "barbershops"));
   assert.ok(!missingCategories([{ name:"  bArBeRsHoPs  ", slug:"barber-1" }]).some(x => x.slug === "barbershops"));
@@ -41,7 +41,7 @@ test("catalog and locally added categories remain browsable and searchable", () 
   assert.equal(categoryGroup(custom), "Other local services");
   assert.equal(inferCategorySlug("vintage radios nearby", [custom]), custom.slug);
   assert.ok(matchesCategory(custom, "radio"));
-  assert.equal(groupedCategories([...catalog,custom]).flatMap(g => g.items).length, 211);
+  assert.equal(groupedCategories([...catalog,custom]).flatMap(g => g.items).length, 501);
   assert.ok(catalog.every(item => matchesCategory(item, item.name)));
   assert.ok(catalog.every(item => matchesCategory(item, item.slug)));
   assert.ok(catalog.filter(item => matchesCategory(item, "marine and island")).length >= 10);
@@ -53,6 +53,10 @@ test("every exact category title resolves back to its own slug", () => {
 
 test("specific services take priority over generic terms regardless of order", () => {
   for (const [query, expected] of [
+    ["I need a mobile diesel mechanic","mobile-diesel-mechanics"],
+    ["swimming with pigs","swimming-pig-tours"],
+    ["Reefer repair","refrigerated-trailer-repair"],
+    ["island golf cart rentals","island-golf-cart-rentals"],
     ["I need a diesel mechanic nearby", "truck-repair-diesel-service"],
     ["semi towing near me", "heavy-duty-towing"],
     ["truck tires", "truck-parts-tires"],
@@ -92,5 +96,11 @@ test("all 32 previously mapped names, slugs, icons and positions remain intact",
     assert.ok(match, row.slug);
     for (const field of ["name","icon","sortOrder","description"] as const) assert.equal(match[field], row[field]);
   }
-  assert.equal(missingCategories(mapping.categories).length, 178);
+  assert.equal(missingCategories(mapping.categories).length, 468);
+});
+
+test("installing over the previous 210 services adds exactly 290 specialties", () => {
+  const previous = catalog.filter(item => item.sortOrder <= 210);
+  assert.equal(previous.length,210);
+  assert.equal(missingCategories(previous).length,290);
 });
