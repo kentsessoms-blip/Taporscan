@@ -1,7 +1,13 @@
+import { and, eq, inArray } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { reviewAlerts } from "@/lib/db/schema";
+import { emailConfigured, smsConfigured } from "@/lib/notifications";
+import { proAlerts } from "@/lib/review-triage";
+import { ReviewAlertSettings } from "@/components/dashboard/review-alert-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, ExternalLink, MailPlus, MessageSquare, QrCode, Send, Star, ThumbsUp } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, ownsReviewInbox } from "@/lib/auth";
 import { getDashboardContext } from "@/lib/dashboard";
 import { getBusinessReviews, getReviewClickStats, getReviewSummary } from "@/lib/queries";
 import { PageHeader, StatCard } from "@/components/dashboard/page-header";
@@ -23,26 +29,38 @@ const FILTERS = [
   { key: "answered", label: "Replied" },
   { key: "five", label: "5-star" },
   { key: "critical", label: "3-star and below" },
+  { key: "alerts", label: "Urgent reviews" },
 ];
 
 export default async function DashboardReviewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ business?: string; filter?: string; rating?: string; page?: string }>;
+  searchParams: Promise<{ business?: string; review?: string; filter?: string; rating?: string; page?: string }>;
 }) {
   const user = await requireUser("/dashboard/reviews");
   const params = await searchParams;
   const { selected: business } = await getDashboardContext(user, params.business);
   if (!business) return <p className="py-10 text-center text-sm text-muted">Add a business to manage reviews.</p>;
-  const [reviews, summary, clicks] = await Promise.all([
-    getBusinessReviews(business.id, 200),
+  const focus = typeof params.review === "string" ? params.review.slice(0,32) : undefined;
+  const [reviews, summary, clicks, owner] = await Promise.all([
+    getBusinessReviews(business.id, 200, focus),
     getReviewSummary(business.id),
     getReviewClickStats(business.id, 30),
+    ownsReviewInbox(user.id,business.id),
   ]);
+  const pro = Boolean(owner) && proAlerts(business);
+  const alerts = owner && reviews.length ? await db.select().from(reviewAlerts)
+    .where(and(eq(reviewAlerts.businessId,business.id), inArray(reviewAlerts.reviewId,reviews.map(r => r.id)))) : [];
+  const byReview = new Map(alerts.map(a => [a.reviewId, a]));
+  const urgency = (id: string) => {
+    const priority = byReview.get(id)?.priority;
+    return priority === "CRITICAL" ? 2 : priority === "URGENT" ? 1 : 0;
+  };
   const filter = params.filter ?? "all";
   const page = Math.max(1, Number(params.page ?? 1) || 1);
   const pageSize = 10;
   const filtered = reviews.filter((review) => {
+    if (filter === "alerts") return urgency(review.id) > 0;
     if (filter === "unanswered") return !review.response;
     if (filter === "answered") return Boolean(review.response);
     if (filter === "five") return review.rating === 5;
@@ -50,6 +68,7 @@ export default async function DashboardReviewsPage({
     if (params.rating) return review.rating === Number(params.rating);
     return true;
   });
+  if (filter === "alerts") filtered.sort((a,b) => urgency(b.id) - urgency(a.id));
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const paged = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -72,6 +91,9 @@ export default async function DashboardReviewsPage({
         description="Reply to every review, especially the critical ones. Responses are public and count toward your response rate and TapScore."
         actions={<div className="flex flex-wrap gap-2"><Link href={`/dashboard/invitations?business=${business.id}`} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white hover:bg-brand-700"><MailPlus className="h-3.5 w-3.5" /> Send invitations</Link><CopyButton value={reviewLink} label="Copy review link" /></div>}
       />
+      {owner && <ReviewAlertSettings key={business.id} businessId={business.id} enabled={Boolean(owner.consent)}
+        pro={pro && !business.isDemo && business.status === "ACTIVE"} emailReady={emailConfigured()} smsReady={smsConfigured()} />}
+      {focus && <Link href={`/dashboard/reviews?business=${business.id}`} className="mb-3 block text-sm font-semibold text-brand">Back to all reviews</Link>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Published" value={summary.total} hint="All sources" icon={<MessageSquare className="h-3.5 w-3.5" />} />
         <StatCard label="Average rating" value={summary.ratingAvg.toFixed(1)} hint={`${summary.recent} in the last 90 days`} icon={<Star className="h-3.5 w-3.5" />} tone="warning" />
@@ -178,7 +200,7 @@ export default async function DashboardReviewsPage({
       </Card>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        {FILTERS.map((item) => (
+        {FILTERS.filter(item => item.key !== "alerts" || owner).map((item) => (
           <Link
             key={item.key}
             href={`/dashboard/reviews?business=${business.id}&filter=${item.key}`}
@@ -216,6 +238,12 @@ export default async function DashboardReviewsPage({
               </div>
               <span className="inline-flex items-center gap-1 text-[10px] text-muted"><ThumbsUp className="h-3 w-3" /> {review.helpfulCount}</span>
             </div>
+            {urgency(review.id) > 0 && (
+              <div className="mt-3 rounded-lg border border-danger/30 p-3 text-sm">
+                <strong className="text-danger">{byReview.get(review.id)?.priority === "CRITICAL" ? "Critical" : "Urgent"} · {byReview.get(review.id)?.topic}</strong>
+                {pro && byReview.get(review.id)?.summary && <p className="mt-1">AI summary · {byReview.get(review.id)?.summary}</p>}
+              </div>
+            )}
             {review.title ? <p className="mt-3 text-sm font-bold text-foreground">{review.title}</p> : null}
             <p className="mt-1 whitespace-pre-line text-xs leading-6 text-muted">{review.body}</p>
             {review.photos?.length ? (
@@ -226,12 +254,14 @@ export default async function DashboardReviewsPage({
                 ))}
               </div>
             ) : null}
-            <OwnerReply
+            {owner ? <OwnerReply
+              canDraft={pro && review.source === "TAPORSCAN"}
+              draft={pro && review.source === "TAPORSCAN" ? byReview.get(review.id)?.draft : null}
               reviewId={review.id}
               businessId={business.id}
               review={{ authorName: review.authorName, rating: review.rating, title: review.title, body: review.body }}
               existing={review.response?.body}
-            />
+            /> : <p className="mt-3 text-xs text-muted">{review.response?.body ?? "Only the business owner can publish a response."}</p>}
           </Card>
         ))}
       </div>

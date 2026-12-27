@@ -1,7 +1,8 @@
+import { proAlerts } from "@/lib/review-triage";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
-import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
+import { getCurrentUser, isBusinessOwner, ownsReviewInbox } from "@/lib/auth";
 import { aiPromote } from "@/lib/ai";
 import { aiPromoteSchema } from "@/lib/validation";
 import { apiError, apiOk, clientIp, handleApiError, rateLimit } from "@/lib/api";
@@ -22,6 +23,10 @@ export async function POST(request: Request) {
       .where(eq(businesses.id, input.businessId))
       .limit(1);
     if (!business) return apiError("Business not found.", 404);
+
+    if (input.kind === "reply" && (!proAlerts(business) || !(await ownsReviewInbox(user.id, business.id)))) {
+      return apiError("AI reply drafts are available to Business Pro owners.",403);
+    }
 
     const result = await aiPromote({
       business,

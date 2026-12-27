@@ -122,12 +122,12 @@ export async function getBusinessById(id: string): Promise<BusinessCardData | nu
   return rows[0] ?? null;
 }
 
-export async function getBusinessReviews(businessId: string, limit = 60): Promise<ReviewWithResponse[]> {
+export async function getBusinessReviews(businessId: string, limit = 60, reviewId?: string): Promise<ReviewWithResponse[]> {
   const rows = await db
     .select({ review: s.reviews, response: s.reviewResponses })
     .from(s.reviews)
     .leftJoin(s.reviewResponses, eq(s.reviewResponses.reviewId, s.reviews.id))
-    .where(and(eq(s.reviews.businessId, businessId), eq(s.reviews.status, "PUBLISHED")))
+    .where(and(eq(s.reviews.businessId, businessId), eq(s.reviews.status, "PUBLISHED"), reviewId ? eq(s.reviews.id,reviewId) : undefined))
     .orderBy(desc(s.reviews.createdAt))
     .limit(limit);
   return rows.map((row) => ({ ...row.review, response: row.response ?? null }));

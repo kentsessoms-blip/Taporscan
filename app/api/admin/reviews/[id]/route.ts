@@ -1,3 +1,4 @@
+import { scheduleReviewAlert } from "@/lib/review-alerts";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -17,6 +18,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!review) return apiError("Review not found.", 404);
     const input = schema.parse(await request.json());
     await db.update(reviews).set({ status: input.status }).where(eq(reviews.id, id));
+    if (input.status === "PUBLISHED" && review.status !== "PUBLISHED" && review.source === "TAPORSCAN") {
+      scheduleReviewAlert(id);
+    }
     await recalculateBusiness(review.businessId);
     await db.insert(auditLogs).values({ userId: user.id, action: `review.${input.status.toLowerCase()}`, entity: "review", entityId: id, details: { businessId: review.businessId, notes: input.notes ?? null } });
     return apiOk({ message: `Review marked ${input.status.toLowerCase()}.` });

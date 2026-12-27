@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { reviewResponses, reviews } from "@/lib/db/schema";
-import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
+import { getCurrentUser, ownsReviewInbox } from "@/lib/auth";
 import { responseSchema } from "@/lib/validation";
 import { apiError, apiOk, handleApiError } from "@/lib/api";
 import { recalculateBusiness } from "@/lib/business";
@@ -13,12 +13,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { id } = await params;
     const input = responseSchema.parse(await request.json());
     const [review] = await db
-      .select({ id: reviews.id, businessId: reviews.businessId })
+      .select({ id: reviews.id, businessId: reviews.businessId, status: reviews.status })
       .from(reviews)
       .where(eq(reviews.id, id))
       .limit(1);
-    if (!review) return apiError("Review not found.", 404);
-    if (user.role !== "ADMIN" && !(await isBusinessOwner(user.id, review.businessId))) {
+    if (!review || review.status !== "PUBLISHED") return apiError("Review not found.", 404);
+    if (!(await ownsReviewInbox(user.id, review.businessId))) {
       return apiError("You do not have access to this business.", 403);
     }
 

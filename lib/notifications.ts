@@ -162,23 +162,3 @@ export async function businessOwnerRecipient(businessId: string) {
 export function reviewInviteUrl(token: string) {
   return `${appUrl()}/review/${token}`;
 }
-
-export async function sendReviewAlert(input: {
-  businessId: string;
-  businessName: string;
-  rating: number;
-  authorName: string;
-  reviewBody: string;
-}) {
-  const owner = await businessOwnerRecipient(input.businessId);
-  if (!owner) return null;
-  return deliverNotification({
-    businessId: input.businessId,
-    userId: owner.userId,
-    channel: "EMAIL",
-    kind: "REVIEW_ALERT",
-    recipient: owner.email,
-    subject: `${input.rating}-star review for ${input.businessName}`,
-    body: `${input.authorName} left a ${input.rating}-star review for ${input.businessName}.\n\n"${input.reviewBody.slice(0, 400)}"\n\nOpen your Review HQ to reply: ${appUrl()}/dashboard/reviews`,
-  });
-}

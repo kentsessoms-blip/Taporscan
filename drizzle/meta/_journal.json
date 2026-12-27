@@ -43,6 +43,13 @@
       "when": 1797305126510,
       "tag": "0005_sparkling_outlaw_kid",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1798408800000,
+      "tag": "0006_review_alerts",
+      "breakpoints": true
     }
   ]
 }

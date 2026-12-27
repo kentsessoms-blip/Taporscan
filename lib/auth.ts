@@ -126,3 +126,12 @@ export async function requireBusinessAccess(businessId: string) {
   if (!owns) redirect("/dashboard");
   return { user, isAdmin: false };
 }
+
+// General membership includes staff. Alert preferences and public approval
+// require the actual owner role.
+export async function ownsReviewInbox(userId:string, businessId:string) {
+  const [member] = await db.select({consent:businessMembers.alertConsentAt})
+    .from(businessMembers).where(and(eq(businessMembers.businessId,businessId),
+      eq(businessMembers.userId,userId),eq(businessMembers.role,"OWNER"))).limit(1);
+  return member ?? null;
+}

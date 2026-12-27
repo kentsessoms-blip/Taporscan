@@ -6,7 +6,7 @@ import { reviewSchema } from "@/lib/validation";
 import { apiError, apiOk, clientIp, handleApiError, rateLimit } from "@/lib/api";
 import { recalculateBusiness } from "@/lib/business";
 import { getBusinessReviews } from "@/lib/queries";
-import { sendReviewAlert } from "@/lib/notifications";
+import { scheduleReviewAlert } from "@/lib/review-alerts";
 
 export async function GET(request: Request) {
   try {
@@ -68,6 +68,8 @@ export async function POST(request: Request) {
       })
       .$returningId();
 
+    if (status === "PUBLISHED") scheduleReviewAlert(record.id);
+
     if (input.invitationToken) {
       await db
         .update(reviewInvitations)
@@ -81,15 +83,6 @@ export async function POST(request: Request) {
     }
 
     await recalculateBusiness(input.businessId);
-    if (status === "PUBLISHED") {
-      await sendReviewAlert({
-        businessId: business.id,
-        businessName: business.name,
-        rating: input.rating,
-        authorName: user?.name ?? input.authorName ?? "A customer",
-        reviewBody: input.body,
-      }).catch((error) => console.error("Review alert failed:", error));
-    }
     const [review] = await db.select().from(reviews).where(eq(reviews.id, record.id)).limit(1);
     return apiOk(
       {

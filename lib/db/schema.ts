@@ -204,6 +204,8 @@ export const businessMembers = mysqlTable(
     id: id(),
     businessId: varchar("business_id", { length: 32 }).notNull(),
     userId: varchar("user_id", { length: 32 }).notNull(),
+    alertPhone: varchar("alert_phone", { length: 16 }),
+    alertConsentAt: timestamp("alert_consent_at"),
     role: mysqlEnum("role", ["OWNER", "STAFF"]).default("OWNER").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -245,6 +247,21 @@ export const reviews = mysqlTable(
     index("reviews_created_idx").on(table.createdAt),
   ],
 );
+
+// Private owner data. Never join into public review queries.
+export const reviewAlerts = mysqlTable("review_alerts", {
+  id: id(),
+  reviewId: varchar("review_id", { length: 32 }).notNull(),
+  businessId: varchar("business_id", { length: 32 }).notNull(),
+  priority: mysqlEnum("priority", ["CRITICAL","URGENT","NORMAL"]).notNull(),
+  topic: varchar("topic", { length: 24 }).notNull(),
+  summary: text("summary"),
+  draft: text("draft"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, table => [
+  uniqueIndex("review_alert_once").on(table.reviewId),
+  index("review_alert_business").on(table.businessId,table.createdAt),
+]);
 
 export const reviewResponses = mysqlTable(
   "review_responses",
