@@ -18,6 +18,7 @@ import { AiSearchPanel } from "@/components/ai-search-panel";
 import { BusinessListCard } from "@/components/business-card";
 import { ComparePicker } from "@/components/compare-picker";
 import { SearchBar } from "@/components/search-bar";
+import { MapSearch } from "@/components/map-search";
 import { buttonClasses, EmptyState, Badge } from "@/components/ui/primitives";
 import { getCategories, getCities, searchBusinesses } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
@@ -72,6 +73,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     searchBusinesses({ q, city, category, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
   ]);
 
+  const destination=cities.find(item=>item.slug===city);
+  const firstLocated=results.rows.find(row=>row.business.lat!=null&&row.business.lng!=null);
+  const point=destination?.lat!=null&&destination.lng!=null?{lat:Number(destination.lat),lng:Number(destination.lng)}:firstLocated?{lat:Number(firstLocated.business.lat),lng:Number(firstLocated.business.lng)}:{lat:20,lng:0};
+  const initialZoom=destination?.lat!=null||firstLocated?12:3;
   const activeFilters = [
     q ? { label: `“${q}”`, key: "q" } : null,
     city ? { label: cities.find((item) => item.slug === city)?.name ?? city, key: "city" } : null,
@@ -179,6 +184,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           autoRun={ai}
         />
       </div>
+
+      <MapSearch key={JSON.stringify({q,city,category,minRating,verified,sort})} center={point} initialZoom={initialZoom} filters={{q,category,minRating,verified,sort}} />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="space-y-4">
