@@ -1,3 +1,5 @@
+import { SharedReviewLink } from "@/components/dashboard/shared-review-link";
+import { absoluteUrl } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
@@ -45,6 +47,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
       .where(eq(businesses.parentBusinessId, root.id))
       .orderBy(businesses.name),
   ]);
+  const sharedPath = "/business/" + encodeURIComponent(root.slug) + "/locations";
   const data: LocationRow[] = rows.map((row) => ({ ...row }));
 
   return (
@@ -60,6 +63,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
         <StatCard label="Local reviews" value={rows.reduce((sum, row) => sum + row.reviewCount, 0)} hint="Across additional locations" icon={<Building2 className="h-3.5 w-3.5" />} />
         <StatCard label="Plan coverage" value={root.plan === "FREE" ? "1 location" : "Unlimited"} hint={root.plan === "FREE" ? "Upgrade for more" : "Included with your plan"} tone={root.plan === "FREE" ? "warning" : "success"} />
       </div>
+      {root.status === "ACTIVE" && !root.isDemo && cityRows.some(city => city.id === root.cityId) &&
+        <SharedReviewLink key={root.id} path={sharedPath} canonical={absoluteUrl(sharedPath)} />}
       <LocationsManager parentBusinessId={root.id} parentName={root.name} parentPlan={root.plan} cities={cityRows} locations={data} />
     </div>
   );
