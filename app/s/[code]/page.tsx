@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowRight, ScanLine } from "lucide-react";
 import { db } from "@/lib/db";
-import { scanEvents, scanTags } from "@/lib/db/schema";
-import { getDigitalCardBySlug, getScanTagByCode } from "@/lib/queries";
+import { digitalCards, scanEvents, scanTags } from "@/lib/db/schema";
+import { getScanTagByCode } from "@/lib/queries";
 import { buttonClasses } from "@/components/ui/primitives";
 import { buildMetadata } from "@/lib/seo";
 import { eq, sql } from "drizzle-orm";
@@ -21,7 +21,7 @@ export const metadata: Metadata = buildMetadata({
 export default async function ScanTagPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const data = await getScanTagByCode(code);
-  if (!data) {
+  if (!data || data.business.status !== "ACTIVE") {
     return (
       <div className="container flex min-h-[70vh] items-center justify-center py-16">
         <div className="max-w-md text-center">
@@ -51,8 +51,9 @@ export default async function ScanTagPage({ params }: { params: Promise<{ code: 
   await db.update(scanTags).set({ scans: sql`${scanTags.scans} + 1` }).where(eq(scanTags.id, tag.id));
 
   if (tag.destination === "CARD") {
-    const card = await getDigitalCardBySlug(business.slug);
-    redirect(card ? `/card/${card.card.slug}` : `/business/${business.slug}?source=qr`);
+    // Card slugs can differ from business slugs; use the exact tag owner to resolve the card.
+    const [card] = await db.select({ slug: digitalCards.slug }).from(digitalCards).where(eq(digitalCards.businessId, business.id)).limit(1);
+    redirect(card ? `/card/${card.slug}` : `/business/${business.slug}?source=qr`);
   }
   if (tag.destination === "REVIEW") {
     redirect(`/business/${business.slug}?source=qr#write-review`);

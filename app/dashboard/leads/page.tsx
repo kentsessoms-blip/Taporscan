@@ -29,6 +29,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     source: row.source,
     status: row.status,
     notes: row.notes,
+    consent: row.consent,
     createdAt: row.createdAt.toISOString(),
   }));
   const newCount = rows.filter((row) => row.status === "NEW").length;
@@ -39,8 +40,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     <div>
       <PageHeader
         eyebrow="Customer inbox"
-        title="Turn profile visits into conversations."
-        description="Every inquiry from your public profile lands here with contact details and a private follow-up trail. Customer details are never published."
+        title="Contacts & lead inbox"
+        description="Card exchanges and public-profile inquiries land in this private business workspace. Search, add tags, export consented contacts and prepare follow-up drafts."
         actions={<Link href={`/business/${business.slug}`} className={buttonClasses({ variant: "outline", size: "sm" })}>View public profile</Link>}
       />
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
@@ -55,7 +56,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         </div>
         <Link href={`/dashboard/settings?business=${business.id}`} className={buttonClasses({ variant: "outline", size: "sm" })}>Delivery settings</Link>
       </Card>
-      <LeadsBoard leads={data} businessId={business.id} />
+      <LeadsBoard key={business.id} leads={data} businessId={business.id} businessName={business.name} />
     </div>
   );
 }

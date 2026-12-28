@@ -4,7 +4,7 @@ import { getDashboardContext } from "@/lib/dashboard";
 import { getDashboardData } from "@/lib/queries";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { TagManager } from "@/components/dashboard/tag-manager";
-import { absoluteUrl } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "QR & NFC tags" };
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function DashboardTagsPage({ searchParams }: { searchParams
   const { selected: business } = await getDashboardContext(user, (await searchParams).business);
   if (!business) return <p className="py-10 text-center text-sm text-muted">Add a business to create tags.</p>;
   const data = await getDashboardData(business.id);
-  const base = absoluteUrl("/")?.replace(/\/$/, "") ?? "http://localhost:3000";
+  const base = getSiteUrl();
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader

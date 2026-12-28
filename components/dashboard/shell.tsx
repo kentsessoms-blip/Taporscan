@@ -50,7 +50,7 @@ const NAV = [
       { href: "/dashboard/profile", label: "Profile", icon: Building2 },
       { href: "/dashboard/reviews", label: "Reviews", icon: Star },
       { href: "/dashboard/invitations", label: "Invitations", icon: MailPlus },
-      { href: "/dashboard/leads", label: "Lead inbox", icon: Inbox },
+      { href: "/dashboard/leads", label: "Contacts & leads", icon: Inbox },
       { href: "/dashboard/verification", label: "Verification", icon: ShieldCheck },
       { href: "/dashboard/tapscore", label: "TapScore", icon: Gauge },
     ],

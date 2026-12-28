@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { scanTags } from "@/lib/db/schema";
 import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api";
-import { absoluteUrl } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/utils";
+import { publicCardUrl } from "@/lib/card-contacts";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +17,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const [tag] = await db.select().from(scanTags).where(eq(scanTags.id, id)).limit(1);
     if (!tag) return apiError("Tag not found.", 404);
     if (user.role !== "ADMIN" && !(await isBusinessOwner(user.id, tag.businessId))) return apiError("You do not have access to this tag.", 403);
-    const url = absoluteUrl(`/s/${tag.code}`) ?? `http://localhost:3000/s/${tag.code}`;
+    const url = publicCardUrl(getSiteUrl(), `/s/${tag.code}`);
+    if (!url) return apiError("Set the confirmed public TapOrScan domain before printing tags.", 503);
     const png = await QRCode.toBuffer(url, {
       type: "png",
       width: 1024,
-      margin: 2,
+      margin: 4,
       errorCorrectionLevel: "H",
       color: { dark: "#0B1220", light: "#FFFFFF" },
     });

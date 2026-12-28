@@ -1,30 +1,24 @@
 import { getDigitalCardBySlug } from "@/lib/queries";
+import { createVcard } from "@/lib/card-contacts";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await getDigitalCardBySlug(slug);
-  if (!data) return new Response("Not found", { status: 404 });
+  if (!data || data.business.status !== "ACTIVE") return new Response("Not found", { status: 404 });
   const { card, business, city } = data;
-  const name = card.headline?.split("·")[0]?.trim() || business.name;
-  const lines = [
-    "BEGIN:VCARD",
-    "VERSION:3.0",
-    `FN:${name}`,
-    `ORG:${business.name}`,
-    `TITLE:${card.headline ?? ""}`,
-    `TEL;TYPE=WORK,VOICE:${card.phone ?? business.phone ?? ""}`,
-    `EMAIL;TYPE=WORK:${card.email ?? business.email ?? ""}`,
-    `URL:${card.website ?? business.website ?? ""}`,
-    `ADR;TYPE=WORK:;;${business.address};${city.name};${city.stateCode};${business.postalCode ?? ""};US`,
-    `NOTE:${(card.bio ?? business.tagline ?? "").replace(/\n/g, " ")}`,
-    "END:VCARD",
-  ];
-  return new Response(lines.join("\r\n"), {
+  const vcard = createVcard({
+    name: card.headline?.split("·")[0]?.trim() || business.name,
+    organization: business.name,
+    title: card.headline, phone: card.phone ?? business.phone, email: card.email ?? business.email,
+    website: card.website ?? business.website, note: card.bio ?? business.tagline,
+    address: [business.address, city.name, city.stateCode, business.postalCode ?? "", city.country],
+  });
+  return new Response(vcard, {
     headers: {
       "Content-Type": "text/vcard; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${business.slug}.vcf"`,
+      "Content-Disposition": 'attachment; filename="taporscan-contact.vcf"',
     },
   });
 }

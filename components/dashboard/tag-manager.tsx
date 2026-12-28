@@ -7,6 +7,7 @@ import { Button, Card, Input, Label } from "@/components/ui/primitives";
 import { CopyButton } from "@/components/trackers";
 import type { ScanTag } from "@/lib/db/schema";
 import { formatDate } from "@/lib/utils";
+import { publicCardUrl } from "@/lib/card-contacts";
 
 export function TagManager({ businessId, tags, baseUrl }: { businessId: string; tags: ScanTag[]; baseUrl: string }) {
   const router = useRouter();
@@ -18,7 +19,8 @@ export function TagManager({ businessId, tags, baseUrl }: { businessId: string; 
     event.preventDefault();
     setPending(true);
     setError(null);
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       const response = await fetch("/api/tags", {
         method: "POST",
@@ -32,7 +34,7 @@ export function TagManager({ businessId, tags, baseUrl }: { businessId: string; 
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not create the tag.");
-      event.currentTarget.reset();
+      formElement.reset();
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not create the tag.");
@@ -91,11 +93,11 @@ export function TagManager({ businessId, tags, baseUrl }: { businessId: string; 
             <p className="mt-1 text-xs text-muted">Create a review QR for the counter, a profile tag for a window, or an NFC card for the owner.</p>
           </Card>
         ) : tags.map((tag) => {
-          const url = `${baseUrl}/s/${tag.code}`;
+          const url = publicCardUrl(baseUrl, `/s/${tag.code}`);
           return (
             <Card key={tag.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/tags/${tag.id}/qr`} alt={`QR code for ${tag.label}`} width={76} height={76} className="h-[76px] w-[76px] rounded-lg border border-line" />
+              {url ? <img src={`/api/tags/${tag.id}/qr`} alt={`QR code for ${tag.label}`} width={76} height={76} className="h-[76px] w-[76px] rounded-lg border border-line" /> : null}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-bold text-foreground">{tag.label}</p>
@@ -103,11 +105,11 @@ export function TagManager({ businessId, tags, baseUrl }: { businessId: string; 
                   <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${tag.active ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>{tag.active ? "Active" : "Paused"}</span>
                 </div>
                 <p className="mt-0.5 text-[10px] text-muted">{tag.destination.toLowerCase()} · {tag.scans} scans · created {formatDate(tag.createdAt)}</p>
-                <p className="mt-1 break-all font-mono text-[10px] text-muted">{url.replace(/^https?:\/\//, "")}</p>
+                <p className="mt-1 break-all font-mono text-[10px] text-muted">{url ? url.replace(/^https?:\/\//, "") : "Set the public TapOrScan domain before printing."}</p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <CopyButton value={url} label="Copy link" />
-                <a href={`/api/tags/${tag.id}/qr`} className="inline-flex h-9 items-center gap-1 rounded-xl border border-line px-3 text-xs font-semibold text-foreground hover:bg-surface"><Download className="h-3.5 w-3.5" /> PNG</a>
+                {url ? <><CopyButton value={url} label="Copy link" />
+                <a href={`/api/tags/${tag.id}/qr`} className="inline-flex h-9 items-center gap-1 rounded-xl border border-line px-3 text-xs font-semibold text-foreground hover:bg-surface"><Download className="h-3.5 w-3.5" /> PNG</a></> : null}
                 <button type="button" onClick={() => toggle(tag)} disabled={toggling === tag.id} className="inline-flex h-9 items-center gap-1 rounded-xl border border-line px-3 text-xs font-semibold text-muted hover:bg-surface disabled:opacity-50">
                   {toggling === tag.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <QrCode className="h-3.5 w-3.5" />} {tag.active ? "Pause" : "Activate"}
                 </button>

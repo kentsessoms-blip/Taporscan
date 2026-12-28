@@ -109,7 +109,7 @@ export async function PATCH(request: Request) {
         ...(input.status ? { status: input.status } : {}),
         ...(input.notes !== undefined ? { notes: input.notes } : {}),
       })
-      .where(eq(leads.id, input.id));
+      .where(and(eq(leads.id, input.id), eq(leads.businessId, input.businessId)));
     return apiOk({ message: "Lead updated." });
   } catch (error) {
     return handleApiError(error);
