@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { businesses, monthlyReports } from "@/lib/db/schema";
 import { apiError, apiOk, handleApiError } from "@/lib/api";
@@ -23,11 +23,14 @@ export async function POST(request: Request) {
     const rows = await db
       .select({ id: businesses.id, name: businesses.name })
       .from(businesses)
-      .where(eq(businesses.status, "ACTIVE"));
+      .where(and(eq(businesses.status, "ACTIVE"),eq(businesses.isDemo,false)));
 
     const results: { businessId: string; name: string; reportId?: string; emailed: boolean; error?: string }[] = [];
     for (const business of rows) {
       try {
+        const [sent] = await db.select({ id:monthlyReports.id }).from(monthlyReports)
+          .where(and(eq(monthlyReports.businessId,business.id),eq(monthlyReports.period,period),eq(monthlyReports.status,"SENT"))).limit(1);
+        if (sent) continue;
         const report = await generateMonthlyReport(business.id, period);
         const owner = await businessOwnerRecipient(business.id);
         if (!owner) {

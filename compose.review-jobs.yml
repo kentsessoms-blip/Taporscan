@@ -1,0 +1,17 @@
+services:
+  # Opt in after email is configured. Run only one scheduler per deployment.
+  review-jobs:
+    image: node:22-alpine
+    profiles: ["review-jobs"]
+    user: node
+    restart: unless-stopped
+    read_only: true
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+      RUN_MONTHLY_REPORTS: ${RUN_MONTHLY_REPORTS:-false}
+    volumes:
+      - ./scripts/review-jobs.mjs:/jobs/review-jobs.mjs:ro
+    command: ["node", "/jobs/review-jobs.mjs"]
+    depends_on:
+      app:
+        condition: service_healthy

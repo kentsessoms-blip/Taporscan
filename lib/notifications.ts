@@ -7,6 +7,7 @@ export type NotificationKind = "REVIEW_ALERT" | "INVITATION" | "REPORT" | "LEAD_
 export type NotificationChannel = "EMAIL" | "SMS" | "IN_APP";
 
 type DeliveryInput = {
+  reservedEmailId?: string;
   businessId?: string | null;
   userId?: string | null;
   channel: NotificationChannel;
@@ -50,6 +51,12 @@ async function record(
   providerId: string | null,
   error: string | null,
 ) {
+  if (input.channel === "EMAIL" && input.reservedEmailId) {
+    await db.update(notifications).set({
+      status, provider, providerId, error:error?.slice(0,500) ?? null, sentAt:status === "SENT" ? new Date() : null,
+    }).where(and(eq(notifications.id,input.reservedEmailId),eq(notifications.status,"PENDING")));
+    return input.reservedEmailId;
+  }
   const [row] = await db
     .insert(notifications)
     .values({
@@ -86,9 +93,11 @@ export async function deliverNotification(input: DeliveryInput): Promise<Deliver
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
+          ...(input.reservedEmailId ? { "Idempotency-Key": "review-reminder-" + input.reservedEmailId } : {}),
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
           "Content-Type": "application/json",
         },
+        signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           from: process.env.EMAIL_FROM,
           to: [input.recipient],

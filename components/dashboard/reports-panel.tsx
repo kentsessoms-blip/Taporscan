@@ -83,7 +83,17 @@ export function ReportsPanel({ businessId, reports }: { businessId: string; repo
                       ["TapScore", `${metrics.tapScore ?? 0}/100`],
                     ].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-surface p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-muted">{label}</p><p className="mt-1 font-display text-lg font-extrabold text-foreground">{value}</p></div>)}
                   </div>
-                  {report.summary ? <p className="mt-4 rounded-xl border border-brand/10 bg-brand-50/50 p-4 text-xs leading-6 text-muted">{report.summary}</p> : null}
+                  {metrics.flaggedReviews != null && <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                    <span className="font-semibold">{metrics.flaggedReviews} flagged</span>
+                    <span className="font-semibold text-danger">{metrics.criticalReviews ?? 0} critical</span>
+                    {Object.entries(metrics).filter(([key]) => key.startsWith("complaint_"))
+                      .sort((a,b) => b[1]-a[1]).map(([key,count]) => (
+                      <span key={key} className="rounded-lg bg-surface px-2 py-1">
+                        {key === "complaint_waiting" ? "Wait times" : key.slice(10)} · {count}
+                      </span>
+                    ))}
+                  </div>}
+                  {report.summary ? <p className="mt-4 whitespace-pre-line rounded-xl border border-brand/10 bg-brand-50/50 p-4 text-xs leading-6 text-muted">{report.summary}</p> : null}
                 </div>
               </Card>
             );

@@ -1,4 +1,6 @@
 import { and, eq, gte, lt, sql } from "drizzle-orm";
+import { proAlerts } from "./review-triage";
+import { complaintTrends } from "./complaint-trends";
 import { db } from "@/lib/db";
 import * as s from "@/lib/db/schema";
 
@@ -65,7 +67,7 @@ export async function generateMonthlyReport(businessId: string, period: string) 
       .select({ count: sql<number>`count(*)` })
       .from(s.scanEvents)
       .where(and(eq(s.scanEvents.businessId, businessId), gte(s.scanEvents.createdAt, start), lt(s.scanEvents.createdAt, end))),
-    db.select({ tapScore: s.businesses.tapScore, name: s.businesses.name }).from(s.businesses).where(eq(s.businesses.id, businessId)).limit(1),
+    db.select({ tapScore: s.businesses.tapScore, name: s.businesses.name, plan:s.businesses.plan, subscriptionStatus:s.businesses.subscriptionStatus, isDemo:s.businesses.isDemo }).from(s.businesses).where(eq(s.businesses.id, businessId)).limit(1),
   ]);
 
   const reviews = Number(reviewRows[0]?.count ?? 0);
@@ -84,7 +86,25 @@ export async function generateMonthlyReport(businessId: string, period: string) 
     tapScore: Number(businessRow[0]?.tapScore ?? 0),
   };
 
-  const summary = `${businessRow[0]?.name ?? "Your business"} earned ${reviews} new published review${reviews === 1 ? "" : "s"} in ${period}, with an average rating of ${metrics.ratingAvg.toFixed(1)}. You replied to ${responses} review${responses === 1 ? "" : "s"} (${metrics.responseRate}% response rate). Your profile received ${metrics.profileViews} views, ${metrics.reviewLinkClicks} review-link clicks, ${metrics.tagScans} QR/NFC scans, and ${metrics.leads} new lead${metrics.leads === 1 ? "" : "s"}. TapScore is ${metrics.tapScore}/100.`;
+  let patterns = "";
+  const business = businessRow[0];
+  if (business && !business.isDemo && proAlerts(business)) {
+    const grouped = await db.select({
+      topic:s.reviewAlerts.topic,
+      total:sql<number>`count(*)`,
+      critical:sql<number>`sum(case when ${s.reviewAlerts.priority} = 'CRITICAL' then 1 else 0 end)`,
+    }).from(s.reviewAlerts).innerJoin(s.reviews,eq(s.reviews.id,s.reviewAlerts.reviewId))
+      .where(and(eq(s.reviewAlerts.businessId,businessId),eq(s.reviews.businessId,businessId),
+        eq(s.reviews.status,"PUBLISHED"),eq(s.reviews.source,"TAPORSCAN"),
+        sql`${s.reviewAlerts.priority} in ('CRITICAL','URGENT')`,
+        gte(s.reviewAlerts.createdAt,start),lt(s.reviewAlerts.createdAt,end)))
+      .groupBy(s.reviewAlerts.topic);
+    const trend = complaintTrends(grouped);
+    Object.assign(metrics,trend.metrics);
+    patterns = "\n\n" + trend.summary;
+  }
+
+  const summary = `${businessRow[0]?.name ?? "Your business"} earned ${reviews} new published review${reviews === 1 ? "" : "s"} in ${period}, with an average rating of ${metrics.ratingAvg.toFixed(1)}. You replied to ${responses} review${responses === 1 ? "" : "s"} (${metrics.responseRate}% response rate). Your profile received ${metrics.profileViews} views, ${metrics.reviewLinkClicks} review-link clicks, ${metrics.tagScans} QR/NFC scans, and ${metrics.leads} new lead${metrics.leads === 1 ? "" : "s"}. TapScore is ${metrics.tapScore}/100.${patterns}`;
 
   const [existing] = await db
     .select({ id: s.monthlyReports.id })

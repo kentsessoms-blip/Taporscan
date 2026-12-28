@@ -17,4 +17,16 @@ This patch covers new TapOrScan reviews on active, non-demo listings. A review f
 3. On a controlled listing, test immediate publication and REVIEW_MODERATION=all. Check 1-star, 3-star and 4-star complaint cases, a normal 5-star, an external review, repeated approval, a non-owner and opt-out. Check the private draft against the public review before and after approval.
 4. Check the existing notifications log for provider failures. A unique private record per review prevents duplicate processing. This is best-effort delivery after the HTTP response. Process exits and failed deliveries have no automatic retry. A sent record indicates provider acceptance. Verify receipt separately.
 
-The scope excludes 24-hour reminders, monthly complaint patterns and external review ingestion.
+## Follow-up and monthly reports
+
+Business Pro owners can receive a single follow-up email per unanswered urgent or critical TapOrScan review starting 24 hours after the initial alert record. Hidden, answered, demo and externally sourced reviews are excluded. The job checks current owner and plan eligibility again before sending. Each pass processes up to 50 owner notices. Existing eligible alerts older than 24 hours are included on first start. A notification is reserved before sending. Inspect PENDING and FAILED entries before any manual retry.
+
+Pro monthly reports now include flagged and critical totals plus counts by primary complaint topic. These use UTC alert dates, with no retroactive classification of old reviews. Regenerating a report uses current publication status. External reviews are excluded from these counts.
+
+In Hostinger Docker Compose, configure CRON_SECRET on the application and scheduler, configure Resend and set NEXT_PUBLIC_SITE_URL. Use a single scheduler. Provide unique database credentials through the server environment and avoid sample defaults. The optional review-jobs profile runs reminders every 15 minutes. For automated prior-month emails on the first day of the month at or after 08:00 UTC, set RUN_MONTHLY_REPORTS=true only when there is no other monthly scheduler. This enables all eligible monthly reports, including basic reports. Both jobs are off unless started explicitly.
+
+```sh
+docker compose -f docker-compose.yml -f compose.review-jobs.yml --profile review-jobs up -d review-jobs
+```
+
+For a separately managed scheduler use authenticated POST requests to /api/cron/review-reminders and /api/cron/monthly-reports with the Authorization header set to Bearer followed by a space and the configured secret. Keep secrets out of URLs. Do not enable schedules until controlled delivery tests have passed.
