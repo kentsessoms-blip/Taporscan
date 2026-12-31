@@ -23,13 +23,13 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 - White mode by default with an optional persistent dark-mode toggle.
 - Responsive desktop, tablet, and mobile layouts, including mobile navigation and a compact search/header experience.
 - Premium homepage with AI search, category grid, featured businesses, city grid, trust explanation, latest reviews, business-owner CTA, digital-card/QR feature section, and the $79 review-stand feature section.
-- Search supports keyword, city, category, ZIP code, minimum rating, and verified-only filters; sorting by relevance/rating/reviews; browser voice search; empty states.
+- Search supports keyword, searchable city selection, category, country, ZIP/postal code, minimum rating, and verified-only filters; sorting by relevance/rating/reviews; browser voice search; empty states. Country/region labels and international addresses remain readable on profiles, directions, cards, vCards, comparisons and the review hub.
 - Business profile includes cover, logo, name, category, city, rating, review count, verified badge, open status, phone, website, directions, share, save, services, hours, photos, reviews, owner responses, TapScore, verification evidence, claim-business CTA, active coupons, lead form, location siblings, and demo-listing label when applicable.
 - Reviews include star rating, title, body, job type, photos, visit date, verified-visit marker, helpful votes, report action, and owner response. One review per logged-in user per business.
 - City, category, and index pages are server-rendered with unique copy, stats, and internal links.
 - City records include country, country code, ZIP/postal code, latitude, and longitude so administrators can publish nationwide and international pages.
 - The shared category icon allowlist supports 35 verified Lucide symbols, including 20 additional travel, rental, retail, home, healthcare, and trade icons. Existing category assignments remain unchanged; unsupported names continue to use the Building2 fallback.
-- `docs/category-icon-mapping.json` is a review configuration only: it does not create categories. The mapping covers the 12 seeded categories plus 20 proposed additions; the accompanying city expansion plan is not implemented by this change.
+- `docs/category-icon-mapping.json` is a review configuration only: it does not create categories. The mapping covers the 12 seeded categories plus 20 proposed additions. The separate reviewed 502-city discovery catalog is implemented and imported by the protected city importer.
 - A business that registers in an unlisted city creates a normalized `PENDING` city request, reuses an exact existing city instead of creating a duplicate, and links the business to it. Pending cities are absent from public city pages, the city index, search, and the sitemap until approved.
 - Approving a city publishes its public page, city index entry, search eligibility, and sitemap URL automatically. Rejection keeps it hidden; reopening restores pending review.
 - Digital card page includes public vCard with photo, title, contact details, social links, save-contact download, review link, and QR code.
@@ -91,7 +91,10 @@ Optional advertising is a one-time purchase. The physical review stand is availa
 
 - `cities.country` and `cities.countryCode` are part of the schema.
 - `cities.postalCode`, `cities.status`, `businesses.lat`, and `businesses.lng` are part of migration `0005`.
-- New cities are `PENDING` by default; existing seeded cities remain `ACTIVE`.
+- The reviewed catalog `2026-12-30-2` contains 502 ACTIVE discovery cities: 250 US, 252 international, 170 countries and territories, all 50 states and DC. The original eight Marin slugs, descriptions, ZIPs and featured flags are preserved. New catalog postal codes are null. It is a discovery list, not verified business inventory.
+- New owner-requested cities are `PENDING` by default; catalog imports never activate pending/rejected city records.
+- A searchable city selector is used in public search, AI search, the profile editor and location management. The public directory provides US, worldwide and all-city views; homepage Marin promotion remains preserved.
+- GeoNames source attribution and CC BY 4.0 licensing are retained in `catalog/ATTRIBUTION.md`. The reproducible builder and protected importer are included; Docker imports missing cities after migration by default and supports opt-out.
 - Duplicate detection normalizes city name, region code, and country code; rejected requests can be reopened for another review.
 - Admin city creation and renaming reject a duplicate name/region/country with HTTP 409.
 - Slug generation is country-aware and collision-safe; active city slugs are stable when an admin edits the display name.

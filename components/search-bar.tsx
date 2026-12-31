@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Mic, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
+import { CitySelect } from "@/components/city-select";
 import type { Category, City } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export function SearchBar({
   className,
 }: {
   categories: Pick<Category, "slug" | "name">[];
-  cities: Pick<City, "slug" | "name" | "stateCode">[];
+  cities: Pick<City, "slug" | "name" | "state" | "stateCode" | "country" | "countryCode">[];
   defaults?: { q?: string; city?: string; category?: string };
   variant?: "hero" | "compact";
   className?: string;
@@ -38,6 +39,7 @@ export function SearchBar({
   const hero = variant === "hero";
   const [aiMode, setAiMode] = useState(hero);
   const [query, setQuery] = useState(defaults?.q ?? "");
+  const [city, setCity] = useState(defaults?.city ?? "");
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
 
@@ -133,22 +135,10 @@ export function SearchBar({
             </button>
           ) : null}
         </label>
-        <label className="relative flex items-center border-line sm:border-l">
-          <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
-          <select
-            name="city"
-            defaultValue={defaults?.city ?? ""}
-            aria-label="City"
-            className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-4 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
-          >
-            <option value="">City</option>
-            {cities.map((city) => (
-              <option key={city.slug} value={city.slug}>
-                {city.name}, {city.stateCode}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex items-center border-line sm:border-l sm:pl-2">
+          <input type="hidden" name="city" value={city} />
+          <CitySelect cities={cities.map((item) => ({ ...item, id: item.slug }))} value={city} onChangeAction={setCity} label="City" compact className="w-full" />
+        </div>
         <label className="relative flex items-center border-line sm:border-l">
           <Sparkles className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
           <select

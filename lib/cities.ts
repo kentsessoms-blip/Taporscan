@@ -2,7 +2,9 @@ import { and, eq, sql } from "drizzle-orm";
 import { isDuplicateKeyError } from "@/lib/api";
 import { db } from "@/lib/db";
 import { cities, type City } from "@/lib/db/schema";
+import { defaultCityDescription } from "@/lib/location";
 import { slugify } from "@/lib/utils";
+export { cityLocationLabel, cityRegionLabel, cityAddressLabel, defaultCityDescription } from "@/lib/location";
 
 export type CityRequestInput = {
   name: string;
@@ -77,10 +79,6 @@ export function citySlugBase(input: Pick<CityRequestInput, "name" | "stateCode" 
         .join(" "),
     ) || "city"
   );
-}
-
-export function defaultCityDescription(city: Pick<NormalizedCityRequest, "name" | "state">) {
-  return `Local businesses, reviews, and contact details in ${city.name}, ${city.state}.`;
 }
 
 async function findCityByLocation(input: NormalizedCityRequest) {

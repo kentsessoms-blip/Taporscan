@@ -5,6 +5,7 @@ import { getBusinessBySlug } from "@/lib/queries";
 import { StarRating, TapScoreRing } from "@/components/ratings";
 import { Badge, buttonClasses, Card, EmptyState } from "@/components/ui/primitives";
 import { buildMetadata } from "@/lib/seo";
+import { cityAddressLabel, cityLocationLabel } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -49,14 +50,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   const rows = [
     { label: "Category", values: businesses.map(({ category }) => category.name) },
-    { label: "City", values: businesses.map(({ city }) => `${city.name}, ${city.stateCode}`) },
+    { label: "City", values: businesses.map(({ city }) => cityLocationLabel(city)) },
     { label: "Rating", values: businesses.map(({ business }) => `${Number(business.ratingAvg).toFixed(1)} / 5`) },
     { label: "Reviews", values: businesses.map(({ business }) => business.reviewCount.toLocaleString()) },
     { label: "TapScore", values: businesses.map(({ business }) => String(business.tapScore)) },
     { label: "Verified", values: businesses.map(({ business }) => business.verified ? "Verified" : "Not verified") },
     { label: "Phone", values: businesses.map(({ business }) => business.phone ?? "Not listed") },
     { label: "Website", values: businesses.map(({ business }) => business.website ?? "Not listed") },
-    { label: "Address", values: businesses.map(({ business, city }) => `${business.address}, ${city.name}`) },
+    { label: "Address", values: businesses.map(({ business, city }) => `${business.address}, ${cityAddressLabel(city, business.postalCode)}`) },
     { label: "Services", values: businesses.map(({ business }) => (business.services ?? []).map((service) => service.name).join(", ") || "Not listed") },
     { label: "Service area", values: businesses.map(({ business }) => business.serviceArea ?? "Not listed") },
   ];
@@ -82,7 +83,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 font-display text-sm font-extrabold text-brand">{business.name.slice(0, 2).toUpperCase()}</span>
                 <div>
                   <Link href={`/business/${business.slug}`} className="font-display text-lg font-bold text-foreground hover:text-brand">{business.name}</Link>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted"><MapPin className="h-3 w-3" /> {category.name} · {city.name}</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted"><MapPin className="h-3 w-3" /> {category.name} · {cityLocationLabel(city)}</p>
                 </div>
               </div>
               {business.verified ? <Badge tone="success"><BadgeCheck className="h-3 w-3" /> Verified</Badge> : <Badge tone="neutral">Unverified</Badge>}

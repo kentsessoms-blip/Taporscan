@@ -31,10 +31,11 @@ services:
     environment:
       DATABASE_URL: mysql://${MYSQL_USER:-taporscan}:${MYSQL_PASSWORD:-taporscan}@db:3306/${MYSQL_DATABASE:-taporscan}
       SEED_ON_START: ${SEED_ON_START:-false}
+      CITY_CATALOG_ON_START: ${CITY_CATALOG_ON_START:-true}
     command:
       - sh
       - -c
-      - pnpm db:migrate && if [ "$$SEED_ON_START" = "true" ]; then pnpm db:seed; fi
+      - pnpm db:migrate && if [ "$$SEED_ON_START" = "true" ]; then pnpm db:seed; elif [ "$$CITY_CATALOG_ON_START" != "false" ]; then pnpm db:cities:apply; fi
     depends_on:
       db:
         condition: service_healthy

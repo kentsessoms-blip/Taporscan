@@ -24,6 +24,7 @@ import { buttonClasses, Card } from "@/components/ui/primitives";
 import { getDigitalCardBySlug } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { absoluteUrl, cn } from "@/lib/utils";
+import { cityLocationLabel } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -116,7 +117,7 @@ export default async function DigitalCardPage({ params }: PageProps) {
               </div>
 
               <div className="relative mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-[11px] text-white/60">
-                <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {city.name}, {city.stateCode}</span>
+                <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {cityLocationLabel(city)}</span>
                 {card.website || business.website ? (
                   <a href={card.website ?? business.website ?? "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white"><Globe className="h-3 w-3" /> Website</a>
                 ) : null}

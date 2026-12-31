@@ -6,6 +6,7 @@ import { ExternalLink, Loader2, MapPin, Plus } from "lucide-react";
 import Link from "next/link";
 import { Button, Card, Input, Label } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { CitySelect } from "@/components/city-select";
 
 export type LocationRow = {
   id: string;
@@ -31,7 +32,7 @@ export function LocationsManager({
   parentBusinessId: string;
   parentName: string;
   parentPlan: string;
-  cities: { id: string; name: string; stateCode: string }[];
+  cities: { id: string; name: string; state: string; stateCode: string; country: string; countryCode: string }[];
   locations: LocationRow[];
 }) {
   const router = useRouter();
@@ -75,7 +76,7 @@ export function LocationsManager({
             <div><Label htmlFor="location-label">Location label</Label><Input id="location-label" value={form.locationLabel} onChange={(event) => setForm({ ...form, locationLabel: event.target.value })} required placeholder="Downtown / Novato" /></div>
             <div><Label htmlFor="location-name">Public business name</Label><Input id="location-name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required /></div>
             <div><Label htmlFor="location-address">Street address</Label><Input id="location-address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} required placeholder="120 Main Street" /></div>
-            <div><Label htmlFor="location-city">City</Label><select id="location-city" value={form.cityId} onChange={(event) => setForm({ ...form, cityId: event.target.value })} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm">{cities.map((city) => <option key={city.id} value={city.id}>{city.name}, {city.stateCode}</option>)}</select></div>
+            <CitySelect cities={cities} value={form.cityId} onChangeAction={(id) => setForm({ ...form, cityId: id })} id="location-city" />
             <div><Label htmlFor="location-zip">Postal code</Label><Input id="location-zip" value={form.postalCode} onChange={(event) => setForm({ ...form, postalCode: event.target.value })} /></div>
             <div><Label htmlFor="location-phone">Local phone</Label><Input id="location-phone" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></div>
             <div className="sm:col-span-2"><Label htmlFor="location-email">Local email (optional)</Label><Input id="location-email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>

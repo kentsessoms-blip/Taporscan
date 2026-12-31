@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       id: business.id,
       name: business.name,
       category: category.name,
-      city: city.name,
+      city: `${city.name}, ${city.countryCode === "US" ? city.stateCode : city.country}`,
       rating: Number(business.ratingAvg),
       reviewCount: business.reviewCount,
       verified: business.verified,

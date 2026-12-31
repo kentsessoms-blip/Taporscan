@@ -46,6 +46,7 @@ import {
 import { businessJsonLd, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { calculateTapScore } from "@/lib/tapscore";
 import { cn, formatDate } from "@/lib/utils";
+import { cityAddressLabel, cityLocationLabel } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${business.name} — ${category.name} in ${city.name}`,
     description:
       business.tagline ??
-      `${business.name} is a ${category.name.toLowerCase()} business in ${city.name}, CA. See reviews, verification details, hours, and contact information on TapOrScan.`,
+      `${business.name} is a ${category.name.toLowerCase()} business in ${cityLocationLabel(city)}. See reviews, verification details, hours, and contact information on TapOrScan.`,
     path: `/business/${business.slug}`,
     image: business.coverUrl,
   });
@@ -116,8 +117,9 @@ export default async function BusinessProfilePage({ params }: PageProps) {
   const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const mapQuery = business.lat && business.lng
     ? `${business.lat},${business.lng}`
-    : `${business.address}, ${city.name}, ${city.stateCode}`;
+    : `${business.address}, ${cityAddressLabel(city, business.postalCode)}`;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const address = `${business.address}, ${cityAddressLabel(city, business.postalCode)}`;
   const jsonLd = businessJsonLd({
     business,
     category,
@@ -215,7 +217,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                     <StarRating rating={rating} size="sm" showValue />
                     <span>({summary.total} reviews)</span>
                   </span>
-                  <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {business.address}, {city.name}</span>
+                  <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {address}</span>
                   <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {business.employees ?? "Local team"}</span>
                 </div>
               </div>
@@ -507,7 +509,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
             <div className="mt-3 space-y-2.5 text-xs">
               <a href={mapUrl} target="_blank" rel="noreferrer" className="flex items-start gap-2.5 text-muted hover:text-foreground">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                <span>{business.address}<br />{city.name}, {city.stateCode} {business.postalCode}</span>
+                <span>{business.address}<br />{cityAddressLabel(city, business.postalCode)}</span>
               </a>
               {business.lat && business.lng ? (
                 <p className="pl-6 text-[10px] text-muted">Map pin: {Number(business.lat).toFixed(5)}, {Number(business.lng).toFixed(5)}</p>
@@ -547,7 +549,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
               <a href={mapUrl} target="_blank" rel="noreferrer" className={buttonClasses({ variant: "outline", size: "sm", className: "flex-1" })}>
                 <MapPin className="h-3.5 w-3.5" /> Directions
               </a>
-              <CopyButton value={`${business.address}, ${city.name}, ${city.stateCode}${business.postalCode ? ` ${business.postalCode}` : ""}`} label="Address" />
+              <CopyButton value={address} label="Address" />
             </div>
           </Card>
 
@@ -611,7 +613,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
                   <ArrowRight className="h-3.5 w-3.5 text-muted transition group-hover:text-brand" />
                 </div>
                 <p className="mt-2 text-sm font-bold text-foreground">{location.name}</p>
-                <p className="mt-1 flex items-start gap-1 text-[11px] leading-4 text-muted"><MapPin className="mt-0.5 h-3 w-3 shrink-0" /> {location.address}, {locationCity.name}</p>
+                <p className="mt-1 flex items-start gap-1 text-[11px] leading-4 text-muted"><MapPin className="mt-0.5 h-3 w-3 shrink-0" /> {location.address}, {cityAddressLabel(locationCity, location.postalCode)}</p>
                 <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[10px] font-semibold text-muted"><span>{Number(location.ratingAvg).toFixed(1)} stars · {location.reviewCount} reviews</span><span>TapScore {location.tapScore}</span></div>
               </Link>
             ))}

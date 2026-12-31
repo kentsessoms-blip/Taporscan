@@ -55,7 +55,15 @@ Public business, city, and category pages are server components with `generateMe
 
 `lib/category-icons.ts` owns a shared allowlist of 35 explicitly imported Lucide icons, consumed by `CategoryIcon`. The original 15 symbols remain supported, and 20 additional symbols cover travel, rentals, retail, home goods, healthcare, and trades. Unknown database icon names render the Building2 fallback without modifying stored data. No new dependency or database migration is needed.
 
-`docs/CATEGORY_ICON_MAPPING.md` and its JSON counterpart are review-only configuration artifacts. They contain 12 existing categories and 20 proposed additions; they are not imported by the seed script, an API route, or application startup. The city expansion plan remains a proposal until explicitly approved and implemented. The managed demo taxonomy and city data are not changed.
+`docs/CATEGORY_ICON_MAPPING.md` and its JSON counterpart are review-only configuration artifacts. They contain 12 existing categories and 20 proposed additions; they are not imported by the seed script, an API route, or application startup. The reviewed 502-city discovery catalog is implemented separately below. Category configuration remains review-only; this upgrade does not change the managed demo taxonomy.
+
+## Nationwide and worldwide city discovery
+
+The reviewed offline catalog (`catalog/city-catalog.json`, version `2026-12-30-2`) contains 502 discovery cities: 250 US, 252 international, 170 countries and territories, all 50 US states and DC. Eight original Marin records retain their descriptions, slugs, postal codes and featured status. GeoNames CC BY 4.0 attribution is retained; representative coordinates are not verified business locations. Catalog pages are not an inventory of verified businesses.
+
+`lib/location.ts` owns client-safe country-aware labels and `lib/city-catalog.ts` loads the offline typed catalog. Shared `CitySelect` and `CityDirectory` components provide searchable picker and US/world/all directory filters. Public search and dashboard editors use these components. The homepage preserves Marin-first promotion while search includes all active cities. City metadata, structured data, directions, cards, comparisons, reviews and vCards use full regions and the business's actual country code.
+
+`scripts/build-city-catalog.mjs` regenerates reviewed source-derived data. `scripts/import-city-catalog.ts` is advisory-locked and batched, dry-runs by default, and never overwrites or activates existing cities. Docker startup imports missing catalog cities by default after migration; `CITY_CATALOG_ON_START=false` disables it. Owner-requested cities remain PENDING until administrator approval. No schema migration or runtime Manus dependency is introduced.
 
 ## Design system
 

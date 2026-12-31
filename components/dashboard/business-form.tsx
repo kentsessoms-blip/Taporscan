@@ -6,12 +6,13 @@ import { AlertCircle, ExternalLink, Loader2, LocateFixed, MapPin, Plus, Save, Tr
 import { ImageField } from "@/components/dashboard/image-field";
 import { GalleryField } from "@/components/dashboard/gallery-field";
 import { PlatformMark } from "@/components/platform-mark";
+import { CitySelect, type CityOption } from "@/components/city-select";
 import { Button, Card, Input, Label, Textarea } from "@/components/ui/primitives";
 import type { Business, DirectoryEntry, HoursEntry, LinkEntry, ServiceEntry } from "@/lib/db/schema";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export type BusinessOption = { id: string; name: string; stateCode?: string; status?: "PENDING" | "ACTIVE" | "REJECTED" };
+export type BusinessOption = { id: string; name: string };
 
 type CityRequestState = {
   name: string;
@@ -102,7 +103,7 @@ export function BusinessForm({
 }: {
   business?: Business | null;
   categories: BusinessOption[];
-  cities: BusinessOption[];
+  cities: CityOption[];
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(() => initial(business));
@@ -248,23 +249,7 @@ export function BusinessForm({
         </div>
 
         {cityMode === "existing" ? (
-          <div>
-            <Label htmlFor="cityId">City</Label>
-            <select id="cityId" value={form.cityId} onChange={(e) => set("cityId", e.target.value)} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50 focus:ring-4 focus:ring-brand/10">
-              <option value="">Choose a city</option>
-              {cities.map((city) => (
-                <option key={city.id} value={city.id}>
-                  {city.name}{city.stateCode ? `, ${city.stateCode}` : ""}{city.status && city.status !== "ACTIVE" ? ` — ${city.status.toLowerCase()} approval` : ""}
-                </option>
-              ))}
-            </select>
-            {selectedCity && selectedCity.status !== "ACTIVE" ? (
-              <p className="mt-2 rounded-lg border border-warning/20 bg-warning/5 px-3 py-2 text-[11px] leading-5 text-foreground">
-                <strong className="font-bold">{selectedCity.name} is {selectedCity.status === "PENDING" ? "awaiting city approval." : "not approved."}</strong>{" "}
-                {selectedCity.status === "PENDING" ? "The city page will publish automatically after approval." : "Choose another city or request a corrected city."}
-              </p>
-            ) : null}
-          </div>
+          <CitySelect cities={cities} value={form.cityId} onChangeAction={(id) => set("cityId", id)} id="cityId" label="City" includePending />
         ) : (
           <div className="space-y-4 rounded-2xl border border-brand/15 bg-brand-50/40 p-4">
             <div className="flex items-start gap-2 text-[11px] leading-5 text-brand-700 dark:text-brand">

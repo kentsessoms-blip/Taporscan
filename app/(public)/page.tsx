@@ -47,11 +47,12 @@ import { SearchBar } from "@/components/search-bar";
 import { buttonClasses, Badge, EmptyState, SectionHeading } from "@/components/ui/primitives";
 import {
   getCategoriesWithCounts,
-  getCities,
+  getCitiesWithCounts,
   getFeaturedBusinesses,
   getPublicStats,
 } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+import { cityRegionLabel, isUnitedStates } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -63,12 +64,16 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  const [featured, categories, cities, stats] = await Promise.all([
+  const [featured, categories, cityRows, stats] = await Promise.all([
     getFeaturedBusinesses(6),
     getCategoriesWithCounts(),
-    getCities(),
+    getCitiesWithCounts(),
     getPublicStats(),
   ]);
+  const cities = cityRows.map((row) => row.city);
+  const marinCities = cityRows.filter(({ city }) => city.countryCode === "US" && city.stateCode === "CA" && city.featured)
+    .sort((a, b) => Number(b.count) - Number(a.count)).map((row) => row.city);
+  const homepageCities = [...marinCities, ...cities.filter((city) => !city.featured)];
 
   const featuredCategories = categories.slice(0, 8);
   const popular = ["Solar installers", "Dentists", "Coffee shops", "HVAC repair", "Auto repair"];
@@ -110,7 +115,7 @@ export default async function HomePage() {
             </div>
             <SearchBar
               categories={categories.map((item) => item.category)}
-              cities={cities}
+              cities={homepageCities}
               className="mt-2"
             />
 
@@ -865,9 +870,9 @@ export default async function HomePage() {
       <section className="border-y border-line bg-card py-16 lg:py-20">
         <div className="container">
           <SectionHeading
-            eyebrow="Nearby"
-            title="Start with your own ZIP code."
-            description="Local means local. Browse a city page to see the businesses, categories, and reviews closest to you."
+            eyebrow="Nationwide. Worldwide."
+            title="From Marin to the world."
+            description={`Explore ${stats.cities.toLocaleString()} discovery cities across the United States and around the world. Search by city, state or country.`}
             action={
               <Link href="/cities" className={buttonClasses({ variant: "outline" })}>
                 All cities <ChevronRight className="h-4 w-4" />
@@ -875,7 +880,7 @@ export default async function HomePage() {
             }
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {cities.slice(0, 8).map((city) => {
+            {[...homepageCities.slice(0, 6), ...["JP", "FR"].map((countryCode) => cities.find((city) => city.countryCode === countryCode)).filter((city): city is NonNullable<typeof city> => Boolean(city))].map((city) => {
               return (
                 <Link
                   key={city.id}
@@ -885,7 +890,7 @@ export default async function HomePage() {
                   <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-brand/5 transition group-hover:bg-brand/10" />
                   <MapPin className="h-5 w-5 text-brand" />
                   <p className="mt-3 font-display text-lg font-bold text-foreground">{city.name}</p>
-                  <p className="text-xs text-muted">{city.state}</p>
+                  <p className="text-xs text-muted">{cityRegionLabel(city)}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-brand">
                     Explore <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                   </span>

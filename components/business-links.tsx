@@ -23,6 +23,7 @@ import type { Business, City, DigitalCard, DirectoryEntry, LinkEntry } from "@/l
 import { getPlatformBrand } from "@/lib/platform-brands";
 import { PlatformMark } from "@/components/platform-mark";
 import { cn } from "@/lib/utils";
+import { cityAddressLabel, cityLocationLabel } from "@/lib/location";
 
 type IconComponent = typeof Link2;
 
@@ -73,12 +74,13 @@ export function buildBusinessLinks({
     | "website"
     | "bookingUrl"
     | "address"
+    | "postalCode"
     | "serviceArea"
     | "socialLinks"
     | "directoryLinks"
   >;
   card?: Pick<DigitalCard, "slug" | "phone" | "email" | "website" | "socialLinks"> | null;
-  city?: Pick<City, "name" | "stateCode"> | null;
+  city?: Pick<City, "name" | "state" | "stateCode" | "country" | "countryCode"> | null;
 }) {
   const items: BusinessLinkItem[] = [];
   const seen = new Set<string>();
@@ -91,7 +93,7 @@ export function buildBusinessLinks({
   const phone = card?.phone ?? business.phone;
   const email = card?.email ?? business.email;
   const website = safeUrl(card?.website ?? business.website);
-  const mapQuery = [business.address, city?.name, city?.stateCode].filter(Boolean).join(", ");
+  const mapQuery = [business.address, city ? cityAddressLabel(city, business.postalCode) : business.postalCode].filter(Boolean).join(", ");
 
   add(
     phone
@@ -120,7 +122,7 @@ export function buildBusinessLinks({
       ? {
           label: "Directions",
           href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`,
-          description: city ? `${city.name}, ${city.stateCode}` : "Open in Google Maps",
+          description: city ? cityAddressLabel(city, business.postalCode) : "Open in Google Maps",
           icon: MapPin,
           external: true,
           group: "primary",

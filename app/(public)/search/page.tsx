@@ -18,10 +18,12 @@ import { AiSearchPanel } from "@/components/ai-search-panel";
 import { BusinessListCard } from "@/components/business-card";
 import { ComparePicker } from "@/components/compare-picker";
 import { SearchBar } from "@/components/search-bar";
+import { SearchFilterForm } from "@/components/search-filter-form";
 import { buttonClasses, EmptyState, Badge } from "@/components/ui/primitives";
 import { getCategories, getCities, searchBusinesses } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { cityLocationLabel, isUnitedStates } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,7 @@ type SearchParams = Promise<{
   q?: string;
   city?: string;
   category?: string;
+  country?: string;
   zip?: string;
   minRating?: string;
   verified?: string;
@@ -59,7 +62,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const q = normalize(params.q);
   const city = normalize(params.city);
   const category = normalize(params.category);
-  const zip = normalize(params.zip)?.slice(0, 5);
+  const country = normalize(params.country)?.toUpperCase();
+  const zip = normalize(params.zip);
   const ai = params.ai === "1";
   const minRating = params.minRating ? Number(params.minRating) : undefined;
   const verified = params.verified === "1";
@@ -69,14 +73,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const [categories, cities, results] = await Promise.all([
     getCategories(),
     getCities(),
-    searchBusinesses({ q, city, category, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
+    searchBusinesses({ q, city, category, country, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
   ]);
+  const countryOptions = Array.from(new Map(cities.map((item) => [item.countryCode, item.country])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
 
   const activeFilters = [
     q ? { label: `“${q}”`, key: "q" } : null,
     city ? { label: cities.find((item) => item.slug === city)?.name ?? city, key: "city" } : null,
     category ? { label: categories.find((item) => item.slug === category)?.name ?? category, key: "category" } : null,
-    zip ? { label: `ZIP ${zip}`, key: "zip" } : null,
+    country ? { label: countryOptions.find(([code]) => code === country)?.[1] ?? country, key: "country" } : null,
+    zip ? { label: `Postal ${zip}`, key: "zip" } : null,
     minRating ? { label: `${minRating}+ stars`, key: "minRating" } : null,
     verified ? { label: "Verified only", key: "verified" } : null,
   ].filter((item): item is { label: string; key: string } => Boolean(item));
@@ -87,6 +93,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       q,
       city,
       category,
+      country,
       zip,
       minRating: minRating ? String(minRating) : undefined,
       verified: verified ? "1" : undefined,
@@ -102,46 +109,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   }
 
   const filterForm = (
-    <form action="/search" method="get" className="space-y-4">
-      {q ? <input type="hidden" name="q" value={q} /> : null}
-      <div>
-        <label htmlFor="filter-category" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Category</label>
-        <select id="filter-category" name="category" defaultValue={category ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
-          <option value="">All categories</option>
-          {categories.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="filter-zip" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">ZIP code</label>
-        <input id="filter-zip" name="zip" inputMode="numeric" maxLength={5} defaultValue={zip ?? ""} placeholder="e.g. 94901" className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50" />
-      </div>
-      <div>
-        <label htmlFor="filter-city" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">City</label>
-        <select id="filter-city" name="city" defaultValue={city ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
-          <option value="">All cities</option>
-          {cities.map((item) => <option key={item.id} value={item.slug}>{item.name}, {item.stateCode}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="filter-rating" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Minimum rating</label>
-        <select id="filter-rating" name="minRating" defaultValue={minRating ? String(minRating) : ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
-          <option value="">Any rating</option>
-          <option value="4.5">4.5+ stars</option>
-          <option value="4">4.0+ stars</option>
-          <option value="3">3.0+ stars</option>
-        </select>
-      </div>
-      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface/60 px-3 py-3 text-sm font-medium text-foreground">
-        <input type="checkbox" name="verified" value="1" defaultChecked={verified} className="h-4 w-4 rounded border-line text-brand focus:ring-brand" />
-        <ShieldCheck className="h-4 w-4 text-success" /> Verified profiles only
-      </label>
-      <div className="flex gap-2">
-        <button type="submit" className={buttonClasses({ className: "flex-1" })}>Apply filters</button>
-        <Link href="/search" className={buttonClasses({ variant: "outline", size: "icon" })} aria-label="Clear filters">
-          <X className="h-4 w-4" />
-        </Link>
-      </div>
-    </form>
+    <SearchFilterForm
+      categories={categories}
+      cities={cities.map((item) => ({ ...item, id: item.slug }))}
+      q={q}
+      city={city}
+      category={category}
+      country={country}
+      zip={zip}
+      minRating={minRating}
+      verified={verified}
+    />
   );
 
   return (

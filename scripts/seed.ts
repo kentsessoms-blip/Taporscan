@@ -4,6 +4,7 @@ import { closeDb, getDb } from "../lib/db";
 import * as s from "../lib/db/schema";
 import { newId } from "../lib/ids";
 import { calculateTapScore } from "../lib/tapscore";
+import { cityCatalog } from "../lib/city-catalog";
 
 const db = getDb();
 
@@ -60,16 +61,7 @@ const categories = [
   { slug: "restaurants", name: "Restaurants", icon: "Utensils", description: "Neighborhood restaurants, takeout, and special-occasion dining.", featured: true, sortOrder: 12 },
 ];
 
-const cities = [
-  { slug: "san-rafael", name: "San Rafael", state: "California", stateCode: "CA", postalCode: "94901", lat: "37.9735", lng: "-122.5311", description: "Marin County's civic and commercial hub, from downtown Fourth Street to the Canal and Terra Linda." },
-  { slug: "mill-valley", name: "Mill Valley", state: "California", stateCode: "CA", postalCode: "94941", lat: "37.9060", lng: "-122.5450", description: "A redwood-lined town at the foot of Mount Tamalpais with a walkable downtown and a strong independent streak." },
-  { slug: "sausalito", name: "Sausalito", state: "California", stateCode: "CA", postalCode: "94965", lat: "37.8591", lng: "-122.4853", description: "A waterfront town of houseboats, ferries, galleries, and hillside views back toward San Francisco." },
-  { slug: "larkspur", name: "Larkspur", state: "California", stateCode: "CA", postalCode: "94939", lat: "37.9341", lng: "-122.5353", description: "Historic downtown Larkspur, the Marin Country Mart, and family-run shops along Magnolia Avenue." },
-  { slug: "corte-madera", name: "Corte Madera", state: "California", stateCode: "CA", postalCode: "94925", lat: "37.9255", lng: "-122.5275", description: "A central Marin crossroads with the Town Center, local services, and easy access to the bay." },
-  { slug: "novato", name: "Novato", state: "California", stateCode: "CA", postalCode: "94945", lat: "38.1074", lng: "-122.5697", description: "North Marin's largest city, with historic Old Town, family neighborhoods, and open space at the edge." },
-  { slug: "fairfax", name: "Fairfax", state: "California", stateCode: "CA", postalCode: "94930", lat: "37.9871", lng: "-122.5886", description: "A small, lively town known for music, bikes, local food, and a fiercely independent main street." },
-  { slug: "tiburon", name: "Tiburon", state: "California", stateCode: "CA", postalCode: "94920", lat: "37.8735", lng: "-122.4566", description: "A peninsula town of ferries, waterfront paths, and views across the bay to Angel Island." },
-];
+const cities = cityCatalog.cities;
 
 type BusinessSeed = {
   slug: string;
@@ -764,7 +756,7 @@ async function main() {
     cities.map((city) => {
       const id = newId();
       cityIds.set(city.slug, id);
-      return { id, ...city, imageUrl: null, featured: true };
+      return { id, ...city, imageUrl: null };
     }),
   );
 

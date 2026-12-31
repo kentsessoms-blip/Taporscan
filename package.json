@@ -12,6 +12,10 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:cities": "tsx scripts/import-city-catalog.ts",
+    "db:cities:apply": "tsx scripts/import-city-catalog.ts --apply",
+    "cities:build": "node scripts/build-city-catalog.mjs",
+    "cities:validate": "tsx --test tests/city-catalog.test.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "db:studio": "drizzle-kit studio"
   },

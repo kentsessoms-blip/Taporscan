@@ -99,11 +99,15 @@ This section separates tested behavior from code that needs external credentials
 
 External review platforms are never scraped, invented, or auto-posted without their authorization. TapOrScan publishes first-party reviews and helps a customer copy their words to platforms through the customer's own account.
 
-## Category and city review drafts
+## Category configuration and worldwide city discovery
 
 The shared category icon allowlist supports 35 Lucide symbols, including 20 new travel, rental, retail, home, healthcare, and trade icons. Use the admin Taxonomy page to add categories; icon names must match the allowlist in `lib/category-icons.ts`. Unsupported names retain the building fallback.
 
-[The complete category mapping](docs/CATEGORY_ICON_MAPPING.md) and its [JSON review configuration](docs/category-icon-mapping.json) cover 12 seeded categories plus 20 proposed additions. They are review artifacts, not an automatic seed or API import. No categories or cities were added by this change. [The city expansion plan](docs/CITY_EXPANSION_PLAN.md) proposes 234 reviewed additions to the existing eight Marin County towns, in three approval cohorts, and requires separate approval before implementation.
+[The complete category mapping](docs/CATEGORY_ICON_MAPPING.md) and its [JSON review configuration](docs/category-icon-mapping.json) cover 12 seeded categories plus 20 proposed additions. They remain review artifacts, not an automatic seed or API import.
+
+**Worldwide city discovery is implemented** in the offline catalog `2026-12-30-2`: 502 reviewed discovery cities, 250 US (all 50 states and DC) and 252 international across 170 countries and territories. The original eight Marin towns and their slugs, descriptions, ZIPs and featured flags are preserved. Searchable city selectors, US/world/all directory filters, country filtering and international address labels are included. The homepage keeps Marin-first promotion and all active cities remain searchable.
+
+Install missing catalog cities with `pnpm db:cities:apply`; run `pnpm db:cities` first to review the diff. Docker imports the catalog after migration by default, with `CITY_CATALOG_ON_START=false` as an opt-out. Existing city records are never overwritten or activated by this importer; owner-requested new cities still require admin approval. No database schema change is needed. See [the catalog guide](docs/CITY_EXPANSION_PLAN.md) and [GeoNames CC BY 4.0 attribution](catalog/ATTRIBUTION.md). Source coordinates are representative city discovery locations, not verified business addresses. City pages are not claims of verified business inventory or live local reviews.
 
 ---
 

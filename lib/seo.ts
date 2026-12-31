@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { absoluteUrl, getSiteUrl } from "@/lib/utils";
 import type { Business, Category, City, Review } from "@/lib/db/schema";
+import { cityRegionLabel } from "@/lib/location";
 
 export function buildMetadata({
   title,
@@ -101,7 +102,7 @@ export function businessJsonLd({
       "@type": "PostalAddress",
       streetAddress: business.address,
       addressLocality: city.name,
-      addressRegion: city.stateCode,
+      addressRegion: city.state || city.stateCode,
       postalCode: business.postalCode ?? undefined,
       addressCountry: city.countryCode,
     },
@@ -158,7 +159,7 @@ export function cityJsonLd(city: City) {
     address: {
       "@type": "PostalAddress",
       addressLocality: city.name,
-      addressRegion: city.stateCode,
+      addressRegion: city.state || city.stateCode,
       postalCode: city.postalCode ?? undefined,
       addressCountry: city.countryCode,
     },
@@ -168,7 +169,7 @@ export function cityJsonLd(city: City) {
         : undefined,
     containedInPlace: {
       "@type": "AdministrativeArea",
-      name: city.state,
+      name: cityRegionLabel(city),
       addressCountry: city.countryCode,
     },
   };

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Globe2, Loader2, MapPin, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { Badge, Button, inputClasses } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { CitySelect } from "@/components/city-select";
 import type { Business, Category, City } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +38,7 @@ export function AiSearchPanel({
   autoRun = false,
   className,
 }: {
-  cities: Pick<City, "slug" | "name" | "stateCode">[];
+  cities: Pick<City, "slug" | "name" | "state" | "stateCode" | "country" | "countryCode">[];
   categories: Pick<Category, "slug" | "name">[];
   initialQuery?: string;
   initialCity?: string;
@@ -121,17 +122,7 @@ export function AiSearchPanel({
             />
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <select
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              className={cn(inputClasses(), "h-10 min-w-0 text-xs")}
-              aria-label="AI search city"
-            >
-              <option value="">Any city</option>
-              {cities.map((item) => (
-                <option key={item.slug} value={item.slug}>{item.name}, {item.stateCode}</option>
-              ))}
-            </select>
+            <CitySelect cities={cities.map((item) => ({ ...item, id: item.slug }))} value={city} onChangeAction={setCity} label="AI search city" compact />
             <select
               value={category}
               onChange={(event) => setCategory(event.target.value)}

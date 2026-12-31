@@ -27,6 +27,7 @@ import {
 } from "@/lib/queries";
 import { sortCitiesByDistance } from "@/lib/cities";
 import { breadcrumbJsonLd, buildMetadata, cityJsonLd } from "@/lib/seo";
+import { cityLocationLabel, cityRegionLabel, isUnitedStates } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const city = await getCityBySlug(slug);
   if (!city) return { title: "City not found", robots: { index: false, follow: false } };
   return buildMetadata({
-    title: `Local businesses in ${city.name}, ${city.countryCode === "US" ? city.stateCode : city.country}`,
+    title: `Local businesses in ${cityLocationLabel(city)}`,
     description:
       city.description ??
       `Browse verified local businesses in ${city.name}, ${city.country}. Compare reviews, TapScores, categories, and contact details on TapOrScan.`,
@@ -96,8 +97,8 @@ export default async function CityPage({ params }: PageProps) {
             <div className="max-w-2xl">
               <div className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white"><MapPin className="h-4 w-4" /></span>
-                <Badge tone="brand">{city.countryCode === "US" ? city.stateCode : `${city.stateCode} · ${city.country}`}</Badge>
-                {city.postalCode ? <Badge tone="neutral">ZIP {city.postalCode}</Badge> : null}
+                <Badge tone="brand">{cityRegionLabel(city)}</Badge>
+                {city.postalCode ? <Badge tone="neutral">{isUnitedStates(city) ? "ZIP" : "Postal"} {city.postalCode}</Badge> : null}
               </div>
               <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
                 {city.name}
@@ -191,7 +192,7 @@ export default async function CityPage({ params }: PageProps) {
                 </div>
                 {city.postalCode ? (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted">Primary ZIP</span>
+                    <span className="text-muted">Primary {isUnitedStates(city) ? "ZIP" : "postal code"}</span>
                     <span className="font-bold text-foreground">{city.postalCode}</span>
                   </div>
                 ) : null}
@@ -220,7 +221,7 @@ export default async function CityPage({ params }: PageProps) {
                 {nearbyCities.map(({ row: nearby, distance }) => (
                   <Link key={nearby.id} href={`/cities/${nearby.slug}`} className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted transition hover:bg-surface hover:text-foreground">
                     <span className="inline-flex items-center gap-1.5"><MapPin className="h-3 w-3 text-brand" /> {nearby.name}</span>
-                    <span className="text-[10px]">{distance ? `${distance.toFixed(1)} mi` : `${Number(nearby.count)}`}</span>
+                    <span className="text-[10px]">{distance !== null ? `${(isUnitedStates(city) && isUnitedStates(nearby) ? distance : distance * 1.609344).toFixed(1)} ${isUnitedStates(city) && isUnitedStates(nearby) ? "mi" : "km"}` : `${Number(nearby.count)}`}</span>
                   </Link>
                 ))}
               </div>
