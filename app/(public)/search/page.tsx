@@ -19,6 +19,8 @@ import { BusinessListCard } from "@/components/business-card";
 import { ComparePicker } from "@/components/compare-picker";
 import { SearchBar } from "@/components/search-bar";
 import { buttonClasses, EmptyState, Badge } from "@/components/ui/primitives";
+import { COUNTRY_OPTIONS, getCountryName } from "@/lib/countries";
+import { formatCityLabel } from "@/lib/location-display";
 import { getCategories, getCities, searchBusinesses } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   q?: string;
   city?: string;
+  countryCode?: string;
   category?: string;
   zip?: string;
   minRating?: string;
@@ -58,8 +61,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   const q = normalize(params.q);
   const city = normalize(params.city);
+  const countryInput = normalize(params.countryCode)?.toUpperCase();
+  const countryCode = getCountryName(countryInput) ? countryInput : undefined;
   const category = normalize(params.category);
-  const zip = normalize(params.zip)?.slice(0, 5);
+  const zip = normalize(params.zip)?.slice(0, 20);
   const ai = params.ai === "1";
   const minRating = params.minRating ? Number(params.minRating) : undefined;
   const verified = params.verified === "1";
@@ -69,14 +74,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const [categories, cities, results] = await Promise.all([
     getCategories(),
     getCities(),
-    searchBusinesses({ q, city, category, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
+    searchBusinesses({ q, city, countryCode, category, postalCode: zip, minRating, verified, sort, page, perPage: 12 }),
   ]);
 
   const activeFilters = [
     q ? { label: `“${q}”`, key: "q" } : null,
-    city ? { label: cities.find((item) => item.slug === city)?.name ?? city, key: "city" } : null,
+    city ? { label: cities.find((item) => item.slug === city) ? formatCityLabel(cities.find((item) => item.slug === city)!) : city, key: "city" } : null,
+    countryCode ? { label: getCountryName(countryCode) ?? countryCode, key: "countryCode" } : null,
     category ? { label: categories.find((item) => item.slug === category)?.name ?? category, key: "category" } : null,
-    zip ? { label: `ZIP ${zip}`, key: "zip" } : null,
+    zip ? { label: `Postal ${zip}`, key: "zip" } : null,
     minRating ? { label: `${minRating}+ stars`, key: "minRating" } : null,
     verified ? { label: "Verified only", key: "verified" } : null,
   ].filter((item): item is { label: string; key: string } => Boolean(item));
@@ -86,6 +92,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     const values: Record<string, string | undefined> = {
       q,
       city,
+      countryCode,
       category,
       zip,
       minRating: minRating ? String(minRating) : undefined,
@@ -105,6 +112,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     <form action="/search" method="get" className="space-y-4">
       {q ? <input type="hidden" name="q" value={q} /> : null}
       <div>
+        <label htmlFor="filter-country" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Country</label>
+        <select id="filter-country" name="countryCode" defaultValue={countryCode ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
+          <option value="">All countries</option>
+          {COUNTRY_OPTIONS.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+        </select>
+      </div>
+      <div>
         <label htmlFor="filter-category" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Category</label>
         <select id="filter-category" name="category" defaultValue={category ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
           <option value="">All categories</option>
@@ -112,14 +126,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         </select>
       </div>
       <div>
-        <label htmlFor="filter-zip" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">ZIP code</label>
-        <input id="filter-zip" name="zip" inputMode="numeric" maxLength={5} defaultValue={zip ?? ""} placeholder="e.g. 94901" className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50" />
+        <label htmlFor="filter-zip" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">Postal code</label>
+        <input id="filter-zip" name="zip" maxLength={20} defaultValue={zip ?? ""} placeholder="e.g. 94901 or SW1A 1AA" className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50" />
       </div>
       <div>
         <label htmlFor="filter-city" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">City</label>
         <select id="filter-city" name="city" defaultValue={city ?? ""} className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-foreground shadow-sm outline-none focus:border-brand/50">
           <option value="">All cities</option>
-          {cities.map((item) => <option key={item.id} value={item.slug}>{item.name}, {item.stateCode}</option>)}
+          {cities.map((item) => <option key={item.id} value={item.slug}>{formatCityLabel(item)}</option>)}
         </select>
       </div>
       <div>
@@ -163,18 +177,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       <SearchBar
         categories={categories}
         cities={cities}
-        defaults={{ q, city, category }}
+        defaults={{ q, city, countryCode, category }}
         variant="compact"
         className="mt-5"
       />
 
       <div className="mt-5">
         <AiSearchPanel
-          key={`${q ?? ""}-${city ?? ""}-${category ?? ""}-${ai ? "ai" : "keyword"}`}
+          key={`${q ?? ""}-${city ?? ""}-${countryCode ?? ""}-${category ?? ""}-${ai ? "ai" : "keyword"}`}
           cities={cities}
           categories={categories}
           initialQuery={q ?? ""}
           initialCity={city ?? ""}
+          initialCountryCode={countryCode ?? ""}
           initialCategory={category ?? ""}
           autoRun={ai}
         />

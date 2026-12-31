@@ -18,7 +18,7 @@ export default async function NewBusinessPage() {
         description="Start with the public profile. You can add photos, verification, a digital card, and tags after the listing is created. New listings stay in draft until you submit them."
       />
       <div className="mb-5 rounded-2xl border border-brand/15 bg-brand-50/60 p-4 text-xs leading-5 text-brand-700 dark:bg-brand/10 dark:text-brand">
-        <strong className="font-bold">One listing per real location.</strong> Use the exact business name and address customers will see. If your city is not listed, request it with your ZIP code and coordinates; new cities are reviewed before their pages publish automatically.
+        <strong className="font-bold">One listing per real location.</strong> Use the exact business name and address customers will see. If your city is not listed, request it with your postal code and coordinates; new cities are reviewed before their pages publish automatically.
       </div>
       <BusinessForm categories={categories} cities={cities} />
     </div>

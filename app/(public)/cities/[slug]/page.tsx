@@ -27,6 +27,7 @@ import {
 } from "@/lib/queries";
 import { sortCitiesByDistance } from "@/lib/cities";
 import { breadcrumbJsonLd, buildMetadata, cityJsonLd } from "@/lib/seo";
+import { formatCityLabel, formatCityRegionLabel } from "@/lib/location-display";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const city = await getCityBySlug(slug);
   if (!city) return { title: "City not found", robots: { index: false, follow: false } };
   return buildMetadata({
-    title: `Local businesses in ${city.name}, ${city.countryCode === "US" ? city.stateCode : city.country}`,
+    title: `Local businesses in ${formatCityLabel(city)}`,
     description:
       city.description ??
       `Browse verified local businesses in ${city.name}, ${city.country}. Compare reviews, TapScores, categories, and contact details on TapOrScan.`,
@@ -96,8 +97,8 @@ export default async function CityPage({ params }: PageProps) {
             <div className="max-w-2xl">
               <div className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white"><MapPin className="h-4 w-4" /></span>
-                <Badge tone="brand">{city.countryCode === "US" ? city.stateCode : `${city.stateCode} · ${city.country}`}</Badge>
-                {city.postalCode ? <Badge tone="neutral">ZIP {city.postalCode}</Badge> : null}
+                <Badge tone="brand">{formatCityRegionLabel(city)}</Badge>
+                {city.postalCode ? <Badge tone="neutral">Postal {city.postalCode}</Badge> : null}
               </div>
               <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
                 {city.name}

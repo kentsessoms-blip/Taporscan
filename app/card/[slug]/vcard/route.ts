@@ -8,6 +8,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!data) return new Response("Not found", { status: 404 });
   const { card, business, city } = data;
   const name = card.headline?.split("·")[0]?.trim() || business.name;
+  const region = city.stateCode || (city.state !== city.country ? city.state : "");
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
@@ -17,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     `TEL;TYPE=WORK,VOICE:${card.phone ?? business.phone ?? ""}`,
     `EMAIL;TYPE=WORK:${card.email ?? business.email ?? ""}`,
     `URL:${card.website ?? business.website ?? ""}`,
-    `ADR;TYPE=WORK:;;${business.address};${city.name};${city.stateCode};${business.postalCode ?? ""};US`,
+    `ADR;TYPE=WORK:;;${business.address};${city.name};${region};${business.postalCode ?? ""};${city.countryCode}`,
     `NOTE:${(card.bio ?? business.tagline ?? "").replace(/\n/g, " ")}`,
     "END:VCARD",
   ];

@@ -7,6 +7,7 @@ import { getCategories, searchBusinesses } from "@/lib/queries";
 import { inferCategorySlug } from "@/lib/search-intent";
 import { webSearch } from "@/lib/web-search";
 import { aiSearchSchema } from "@/lib/validation";
+import { getCountryName } from "@/lib/countries";
 import { apiError, apiOk, clientIp, handleApiError, rateLimit } from "@/lib/api";
 
 export async function POST(request: Request) {
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
     if (!limit.allowed) return apiError("AI search is temporarily rate-limited. Try keyword search.", 429);
     const input = aiSearchSchema.parse(await request.json());
 
-    const webPromise = webSearch([input.query, input.city, "local business"].filter(Boolean).join(" "));
+    const webPromise = webSearch([input.query, input.city, getCountryName(input.countryCode), "local business"].filter(Boolean).join(" "));
     const categories = await getCategories();
     const inferredCategory = input.category
       ? null
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
             and(
               eq(cities.status, "ACTIVE"),
               or(eq(cities.slug, input.city.toLowerCase().replaceAll(" ", "-")), eq(cities.name, input.city)),
+              input.countryCode ? eq(cities.countryCode, input.countryCode) : undefined,
             ),
           )
           .limit(1)
@@ -37,13 +39,14 @@ export async function POST(request: Request) {
     const result = await searchBusinesses({
       q: input.query,
       city: citySlug,
+      countryCode: input.countryCode,
       category: input.category || undefined,
       perPage: 8,
     });
 
     const rows = [...result.rows];
     const seen = new Set(rows.map((row) => row.business.id));
-    async function addCandidates(filters: { city?: string; category?: string }) {
+    async function addCandidates(filters: { city?: string; countryCode?: string; category?: string }) {
       if (rows.length >= 8) return;
       const broader = await searchBusinesses({ ...filters, perPage: 8 });
       for (const row of broader.rows) {
@@ -60,11 +63,11 @@ export async function POST(request: Request) {
       // category has no exact-city match, show nearby category matches instead
       // of padding the answer with unrelated local businesses.
       if (inferredCategory) {
-        await addCandidates({ category: inferredCategory, city: citySlug });
-        if (rows.length === 0) await addCandidates({ category: inferredCategory });
+        await addCandidates({ category: inferredCategory, city: citySlug, countryCode: input.countryCode });
+        if (rows.length === 0) await addCandidates({ category: inferredCategory, countryCode: input.countryCode });
       } else if (input.category) {
-        await addCandidates({ category: input.category, city: citySlug });
-        if (rows.length === 0) await addCandidates({ category: input.category });
+        await addCandidates({ category: input.category, city: citySlug, countryCode: input.countryCode });
+        if (rows.length === 0) await addCandidates({ category: input.category, countryCode: input.countryCode });
       }
     }
 
@@ -102,7 +105,7 @@ export async function POST(request: Request) {
       userId: user?.id ?? null,
       query: input.query,
       answer: answerText,
-      filters: { city: input.city ?? "", category: input.category ?? "" },
+      filters: { city: input.city ?? "", countryCode: input.countryCode ?? "", category: input.category ?? "" },
       businessIds: recommended.map((item) => item.business.id),
     });
 

@@ -30,6 +30,23 @@ test("normalizes city names, regions, country, ZIP, and coordinates", () => {
   );
 });
 
+test("allows a country-only location when no state or region exists", () => {
+  assert.deepEqual(
+    normalizeCityRequest({ name: "Tokyo", countryCode: "jp" }),
+    {
+      name: "Tokyo",
+      state: "Japan",
+      stateCode: "",
+      country: "Japan",
+      countryCode: "JP",
+      postalCode: null,
+      lat: null,
+      lng: null,
+    },
+  );
+  assert.throws(() => normalizeCityRequest({ name: "Nowhere", countryCode: "ZZ" }), /valid country/i);
+});
+
 test("uses international country codes in city slugs", () => {
   assert.equal(
     citySlugBase({ name: "St. John's", stateCode: "NL", countryCode: "CA" }),
@@ -39,6 +56,11 @@ test("uses international country codes in city slugs", () => {
     citySlugBase({ name: "Austin", stateCode: "TX", countryCode: "US" }),
     "austin-tx",
   );
+  assert.equal(
+    citySlugBase({ name: "Toronto", state: "Ontario", countryCode: "CA" }),
+    "toronto-ontario-ca",
+  );
+  assert.equal(citySlugBase({ name: "Tokyo", countryCode: "JP" }), "tokyo-jp");
 });
 
 test("rejects out-of-range and non-numeric coordinates", () => {

@@ -5,6 +5,7 @@ import { getBusinessBySlug } from "@/lib/queries";
 import { StarRating, TapScoreRing } from "@/components/ratings";
 import { Badge, buttonClasses, Card, EmptyState } from "@/components/ui/primitives";
 import { buildMetadata } from "@/lib/seo";
+import { formatCityLabel } from "@/lib/location-display";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   const rows = [
     { label: "Category", values: businesses.map(({ category }) => category.name) },
-    { label: "City", values: businesses.map(({ city }) => `${city.name}, ${city.stateCode}`) },
+    { label: "City", values: businesses.map(({ city }) => formatCityLabel(city, { includeCountry: true })) },
     { label: "Rating", values: businesses.map(({ business }) => `${Number(business.ratingAvg).toFixed(1)} / 5`) },
     { label: "Reviews", values: businesses.map(({ business }) => business.reviewCount.toLocaleString()) },
     { label: "TapScore", values: businesses.map(({ business }) => String(business.tapScore)) },

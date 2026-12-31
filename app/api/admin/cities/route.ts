@@ -5,6 +5,7 @@ import { auditLogs, cities } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { apiError, apiOk, handleApiError } from "@/lib/api";
 import { citySlugBase, defaultCityDescription, normalizeCityRequest } from "@/lib/cities";
+import { isCountryCode } from "@/lib/countries";
 import { slugify } from "@/lib/utils";
 
 const optionalCoordinate = (axis: "lat" | "lng") =>
@@ -15,10 +16,10 @@ const optionalCoordinate = (axis: "lat" | "lng") =>
 
 const locationFields = {
   name: z.string().trim().min(2).max(120),
-  state: z.string().trim().min(2).max(80),
-  stateCode: z.string().trim().min(2).max(4).toUpperCase(),
-  country: z.string().trim().min(2).max(80).default("United States"),
-  countryCode: z.string().trim().length(2).toUpperCase().default("US"),
+  state: z.string().trim().max(80).optional().transform((value) => value || undefined),
+  stateCode: z.string().trim().max(4).toUpperCase().optional().transform((value) => value || undefined),
+  country: z.string().trim().min(2).max(100).optional(),
+  countryCode: z.string().trim().length(2).toUpperCase().default("US").refine(isCountryCode, "Choose a valid country."),
   postalCode: z.string().trim().max(20).optional(),
   lat: optionalCoordinate("lat"),
   lng: optionalCoordinate("lng"),
@@ -45,10 +46,10 @@ const updateSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().trim().min(2).max(120).optional(),
-    state: z.string().trim().min(2).max(80).optional(),
-    stateCode: z.string().trim().min(2).max(4).toUpperCase().optional(),
-    country: z.string().trim().min(2).max(80).optional(),
-    countryCode: z.string().trim().length(2).toUpperCase().optional(),
+    state: z.string().trim().max(80).optional().transform((value) => value || undefined),
+    stateCode: z.string().trim().max(4).toUpperCase().optional().transform((value) => value || undefined),
+    country: z.string().trim().min(2).max(100).optional(),
+    countryCode: z.string().trim().length(2).toUpperCase().optional().refine((value) => !value || isCountryCode(value), "Choose a valid country."),
     postalCode: z.string().trim().max(20).optional(),
     lat: optionalCoordinate("lat"),
     lng: optionalCoordinate("lng"),
@@ -80,6 +81,7 @@ export async function POST(request: Request) {
       .where(
         and(
           sql`lower(${cities.name}) = ${location.name.toLowerCase()}`,
+          sql`lower(${cities.state}) = ${location.state.toLowerCase()}`,
           eq(cities.stateCode, location.stateCode),
           eq(cities.countryCode, location.countryCode),
         ),
@@ -142,6 +144,7 @@ export async function PATCH(request: Request) {
         .where(
           and(
             sql`lower(${cities.name}) = ${location.name.toLowerCase()}`,
+            sql`lower(${cities.state}) = ${location.state.toLowerCase()}`,
             eq(cities.stateCode, location.stateCode),
             eq(cities.countryCode, location.countryCode),
             ne(cities.id, id),

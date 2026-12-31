@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCountryCode } from "@/lib/countries";
 
 const optionalUrl = z
   .string()
@@ -80,10 +81,10 @@ const optionalCoordinate = (axis: "lat" | "lng") =>
 export const cityRequestSchema = z
   .object({
     name: z.string().trim().min(2, "Enter the city name").max(120),
-    state: z.string().trim().min(2, "Enter the state or region").max(80),
-    stateCode: z.string().trim().min(2, "Enter the state or region code").max(4).toUpperCase(),
-    country: z.string().trim().min(2).max(80).default("United States"),
-    countryCode: z.string().trim().length(2).toUpperCase().default("US"),
+    state: z.string().trim().max(80).optional().transform((value) => value || undefined),
+    stateCode: z.string().trim().max(4).toUpperCase().optional().transform((value) => value || undefined),
+    country: z.string().trim().min(2).max(100).optional(),
+    countryCode: z.string().trim().length(2).toUpperCase().default("US").refine(isCountryCode, "Choose a valid country."),
     postalCode: z.string().trim().max(20).optional(),
     lat: optionalCoordinate("lat"),
     lng: optionalCoordinate("lng"),
@@ -227,6 +228,7 @@ export const checkoutSchema = z.discriminatedUnion("kind", [
 export const aiSearchSchema = z.object({
   query: z.string().trim().min(2, "Ask a question").max(500),
   city: z.string().trim().max(120).optional(),
+  countryCode: z.string().trim().max(2).toUpperCase().optional().transform((value) => value || undefined).refine((value) => !value || isCountryCode(value), "Choose a valid country."),
   category: z.string().trim().max(120).optional(),
 });
 

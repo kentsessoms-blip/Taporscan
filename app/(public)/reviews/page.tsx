@@ -13,6 +13,7 @@ import { StarRating } from "@/components/ratings";
 import { Badge, buttonClasses, Card, EmptyState } from "@/components/ui/primitives";
 import { getLatestReviews, getPublicStats } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+import { formatCityLabel } from "@/lib/location-display";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -98,7 +99,7 @@ export default async function ReviewsPage() {
                       <span className="truncate">{business.name}</span>
                       {business.verified ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-success" /> : null}
                     </Link>
-                    <p className="mt-0.5 truncate text-[10px] text-muted">{category.name} · {city.name}, {city.stateCode}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-muted">{category.name} · {formatCityLabel(city)}</p>
                   </div>
                   <Badge tone="neutral">{formatDate(review.createdAt)}</Badge>
                 </div>

@@ -33,6 +33,7 @@ import { ReviewHub } from "@/components/review-hub";
 import { CopyButton, ShareButton, ViewTracker } from "@/components/trackers";
 import { Badge, buttonClasses, Card } from "@/components/ui/primitives";
 import { getCurrentUser, isBusinessOwner } from "@/lib/auth";
+import { formatCityLabel } from "@/lib/location-display";
 import {
   getActiveCoupons,
   getBusinessBySlug,
@@ -114,9 +115,11 @@ export default async function BusinessProfilePage({ params }: PageProps) {
     recentReviewCount: summary.recent,
   });
   const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const cityLabel = formatCityLabel(city, { includeCountry: true });
+  const displayAddress = [business.address, cityLabel, business.postalCode].filter(Boolean).join(", ");
   const mapQuery = business.lat && business.lng
     ? `${business.lat},${business.lng}`
-    : `${business.address}, ${city.name}, ${city.stateCode}`;
+    : displayAddress;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   const jsonLd = businessJsonLd({
     business,
@@ -507,7 +510,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
             <div className="mt-3 space-y-2.5 text-xs">
               <a href={mapUrl} target="_blank" rel="noreferrer" className="flex items-start gap-2.5 text-muted hover:text-foreground">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                <span>{business.address}<br />{city.name}, {city.stateCode} {business.postalCode}</span>
+                <span>{displayAddress}</span>
               </a>
               {business.lat && business.lng ? (
                 <p className="pl-6 text-[10px] text-muted">Map pin: {Number(business.lat).toFixed(5)}, {Number(business.lng).toFixed(5)}</p>
@@ -547,7 +550,7 @@ export default async function BusinessProfilePage({ params }: PageProps) {
               <a href={mapUrl} target="_blank" rel="noreferrer" className={buttonClasses({ variant: "outline", size: "sm", className: "flex-1" })}>
                 <MapPin className="h-3.5 w-3.5" /> Directions
               </a>
-              <CopyButton value={`${business.address}, ${city.name}, ${city.stateCode}${business.postalCode ? ` ${business.postalCode}` : ""}`} label="Address" />
+              <CopyButton value={displayAddress} label="Address" />
             </div>
           </Card>
 

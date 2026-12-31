@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { MapPin, Mic, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 import type { Category, City } from "@/lib/db/schema";
+import { COUNTRY_OPTIONS, filterCitiesByCountry } from "@/lib/countries";
+import { formatCityLabel } from "@/lib/location-display";
 import { cn } from "@/lib/utils";
 
 type SpeechRecognitionLike = {
@@ -30,16 +32,20 @@ export function SearchBar({
   className,
 }: {
   categories: Pick<Category, "slug" | "name">[];
-  cities: Pick<City, "slug" | "name" | "stateCode">[];
-  defaults?: { q?: string; city?: string; category?: string };
+  cities: Pick<City, "slug" | "name" | "state" | "stateCode" | "country" | "countryCode">[];
+  defaults?: { q?: string; city?: string; countryCode?: string; category?: string };
   variant?: "hero" | "compact";
   className?: string;
 }) {
   const hero = variant === "hero";
   const [aiMode, setAiMode] = useState(hero);
   const [query, setQuery] = useState(defaults?.q ?? "");
+  const defaultCity = cities.find((city) => city.slug === defaults?.city);
+  const [countryCode, setCountryCode] = useState(defaults?.countryCode ?? defaultCity?.countryCode ?? "");
+  const [city, setCity] = useState(defaults?.city ?? "");
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const filteredCities = filterCitiesByCountry(cities, countryCode);
 
   useEffect(() => {
     const speechWindow = window as SpeechWindow;
@@ -107,7 +113,7 @@ export function SearchBar({
 
       {aiMode ? <input type="hidden" name="ai" value="1" /> : null}
 
-      <div className={cn("grid grid-cols-2 gap-2", hero ? "lg:grid-cols-[1.5fr_0.9fr_0.9fr_auto]" : "sm:grid-cols-[1.5fr_1fr_1fr_auto]")}>
+      <div className={cn("grid grid-cols-2 gap-2", hero ? "lg:grid-cols-[1.35fr_0.85fr_0.9fr_0.9fr_auto]" : "sm:grid-cols-[1.35fr_0.9fr_0.9fr_0.9fr_auto]")}>
         <label className={cn("relative col-span-2 flex items-center", hero ? "lg:col-span-1" : "sm:col-span-1")}>
           <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-muted" />
           <input
@@ -134,17 +140,30 @@ export function SearchBar({
           ) : null}
         </label>
         <label className="relative flex items-center border-line sm:border-l">
+          <select
+            name="countryCode"
+            value={countryCode}
+            onChange={(event) => { setCountryCode(event.target.value); setCity(""); }}
+            aria-label="Country"
+            className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent px-3 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
+          >
+            <option value="">Any country</option>
+            {COUNTRY_OPTIONS.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
+          </select>
+        </label>
+        <label className="relative flex items-center border-line sm:border-l">
           <MapPin className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
           <select
             name="city"
-            defaultValue={defaults?.city ?? ""}
+            value={city}
+            onChange={(event) => setCity(event.target.value)}
             aria-label="City"
             className="h-11 w-full appearance-none rounded-xl border-0 bg-transparent pl-8 pr-4 text-[12px] font-medium text-foreground outline-none sm:text-[13px]"
           >
-            <option value="">City</option>
-            {cities.map((city) => (
-              <option key={city.slug} value={city.slug}>
-                {city.name}, {city.stateCode}
+            <option value="">{countryCode && filteredCities.length === 0 ? "No city listings yet" : countryCode ? "Any city" : "All cities"}</option>
+            {filteredCities.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {formatCityLabel(item)}
               </option>
             ))}
           </select>

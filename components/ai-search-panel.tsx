@@ -6,6 +6,8 @@ import { ArrowRight, ExternalLink, Globe2, Loader2, MapPin, Search, ShieldCheck,
 import { Badge, Button, inputClasses } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import type { Business, Category, City } from "@/lib/db/schema";
+import { COUNTRY_OPTIONS, filterCitiesByCountry } from "@/lib/countries";
+import { formatCityLabel } from "@/lib/location-display";
 import { cn } from "@/lib/utils";
 
 type Recommendation = {
@@ -33,25 +35,29 @@ export function AiSearchPanel({
   categories,
   initialQuery = "",
   initialCity = "",
+  initialCountryCode = "",
   initialCategory = "",
   autoRun = false,
   className,
 }: {
-  cities: Pick<City, "slug" | "name" | "stateCode">[];
+  cities: Pick<City, "slug" | "name" | "state" | "stateCode" | "country" | "countryCode">[];
   categories: Pick<Category, "slug" | "name">[];
   initialQuery?: string;
   initialCity?: string;
+  initialCountryCode?: string;
   initialCategory?: string;
   autoRun?: boolean;
   className?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [city, setCity] = useState(initialCity);
+  const [countryCode, setCountryCode] = useState(initialCountryCode);
   const [category, setCategory] = useState(initialCategory);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const autoRan = useRef<string | null>(null);
   const { toast } = useToast();
+  const filteredCities = filterCitiesByCountry(cities, countryCode);
 
   async function runSearch() {
     if (query.trim().length < 2) {
@@ -63,7 +69,7 @@ export function AiSearchPanel({
       const response = await fetch("/api/ai/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, city, category }),
+          body: JSON.stringify({ query, city, countryCode: countryCode || undefined, category }),
       });
       const data = (await response.json()) as Result & { error?: string };
       if (!response.ok) throw new Error(data.error ?? "AI search failed");
@@ -120,7 +126,16 @@ export function AiSearchPanel({
               className={cn(inputClasses(), "h-auto min-h-[76px] resize-none py-3 pl-10")}
             />
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <select
+              value={countryCode}
+              onChange={(event) => { setCountryCode(event.target.value); setCity(""); }}
+              className={cn(inputClasses(), "h-10 min-w-0 text-xs")}
+              aria-label="AI search country"
+            >
+              <option value="">Any country</option>
+              {COUNTRY_OPTIONS.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
             <select
               value={city}
               onChange={(event) => setCity(event.target.value)}
@@ -128,8 +143,8 @@ export function AiSearchPanel({
               aria-label="AI search city"
             >
               <option value="">Any city</option>
-              {cities.map((item) => (
-                <option key={item.slug} value={item.slug}>{item.name}, {item.stateCode}</option>
+              {filteredCities.map((item) => (
+                <option key={item.slug} value={item.slug}>{formatCityLabel(item)}</option>
               ))}
             </select>
             <select
@@ -175,7 +190,7 @@ export function AiSearchPanel({
                     {item.business.verified ? <ShieldCheck className="h-3.5 w-3.5 text-success" /> : null}
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    {item.category.name} · {item.city.name}
+                    {item.category.name} · {formatCityLabel(item.city)}
                   </p>
                   <p className="mt-1 text-xs leading-5 text-muted">{item.reason}</p>
                   <div className="mt-1 flex items-center gap-2 text-[10px] text-muted">

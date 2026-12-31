@@ -28,6 +28,7 @@ export type ReviewWithResponse = s.Review & {
 export type SearchParams = {
   q?: string;
   city?: string;
+  countryCode?: string;
   category?: string;
   postalCode?: string;
   minRating?: number;
@@ -251,6 +252,7 @@ export async function searchBusinesses(params: SearchParams) {
     );
   }
   if (params.city) conditions.push(eq(s.cities.slug, params.city));
+  if (params.countryCode) conditions.push(eq(s.cities.countryCode, params.countryCode.toUpperCase()));
   if (params.category) conditions.push(eq(s.categories.slug, params.category));
   if (params.postalCode) conditions.push(like(s.businesses.postalCode, `${params.postalCode}%`));
   if (params.minRating) conditions.push(gte(s.businesses.ratingAvg, String(params.minRating)));

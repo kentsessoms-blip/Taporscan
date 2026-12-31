@@ -866,7 +866,7 @@ export default async function HomePage() {
         <div className="container">
           <SectionHeading
             eyebrow="Nearby"
-            title="Start with your own ZIP code."
+            title="Start with your city."
             description="Local means local. Browse a city page to see the businesses, categories, and reviews closest to you."
             action={
               <Link href="/cities" className={buttonClasses({ variant: "outline" })}>

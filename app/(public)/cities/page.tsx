@@ -5,6 +5,7 @@ import { SearchBar } from "@/components/search-bar";
 import { buttonClasses, Card, SectionHeading } from "@/components/ui/primitives";
 import { getCategories, getCities, getCitiesWithCounts } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+import { formatCityRegionLabel } from "@/lib/location-display";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function CitiesPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-muted">0{index + 1}</span>
               </div>
               <h2 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-foreground">{city.name}</h2>
-              <p className="text-xs text-muted">{city.state}{city.country && city.country !== "United States" ? `, ${city.country}` : ""}</p>
+              <p className="text-xs text-muted">{formatCityRegionLabel(city, { includeCountry: true })}</p>
               <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">{city.description}</p>
               <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
                 <div className="flex items-center gap-3 text-[11px] text-muted">

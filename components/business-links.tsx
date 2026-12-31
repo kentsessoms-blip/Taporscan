@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { Business, City, DigitalCard, DirectoryEntry, LinkEntry } from "@/lib/db/schema";
 import { getPlatformBrand } from "@/lib/platform-brands";
+import { formatCityLabel } from "@/lib/location-display";
 import { PlatformMark } from "@/components/platform-mark";
 import { cn } from "@/lib/utils";
 
@@ -78,7 +79,7 @@ export function buildBusinessLinks({
     | "directoryLinks"
   >;
   card?: Pick<DigitalCard, "slug" | "phone" | "email" | "website" | "socialLinks"> | null;
-  city?: Pick<City, "name" | "stateCode"> | null;
+  city?: Pick<City, "name" | "state" | "stateCode" | "country" | "countryCode"> | null;
 }) {
   const items: BusinessLinkItem[] = [];
   const seen = new Set<string>();
@@ -91,7 +92,8 @@ export function buildBusinessLinks({
   const phone = card?.phone ?? business.phone;
   const email = card?.email ?? business.email;
   const website = safeUrl(card?.website ?? business.website);
-  const mapQuery = [business.address, city?.name, city?.stateCode].filter(Boolean).join(", ");
+  const cityLabel = city ? formatCityLabel(city, { includeCountry: true }) : "";
+  const mapQuery = [business.address, cityLabel].filter(Boolean).join(", ");
 
   add(
     phone
@@ -120,7 +122,7 @@ export function buildBusinessLinks({
       ? {
           label: "Directions",
           href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`,
-          description: city ? `${city.name}, ${city.stateCode}` : "Open in Google Maps",
+          description: city ? cityLabel : "Open in Google Maps",
           icon: MapPin,
           external: true,
           group: "primary",

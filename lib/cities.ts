@@ -2,12 +2,14 @@ import { and, eq, sql } from "drizzle-orm";
 import { isDuplicateKeyError } from "@/lib/api";
 import { db } from "@/lib/db";
 import { cities, type City } from "@/lib/db/schema";
+import { getCountryName } from "@/lib/countries";
+import { formatCityLabel } from "@/lib/location-display";
 import { slugify } from "@/lib/utils";
 
 export type CityRequestInput = {
   name: string;
-  state: string;
-  stateCode: string;
+  state?: string | null;
+  stateCode?: string | null;
   country?: string;
   countryCode?: string;
   postalCode?: string;
@@ -51,27 +53,39 @@ function coordinateString(
 }
 
 export function normalizeCityRequest(input: CityRequestInput): NormalizedCityRequest {
+  const countryCode = (input.countryCode || "US").trim().toUpperCase();
+  const country = getCountryName(countryCode);
+  if (!country) throw new Error("Choose a valid country.");
+  const state = clean(input.state ?? "");
   return {
     name: clean(input.name),
-    state: clean(input.state),
-    stateCode: input.stateCode.trim().toUpperCase(),
-    country: clean(input.country || "United States"),
-    countryCode: (input.countryCode || "US").trim().toUpperCase(),
+    state: state || country,
+    stateCode: (input.stateCode ?? "").trim().toUpperCase(),
+    country,
+    countryCode,
     postalCode: input.postalCode?.trim() || null,
     lat: coordinateString(input.lat, "lat"),
     lng: coordinateString(input.lng, "lng"),
   };
 }
 
-export function citySlugBase(input: Pick<CityRequestInput, "name" | "stateCode" | "countryCode">) {
+export function citySlugBase(input: Pick<CityRequestInput, "name" | "state" | "stateCode" | "countryCode">) {
   const countryCode = (input.countryCode || "US").trim().toUpperCase();
   const cityName = clean(input.name).replace(/['’]/g, "");
+  const country = getCountryName(countryCode);
+  const state = clean(input.state ?? "");
+  const stateCode = (input.stateCode ?? "").trim().toUpperCase();
+  const region = state && state.toLowerCase() !== country?.toLowerCase() && state.toUpperCase() !== countryCode
+    ? stateCode || state
+    : stateCode && stateCode !== countryCode
+      ? stateCode
+      : "";
   return (
     slugify(
       [
         cityName,
-        input.stateCode.trim().toUpperCase(),
-        countryCode !== "US" ? countryCode : "",
+        region,
+        countryCode !== "US" || !region ? countryCode : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -79,8 +93,8 @@ export function citySlugBase(input: Pick<CityRequestInput, "name" | "stateCode" 
   );
 }
 
-export function defaultCityDescription(city: Pick<NormalizedCityRequest, "name" | "state">) {
-  return `Local businesses, reviews, and contact details in ${city.name}, ${city.state}.`;
+export function defaultCityDescription(city: Pick<NormalizedCityRequest, "name" | "state" | "stateCode" | "country" | "countryCode">) {
+  return `Local businesses, reviews, and contact details in ${formatCityLabel(city, { includeCountry: true })}.`;
 }
 
 async function findCityByLocation(input: NormalizedCityRequest) {
@@ -90,6 +104,7 @@ async function findCityByLocation(input: NormalizedCityRequest) {
     .where(
       and(
         sql`lower(${cities.name}) = ${input.name.toLowerCase()}`,
+        sql`lower(${cities.state}) = ${input.state.toLowerCase()}`,
         eq(cities.stateCode, input.stateCode),
         eq(cities.countryCode, input.countryCode),
       ),

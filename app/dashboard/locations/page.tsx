@@ -25,7 +25,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
     return <PageHeader eyebrow="Locations" title="Business not found" description="Return to your dashboard and choose another business." />;
   }
   const [cityRows, rows] = await Promise.all([
-    db.select({ id: cities.id, name: cities.name, stateCode: cities.stateCode }).from(cities).where(eq(cities.status, "ACTIVE")).orderBy(cities.name),
+    db.select({ id: cities.id, name: cities.name, state: cities.state, stateCode: cities.stateCode, country: cities.country, countryCode: cities.countryCode }).from(cities).where(eq(cities.status, "ACTIVE")).orderBy(cities.name),
     db
       .select({
         id: businesses.id,
@@ -34,6 +34,10 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
         locationLabel: businesses.locationLabel,
         address: businesses.address,
         cityName: cities.name,
+        cityState: cities.state,
+        cityStateCode: cities.stateCode,
+        cityCountry: cities.country,
+        cityCountryCode: cities.countryCode,
         phone: businesses.phone,
         reviewCount: businesses.reviewCount,
         ratingAvg: businesses.ratingAvg,

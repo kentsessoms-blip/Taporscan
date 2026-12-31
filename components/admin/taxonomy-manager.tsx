@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { Badge, Button, Card, Input, Label, Textarea } from "@/components/ui/primitives";
+import { COUNTRY_OPTIONS, getCountryName } from "@/lib/countries";
+import { formatCityLabel } from "@/lib/location-display";
 
 type CityStatus = "PENDING" | "ACTIVE" | "REJECTED";
 type Row = {
@@ -57,7 +59,6 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
           name: form.get("name"),
           state: form.get("state"),
           stateCode: form.get("stateCode"),
-          country: form.get("country") || "United States",
           countryCode: form.get("countryCode") || "US",
           postalCode: form.get("postalCode") || undefined,
           lat: form.get("lat") ? Number(form.get("lat")) : undefined,
@@ -157,12 +158,14 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
           ) : (
             <>
               <div className="grid grid-cols-[1fr_80px] gap-2">
-                <div><Label htmlFor="state">State / region</Label><Input id="state" name="state" required placeholder="California" /></div>
-                <div><Label htmlFor="stateCode">Region code</Label><Input id="stateCode" name="stateCode" required maxLength={4} placeholder="CA" /></div>
+                <div><Label htmlFor="state">State / region (optional)</Label><Input id="state" name="state" placeholder="California or Ontario" /></div>
+                <div><Label htmlFor="stateCode">Region code (optional)</Label><Input id="stateCode" name="stateCode" maxLength={4} placeholder="CA" /></div>
               </div>
-              <div className="grid grid-cols-[1fr_80px] gap-2">
-                <div><Label htmlFor="country">Country</Label><Input id="country" name="country" required defaultValue="United States" placeholder="United States" /></div>
-                <div><Label htmlFor="countryCode">Code</Label><Input id="countryCode" name="countryCode" required maxLength={2} defaultValue="US" placeholder="US" /></div>
+              <div>
+                <Label htmlFor="countryCode">Country</Label>
+                <select id="countryCode" name="countryCode" defaultValue="US" required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50">
+                  {COUNTRY_OPTIONS.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
+                </select>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div><Label htmlFor="postalCode">ZIP</Label><Input id="postalCode" name="postalCode" maxLength={20} placeholder="94960" /></div>
@@ -196,7 +199,7 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
                   </div>
                   <p className="mt-1 truncate text-[10px] text-muted">
                     /{row.slug}
-                    {tab === "cities" ? ` · ${row.state ?? ""}${row.country && row.country !== "United States" ? `, ${row.country}` : ""} · ZIP ${row.postalCode ?? "not set"} · ${row.lat && row.lng ? `${Number(row.lat).toFixed(4)}, ${Number(row.lng).toFixed(4)}` : "coordinates not set"}` : ""}
+                    {tab === "cities" ? ` · ${formatCityLabel({ name: row.name, state: row.state, stateCode: row.stateCode, country: row.country, countryCode: row.countryCode })} · Postal ${row.postalCode ?? "not set"} · ${row.lat && row.lng ? `${Number(row.lat).toFixed(4)}, ${Number(row.lng).toFixed(4)}` : "coordinates not set"}` : ""}
                     {" · "}{row.count} active listings
                   </p>
                 </div>
@@ -223,13 +226,10 @@ export function TaxonomyManager({ categories, cities }: { categories: Row[]; cit
                 <form onSubmit={saveEdit} className="mt-4 grid gap-3 rounded-xl border border-brand/15 bg-surface p-4 sm:grid-cols-2">
                   <div><Label htmlFor={`edit-name-${row.id}`}>City name</Label><Input id={`edit-name-${row.id}`} value={edit.name} onChange={(event) => setEdit({ ...edit, name: event.target.value })} required /></div>
                   <div className="grid grid-cols-[1fr_80px] gap-2">
-                    <div><Label htmlFor={`edit-state-${row.id}`}>State / region</Label><Input id={`edit-state-${row.id}`} value={edit.state} onChange={(event) => setEdit({ ...edit, state: event.target.value })} required /></div>
-                    <div><Label htmlFor={`edit-code-${row.id}`}>Code</Label><Input id={`edit-code-${row.id}`} value={edit.stateCode} onChange={(event) => setEdit({ ...edit, stateCode: event.target.value.toUpperCase() })} required maxLength={4} /></div>
+                    <div><Label htmlFor={`edit-state-${row.id}`}>State / region (optional)</Label><Input id={`edit-state-${row.id}`} value={edit.state} onChange={(event) => setEdit({ ...edit, state: event.target.value })} /></div>
+                    <div><Label htmlFor={`edit-code-${row.id}`}>Region code (optional)</Label><Input id={`edit-code-${row.id}`} value={edit.stateCode} onChange={(event) => setEdit({ ...edit, stateCode: event.target.value.toUpperCase() })} maxLength={4} /></div>
                   </div>
-                  <div className="grid grid-cols-[1fr_80px] gap-2">
-                    <div><Label htmlFor={`edit-country-${row.id}`}>Country</Label><Input id={`edit-country-${row.id}`} value={edit.country} onChange={(event) => setEdit({ ...edit, country: event.target.value })} required /></div>
-                    <div><Label htmlFor={`edit-country-code-${row.id}`}>Code</Label><Input id={`edit-country-code-${row.id}`} value={edit.countryCode} onChange={(event) => setEdit({ ...edit, countryCode: event.target.value.toUpperCase() })} required maxLength={2} /></div>
-                  </div>
+                  <div><Label htmlFor={`edit-country-${row.id}`}>Country</Label><select id={`edit-country-${row.id}`} value={edit.countryCode} onChange={(event) => setEdit({ ...edit, countryCode: event.target.value, country: getCountryName(event.target.value) ?? "" })} required className="mt-1.5 h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-foreground outline-none focus:border-brand/50">{COUNTRY_OPTIONS.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</select></div>
                   <div className="grid grid-cols-3 gap-2">
                     <div><Label htmlFor={`edit-zip-${row.id}`}>ZIP</Label><Input id={`edit-zip-${row.id}`} value={edit.postalCode} onChange={(event) => setEdit({ ...edit, postalCode: event.target.value })} maxLength={20} /></div>
                     <div><Label htmlFor={`edit-lat-${row.id}`}>Latitude</Label><Input id={`edit-lat-${row.id}`} value={edit.lat} onChange={(event) => setEdit({ ...edit, lat: event.target.value })} inputMode="decimal" /></div>

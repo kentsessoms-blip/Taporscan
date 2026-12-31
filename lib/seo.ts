@@ -101,7 +101,7 @@ export function businessJsonLd({
       "@type": "PostalAddress",
       streetAddress: business.address,
       addressLocality: city.name,
-      addressRegion: city.stateCode,
+      addressRegion: city.stateCode || (city.state !== city.country ? city.state : undefined),
       postalCode: business.postalCode ?? undefined,
       addressCountry: city.countryCode,
     },
@@ -158,7 +158,7 @@ export function cityJsonLd(city: City) {
     address: {
       "@type": "PostalAddress",
       addressLocality: city.name,
-      addressRegion: city.stateCode,
+      addressRegion: city.stateCode || (city.state !== city.country ? city.state : undefined),
       postalCode: city.postalCode ?? undefined,
       addressCountry: city.countryCode,
     },
@@ -166,11 +166,11 @@ export function cityJsonLd(city: City) {
       city.lat && city.lng
         ? { "@type": "GeoCoordinates", latitude: Number(city.lat), longitude: Number(city.lng) }
         : undefined,
-    containedInPlace: {
+    containedInPlace: city.state !== city.country ? {
       "@type": "AdministrativeArea",
       name: city.state,
       addressCountry: city.countryCode,
-    },
+    } : undefined,
   };
 }
 
